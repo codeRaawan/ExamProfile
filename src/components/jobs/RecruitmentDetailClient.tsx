@@ -192,35 +192,57 @@ export function RecruitmentDetailClient({ slug }: { slug: string }) {
           <div className="flex flex-wrap items-center gap-2">
             <RecruitmentStatusBadge status={recruitment.status} />
             <EligibilityBadge status={evalResult.overallStatus} />
-            <VerificationBadge status={recruitment.verificationStatus} />
+            <VerificationBadge
+              status={publishedDrpe ? "VERIFIED" : recruitment.verificationStatus}
+            />
           </div>
           <span className="text-xs font-mono text-[#78849A]">
             Exam: {exam?.shortName} ({recruitment.year})
           </span>
         </div>
 
-        <p className="text-sm text-[#17243A] leading-relaxed">{recruitment.summary}</p>
+        <p className="text-sm text-[#17243A] leading-relaxed">
+          {publishedDrpe?.profile.description ?? recruitment.summary}
+        </p>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
           <div className="p-3.5 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3]">
-            <span className="text-xs text-[#78849A] block">Total Vacancies (Demo)</span>
+            <span className="text-xs text-[#78849A] block">
+              {publishedDrpe ? "Total Vacancies" : "Total Vacancies (Demo)"}
+            </span>
             <span className="text-lg font-bold text-[#142B50]">
-              {recruitment.totalVacancies.toLocaleString("en-IN")}
+              {(
+                typeof publishedDrpe?.data?.totalVacancies === "number"
+                  ? publishedDrpe.data.totalVacancies
+                  : recruitment.totalVacancies
+              ).toLocaleString("en-IN")}
             </span>
           </div>
           <div className="p-3.5 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3]">
             <span className="text-xs text-[#78849A] block">Last Date to Apply</span>
-            <span className="text-lg font-bold text-[#142B50]">{recruitment.applicationEnd}</span>
+            <span className="text-lg font-bold text-[#142B50]">
+              {publishedDrpe && typeof publishedDrpe.data?.lastDateToApply === "string"
+                ? publishedDrpe.data.lastDateToApply
+                : recruitment.applicationEnd}
+            </span>
           </div>
           <div className="p-3.5 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3]">
-            <span className="text-xs text-[#78849A] block">Est. In-Hand Salary</span>
-            <span className="text-lg font-bold text-[#239B76]">
-              ₹{recruitment.estimatedInHand.toLocaleString("en-IN")}
+            <span className="text-xs text-[#78849A] block">Pay Matrix Range</span>
+            <span className="text-sm font-bold text-[#239B76]">
+              {publishedDrpe && typeof publishedDrpe.data?.payMatrixRange === "string"
+                ? publishedDrpe.data.payMatrixRange
+                : recruitment.payLevel || `₹${recruitment.estimatedInHand.toLocaleString("en-IN")}`}
             </span>
           </div>
           <div className="p-3.5 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3]">
             <span className="text-xs text-[#78849A] block">Exam Schedule</span>
-            <span className="text-sm font-bold text-[#142B50]">{recruitment.examDateText}</span>
+            <span className="text-sm font-bold text-[#142B50]">
+              {typeof publishedDrpe?.data?.examSchedule === "string"
+                ? publishedDrpe.data.examSchedule
+                : typeof publishedDrpe?.data?.tier1Dates === "string"
+                ? `Tier-I: ${publishedDrpe.data.tier1Dates}`
+                : recruitment.examDateText}
+            </span>
           </div>
         </div>
       </ClayCard>

@@ -125,7 +125,7 @@ export function DynamicProfileRenderer({
       <div
         role="tablist"
         aria-label="Recruitment Profile Sections"
-        className="flex items-center gap-1.5 overflow-x-auto pb-1"
+        className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap pb-1"
       >
         {tabs.map((tab) => {
           const active = tab.id === activeTab?.id;

@@ -1,0 +1,10 @@
+id,recruitmentSlug,postName,payLevel,hasSalary,hasVacancies,hasEligibility,hasCutoffs,isComplete
+post-bpsc-dsp,bpsc-71st-cce-2026,"Deputy Superintendent of Police (DSP)","",true,true,true,false,false
+post-bpsc-sdm,bpsc-71st-cce-2026,"Sub-Divisional Magistrate (Bihar Admin Service)","",true,true,true,true,true
+post-rrb-goods-guard,rrb-ntpc-graduate-2026,"Goods Train Manager","",true,true,true,false,false
+post-rrb-station-master,rrb-ntpc-graduate-2026,"Station Master","",true,true,true,false,false
+post-ssc-cgl-aso-css,ssc-cgl-2026,"Assistant Section Officer (ASO)","",true,true,true,true,true
+post-ssc-cgl-auditor,ssc-cgl-2026,"Auditor (CAG / CGDA)","",true,true,true,true,true
+post-ssc-cgl-iti,ssc-cgl-2026,"Inspector of Income Tax","",true,true,true,true,true
+post-ssc-cgl-si-cbi,ssc-cgl-2026,"Sub-Inspector (CBI)","",true,true,true,true,true
+post-ssc-cgl-tax-assistant,ssc-cgl-2026,"Tax Assistant (CBDT / CBIC)","",true,true,true,true,true
