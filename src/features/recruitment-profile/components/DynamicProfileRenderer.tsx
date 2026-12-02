@@ -7,7 +7,7 @@ import { DrpeComponentRenderer, renderDrpeIcon } from "./registry";
 
 const MAX_RENDER_DEPTH = 4;
 
-function DrpeSectionTree({
+export function DrpeSectionTree({
   sections,
   depth,
   previewMode,

@@ -1,0 +1,12 @@
+tab_or_feature,pre_drpe_state,regression_cause,restored_behavior,data_source,status
+Overview,Present,Replaced by minimal DRPE summary in some cycles,DRPE Overview sections + relational summary fallback,PostgreSQL + DRPE publishedConfig,RESTORED
+Posts & Salary,Present (PostComparisonAndList + SalaryCalculatorWidget),Hidden when publishedDrpe truthy (51c049c),Merged into DRPE Posts/Pay tab or appended; renders PostComparisonAndList + post-aware SalaryCalculatorWidget,PostgreSQL (/api/v1/recruitments/[id]/posts),RESTORED
+Salary Calculator,Present inside Posts & Salary (cycle-level only),Hidden when publishedDrpe truthy + lacked post selector,Restored inside Posts & Salary AND as dedicated Salary Calculator tab with post selector + City Class X/Y/Z,PostgreSQL PostSalary + Recruitment.basicPay,RESTORED
+Vacancies,Present (Recharts BarChart + category table),Hidden when publishedDrpe truthy,Merged into DRPE Vacancies tab or appended; shows pending notice if category breakup pending,PostgreSQL Recruitment.vacancies,RESTORED
+Eligibility,Present (Rule summary + Evaluation + PostEligibilityExplorer),Hidden when publishedDrpe truthy,Merged into DRPE Eligibility tab or appended,PostgreSQL EligibilityRule + PostEligibilityRule,RESTORED
+Selection Process,Present (Stages + Detailed Exam Pattern),Hidden when publishedDrpe truthy; EXAM_PATTERNS removed in 5166778,Merged into DRPE Selection/Exam Pattern tab or appended with PostgreSQL stages,PostgreSQL RecruitmentStage + DRPE,RESTORED
+Cutoffs,Present (Historical + Post Allocation Cutoffs),Hidden when publishedDrpe truthy,Appended/merged with historical & post cutoffs + pending-publication message when empty,PostgreSQL RecruitmentCutoff + PostCutoff,RESTORED
+Syllabus,Only on /syllabus page,Not linked on /jobs/[slug] detail page,Added Syllabus tab backed by /api/v1/syllabi + Previous Year Papers,PostgreSQL (/api/v1/syllabi),RESTORED
+Important Dates,Present,Hidden unless included in DRPE layout,Merged into DRPE Dates/Timeline tab or appended,PostgreSQL RecruitmentDate,RESTORED
+Documents,Present (OfficialSource links),Hidden unless included in DRPE layout,Merged into DRPE Documents tab with OfficialSource links & VerificationBadge,PostgreSQL OfficialSource,RESTORED
+Custom DRPE Tabs (Typing & CPT / PET-PST / Medical / Cadres / SSB / LPT),Introduced in 51c049c,Preserved in DRPE but isolated from relational tabs,Preserved in exact DRPE tab & section order inside unified tab bar,PostgreSQL DRPE publishedConfig,PRESERVED
