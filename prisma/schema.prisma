@@ -139,6 +139,39 @@ enum WorkflowVerificationStatus {
   ARCHIVED
 }
 
+enum UserRoleType {
+  CANDIDATE
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  DISABLED
+  PENDING_VERIFICATION
+  SUSPENDED
+  DELETED
+}
+
+enum AdminPermission {
+  ORGANISATION_READ
+  ORGANISATION_MANAGE
+  EXAMINATION_READ
+  EXAMINATION_MANAGE
+  RECRUITMENT_READ
+  RECRUITMENT_MANAGE
+  NOTIFICATION_MANAGE
+  VACANCY_MANAGE
+  CUTOFF_MANAGE
+  ELIGIBILITY_MANAGE
+  IMPORT_MANAGE
+  VERIFICATION_APPROVE
+  PUBLISH_RECRUITMENT
+  ADMIN_MANAGE
+  SYSTEM_SETTINGS_MANAGE
+  AUDIT_LOG_READ
+}
+
 model Organization {
   id                 String             @id @default(cuid())
   slug               String             @unique
@@ -340,26 +373,40 @@ model OfficialSource {
 }
 
 model UserProfile {
-  id                        String         @id @default(cuid())
-  fullName                  String
-  email                     String         @unique
-  dateOfBirth               DateTime?
-  category                  SocialCategory @default(UR)
-  gender                    String?
-  domicileState             String?
-  nationality               String         @default("Indian")
-  highestQualification      EducationLevel @default(GRADUATE)
+  id                          String                 @id @default(cuid())
+  userId                      String?                @unique
+  user                        User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName                    String
+  displayName                 String?
+  avatarUrl                   String?
+  email                       String                 @unique
+  dateOfBirth                 DateTime?
+  category                    SocialCategory         @default(UR)
+  gender                      String?
+  state                       String?
+  domicileState               String?
+  nationality                 String                 @default("Indian")
+  highestQualification        EducationLevel         @default(GRADUATE)
+  degree                      String?
+  specialization              String?
+  university                  String?
+  educationStatus             String?
+  passingYear                 Int?
   qualificationCompletionDate DateTime?
-  additionalQualifications  String[]
-  preferredExams            String[]
-  preferredStates           String[]
-  isPwbd                    Boolean        @default(false)
-  createdAt                 DateTime       @default(now())
-  updatedAt                 DateTime       @updatedAt
-  applications              UserApplication[]
-  documents                 UserDocumentMetadata[]
-  notifications             UserNotification[]
-  bookmarks                 Bookmark[]
+  additionalQualifications    String[]
+  preferredExams              String[]
+  preferredStates             String[]
+  preferredLanguage           String                 @default("English")
+  timezone                    String                 @default("Asia/Kolkata")
+  notificationPreferences     Json?
+  completionPercentage        Int                    @default(0)
+  isPwbd                      Boolean                @default(false)
+  createdAt                   DateTime               @default(now())
+  updatedAt                   DateTime               @updatedAt
+  applications                UserApplication[]
+  documents                   UserDocumentMetadata[]
+  notifications               UserNotification[]
+  bookmarks                   Bookmark[]
 }
 
 model UserApplication {
@@ -645,11 +692,124 @@ model NotificationVersion {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  role         String   @default("STUDENT")
-  createdAt    DateTime @default(now())
+  id                      String                      @id @default(cuid())
+  name                    String                      @default("")
+  email                   String                      @unique
+  passwordHash            String
+  role                    UserRoleType                @default(CANDIDATE)
+  accountStatus           AccountStatus               @default(ACTIVE)
+  emailVerifiedAt         DateTime?
+  lastLoginAt             DateTime?
+  deletedAt               DateTime?
+  createdAt               DateTime                    @default(now())
+  updatedAt               DateTime                    @updatedAt
+  profile                 UserProfile?
+  sessions                UserSession[]
+  roleHistory             UserRoleAssignment[]
+  adminPermissions        AdminPermissionAssignment[]
+  passwordResetTokens     PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
+
+  @@index([role])
+  @@index([accountStatus])
+}
+
+model UserSession {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash    String    @unique
+  ipAddress    String?
+  userAgent    String?
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  lastActiveAt DateTime  @default(now())
+  createdAt    DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email     String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model UserRoleAssignment {
+  id         String       @id @default(cuid())
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       UserRoleType
+  assignedBy String?
+  assignedAt DateTime     @default(now())
+  revokedAt  DateTime?
+  revokedBy  String?
+  reason     String?
+
+  @@index([userId])
+}
+
+model AdminPermissionAssignment {
+  id             String          @id @default(cuid())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission     AdminPermission
+  organizationId String?
+  examinationId  String?
+  assignedBy     String
+  assignedAt     DateTime        @default(now())
+  revokedAt      DateTime?
+
+  @@index([userId])
+  @@index([organizationId])
+  @@index([examinationId])
+}
+
+model AdminInvitation {
+  id             String            @id @default(cuid())
+  email          String
+  role           UserRoleType
+  permissions    AdminPermission[]
+  organizationId String?
+  examinationId  String?
+  tokenHash      String            @unique
+  invitedBy      String
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  createdAt      DateTime          @default(now())
+
+  @@index([email])
+}
+
+model AccountDeletionRequest {
+  id          String    @id @default(cuid())
+  userId      String
+  reason      String?
+  status      String    @default("PENDING")
+  requestedAt DateTime  @default(now())
+  processedAt DateTime?
+
+  @@index([userId])
 }
 
 model UserEducation {

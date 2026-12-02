@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { RotateCcw, Shield } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { ClayButton, ClayCard } from "@/components/ui/ClayPrimitives";
@@ -108,6 +109,26 @@ export default function SettingsPage() {
           </div>
         </ClayCard>
       </div>
+
+      <ClayCard className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-bold text-[#142B50]">Account, Security & Privacy</h2>
+          <p className="text-xs text-[#78849A]">
+            Manage PostgreSQL-backed sessions, password recovery, email verification, and data export.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/login">
+            <ClayButton variant="secondary" size="sm">Sign In</ClayButton>
+          </Link>
+          <Link href="/settings/security">
+            <ClayButton variant="secondary" size="sm">Security & Sessions</ClayButton>
+          </Link>
+          <Link href="/settings/privacy">
+            <ClayButton variant="secondary" size="sm">Privacy & Deletion</ClayButton>
+          </Link>
+        </div>
+      </ClayCard>
     </AppShell>
   );
 }
