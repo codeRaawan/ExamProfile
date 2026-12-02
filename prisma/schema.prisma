@@ -181,43 +181,68 @@ model Organization {
   website            String
   portalUrl          String?
   headquarters       String?
+  state              String?
+  city               String?
   contactInfo        String?
   logoUrl            String?
   isActive           Boolean            @default(true)
+  isArchived         Boolean            @default(false)
+  archivedAt         DateTime?
   verificationStatus VerificationStatus @default(ILLUSTRATIVE_DEMO)
+  officialSourceUrl  String?
+  sourceTitle        String?
+  lastVerifiedAt     DateTime?
+  verificationNotes  String?
   sourceMetadata     String?
-  state              String?
   description        String
+  createdBy          String?
+  updatedBy          String?
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
   examinations       Examination[]
 
   @@index([isActive])
+  @@index([isArchived])
   @@index([type])
 }
 
 model Examination {
-  id                   String              @id @default(cuid())
-  slug                 String              @unique
-  name                 String
-  shortName            String
-  category             RecruitmentCategory
-  organizationId       String
-  organization         Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  conductingAuthority  String?
-  examUrl              String?
-  languageAvailability String?
-  isActive             Boolean             @default(true)
-  verificationStatus   VerificationStatus  @default(ILLUSTRATIVE_DEMO)
-  description          String
-  frequency            String
-  recruitments         Recruitment[]
-  createdAt            DateTime            @default(now())
-  updatedAt            DateTime            @updatedAt
+  id                       String              @id @default(cuid())
+  slug                     String              @unique
+  name                     String
+  shortName                String
+  category                 RecruitmentCategory
+  organizationId           String
+  organization             Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  conductingAuthority      String?
+  examUrl                  String?
+  notificationPortalUrl    String?
+  syllabusUrl              String?
+  resultPortalUrl          String?
+  examType                 String?
+  examMode                 String?
+  languageAvailability     String?
+  defaultQualification     String?
+  defaultSelectionTemplate String?
+  defaultSyllabusRef       String?
+  isActive                 Boolean             @default(true)
+  isArchived               Boolean             @default(false)
+  archivedAt               DateTime?
+  verificationStatus       VerificationStatus  @default(ILLUSTRATIVE_DEMO)
+  sourceMetadata           String?
+  verificationNotes        String?
+  createdBy                String?
+  updatedBy                String?
+  description              String
+  frequency                String
+  recruitments             Recruitment[]
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime            @updatedAt
 
   @@index([organizationId])
   @@index([category])
   @@index([isActive])
+  @@index([isArchived])
 }
 
 model Recruitment {
