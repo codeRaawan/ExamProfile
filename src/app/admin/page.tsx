@@ -1,149 +1,140 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Building2, FileSpreadsheet, Layers, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building2, FileSpreadsheet, Layers, Plus, ShieldCheck } from "lucide-react";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { ClayButton, ClayCard } from "@/components/ui/ClayPrimitives";
-import { useExamProfile } from "@/context/ExamProfileContext";
-import { DrpeOverviewWidget } from "@/features/recruitment-profile/components/DrpeOverviewWidget";
+
+interface OverviewData {
+  metrics: {
+    totalOrganisations: number;
+    totalExaminations: number;
+    totalRecruitments: number;
+    totalProfiles: number;
+    publishedProfiles: number;
+    draftProfiles: number;
+    pendingReviewProfiles: number;
+    totalImports: number;
+    failedImports: number;
+  };
+  recentAuditLogs: Array<{
+    id: string;
+    action: string;
+    entityType: string;
+    detail: string;
+    createdAt: string;
+  }>;
+}
 
 export default function AdminOverviewPage() {
-  const { organizations, examinations, recruitments, cmsImportHistory, auditLogs } =
-    useExamProfile();
+  const [data, setData] = useState<OverviewData | null>(null);
 
-  const activeCount = recruitments.filter((r) => r.status === "ACTIVE").length;
-  const verifiedSources = recruitments.reduce(
-    (sum, r) => sum + r.sources.filter((s) => s.status === "VERIFIED").length,
-    0
-  );
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/drpe/overview")
+      .then(async (res) => {
+        if (!active || !res.ok) return;
+        const json = await res.json();
+        if (active) setData(json);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const m = data?.metrics;
 
   return (
     <AdminShell
       title="Admin Dashboard"
-      subtitle="Organisation → Examination → Recruitment Cycle Control Center"
+      subtitle="Organisation → Examination → Recruitment → Edit Profile → Preview → Verify → Publish"
     >
-      <DrpeOverviewWidget />
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <ClayCard className="p-4">
-          <span className="text-xs text-[#78849A] block">Organisations</span>
-          <span className="text-2xl font-bold text-[#142B50]">{organizations.length}</span>
-        </ClayCard>
-        <ClayCard className="p-4">
-          <span className="text-xs text-[#78849A] block">Examinations</span>
-          <span className="text-2xl font-bold text-[#7357D9]">{examinations.length}</span>
-        </ClayCard>
-        <ClayCard className="p-4">
-          <span className="text-xs text-[#78849A] block">Active Cycles</span>
-          <span className="text-2xl font-bold text-[#239B76]">{activeCount}</span>
-        </ClayCard>
-        <ClayCard className="p-4">
-          <span className="text-xs text-[#78849A] block">Verified Sources / Audits</span>
-          <span className="text-2xl font-bold text-[#142B50]">
-            {verifiedSources} / {auditLogs.length}
-          </span>
-        </ClayCard>
+      {/* Real PostgreSQL Metrics */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        {[
+          ["Organisations", m?.totalOrganisations ?? "—", "text-[#142B50]"],
+          ["Examinations", m?.totalExaminations ?? "—", "text-[#7357D9]"],
+          ["Recruitment Profiles", m?.totalProfiles ?? "—", "text-[#142B50]"],
+          ["Published Profiles", m?.publishedProfiles ?? "—", "text-[#239B76]"],
+          ["Draft Profiles", m?.draftProfiles ?? "—", "text-[#E6A23C]"],
+          ["Pending Verification", m?.pendingReviewProfiles ?? "—", "text-[#7357D9]"],
+        ].map(([label, val, cls]) => (
+          <ClayCard key={String(label)} className="p-4">
+            <span className="text-xs text-[#78849A] block">{String(label)}</span>
+            <span className={`text-2xl font-extrabold ${String(cls)}`}>{String(val)}</span>
+          </ClayCard>
+        ))}
       </div>
 
-      {/* Primary Hierarchical Workflow */}
-      <ClayCard className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold text-[#142B50]">
-              Centralized Recruitment Hierarchy
-            </h2>
-            <p className="text-xs text-[#78849A]">
-              Manage all recruitment data inside one context without switching global tabs.
-            </p>
-          </div>
-          <Link href="/admin/recruitments">
-            <ClayButton variant="primary" size="sm">
-              Open Recruitment Management <ArrowRight className="h-3.5 w-3.5" />
+      {/* 4 Core Quick Actions */}
+      <ClayCard className="p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-extrabold text-[#142B50]">Quick Actions</h2>
+          <p className="text-xs text-[#78849A]">
+            Standard workflow: Organisation → Examination → Recruitment → Recruitment Studio
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/organizations">
+            <ClayButton variant="secondary" size="sm">
+              <Building2 className="h-3.5 w-3.5" /> Add Organisation
             </ClayButton>
           </Link>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-4">
-          <Link href="/admin/organizations">
-            <div className="p-4 rounded-[20px] bg-[#F8F9FD] border border-[#E8EBF3] hover:border-[#7357D9]/40 transition space-y-1.5 h-full">
-              <div className="flex items-center gap-2 text-[#7357D9] font-bold text-sm">
-                <Building2 className="h-4 w-4" /> 1. Organisations
-              </div>
-              <p className="text-xs text-[#78849A]">
-                Create, edit, and verify conducting bodies (SSC, UPSC, BPSC, RRB, IBPS).
-              </p>
-            </div>
-          </Link>
           <Link href="/admin/exams">
-            <div className="p-4 rounded-[20px] bg-[#F8F9FD] border border-[#E8EBF3] hover:border-[#7357D9]/40 transition space-y-1.5 h-full">
-              <div className="flex items-center gap-2 text-[#7357D9] font-bold text-sm">
-                <Layers className="h-4 w-4" /> 2. Examinations
-              </div>
-              <p className="text-xs text-[#78849A]">
-                Select an organisation to manage its examinations and clone structures.
-              </p>
-            </div>
+            <ClayButton variant="secondary" size="sm">
+              <Plus className="h-3.5 w-3.5" /> Add Examination
+            </ClayButton>
           </Link>
           <Link href="/admin/recruitments">
-            <div className="p-4 rounded-[20px] bg-[#F8F9FD] border border-[#E8EBF3] hover:border-[#7357D9]/40 transition space-y-1.5 h-full">
-              <div className="flex items-center gap-2 text-[#239B76] font-bold text-sm">
-                <FileSpreadsheet className="h-4 w-4" /> 3. Recruitment Editor
-              </div>
-              <p className="text-xs text-[#78849A]">
-                11-section centralized editor: Overview, Notifications, Dates, Vacancies, Posts,
-                Eligibility, Cutoffs & Syllabus.
-              </p>
-            </div>
+            <ClayButton variant="secondary" size="sm">
+              <FileSpreadsheet className="h-3.5 w-3.5" /> Add Recruitment
+            </ClayButton>
+          </Link>
+          <Link href="/admin/studio">
+            <ClayButton size="sm">
+              <Layers className="h-3.5 w-3.5" /> Open Recruitment Studio <ArrowRight className="h-3.5 w-3.5" />
+            </ClayButton>
           </Link>
         </div>
       </ClayCard>
 
-      {/* Secondary Cross-Recruitment Tools & Studio */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {[
-          {
-            href: "/admin/studio/import",
-            title: "Context-Aware JSON Import",
-            desc: `Select Org → Exam → Cycle before importing (${cmsImportHistory.length} recorded imports).`,
-          },
-          {
-            href: "/admin/monitoring",
-            title: "Monitoring & Notifications",
-            desc: "Method A official public source monitoring and student response statistics.",
-          },
-          {
-            href: "/admin/studio",
-            title: "Recruitment Studio",
-            desc: "Template library, 3-panel JSON editor, schema versions, and bulk ZIP imports.",
-          },
-          {
-            href: "/admin/vacancies",
-            title: "Cross-Cycle Vacancy Report",
-            desc: "Secondary cross-recruitment vacancy search & matrix overview.",
-          },
-          {
-            href: "/admin/cutoffs",
-            title: "Cross-Cycle Cutoff Report",
-            desc: "Secondary cross-recruitment cutoff reporting.",
-          },
-          {
-            href: "/admin/audit",
-            title: "Audit Logs & Governance",
-            desc: "Inspect every organisation, examination, import, and publishing action.",
-          },
-        ].map((card) => (
-          <Link key={card.href} href={card.href}>
-            <ClayCard className="h-full space-y-1.5 hover:border-[#7357D9]/40 transition p-4">
-              <div className="flex items-center gap-1.5 text-sm font-bold text-[#142B50]">
-                <ShieldCheck className="h-4 w-4 text-[#7357D9]" />
-                {card.title}
-              </div>
-              <p className="text-xs text-[#78849A]">{card.desc}</p>
-            </ClayCard>
+      {/* Recent Activity */}
+      <ClayCard className="space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-[#7357D9]" />
+            <h2 className="text-sm font-extrabold text-[#142B50]">Recent Activity (PostgreSQL AuditLog)</h2>
+          </div>
+          <Link href="/admin/audit" className="text-xs font-bold text-[#7357D9] hover:underline">
+            View All Logs →
           </Link>
-        ))}
-      </div>
+        </div>
+
+        {!data ? (
+          <p className="text-xs text-[#78849A]">Sign in as an administrator to view live database metrics and activity.</p>
+        ) : data.recentAuditLogs.length === 0 ? (
+          <p className="text-xs text-[#78849A]">No recent audit events recorded.</p>
+        ) : (
+          <div className="space-y-2 text-xs">
+            {data.recentAuditLogs.slice(0, 8).map((log) => (
+              <div
+                key={log.id}
+                className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-[12px] bg-[#F8F9FD] border border-[#E8EBF3]"
+              >
+                <div>
+                  <span className="font-mono font-bold text-[#7357D9] mr-2">{log.action}</span>
+                  <span className="text-[#17243A]">{log.detail}</span>
+                </div>
+                <span className="text-[11px] font-mono text-[#78849A]">
+                  {new Date(log.createdAt).toLocaleString()}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </ClayCard>
     </AdminShell>
   );
 }

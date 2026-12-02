@@ -10,6 +10,8 @@ export async function GET() {
     const prisma = getPrismaClient();
 
     const [
+      totalOrganisations,
+      totalExaminations,
       totalRecruitments,
       totalProfiles,
       publishedProfiles,
@@ -20,8 +22,11 @@ export async function GET() {
       failedImports,
       recentImports,
       recentAuditLogs,
+      recentlyUpdatedProfiles,
       settings,
     ] = await Promise.all([
+      prisma.organization.count({ where: { isArchived: false } }),
+      prisma.examination.count({ where: { isArchived: false } }),
       prisma.recruitment.count(),
       prisma.recruitmentProfileConfiguration.count(),
       prisma.recruitmentProfileConfiguration.count({ where: { workflowStatus: "PUBLISHED" } }),
@@ -31,12 +36,25 @@ export async function GET() {
       prisma.importJob.count(),
       prisma.importJob.count({ where: { status: "FAILED" } }),
       prisma.importJob.findMany({ orderBy: { startedAt: "desc" }, take: 15 }),
-      prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 40 }),
+      prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
+      prisma.recruitmentProfileConfiguration.findMany({
+        orderBy: { updatedAt: "desc" },
+        take: 8,
+        select: {
+          id: true,
+          recruitmentId: true,
+          workflowStatus: true,
+          updatedAt: true,
+          recruitment: { select: { title: true, slug: true, year: true } },
+        },
+      }),
       getDrpeSystemSettings(),
     ]);
 
     return NextResponse.json({
       metrics: {
+        totalOrganisations,
+        totalExaminations,
         totalRecruitments,
         totalProfiles,
         publishedProfiles,
@@ -48,6 +66,7 @@ export async function GET() {
       },
       recentImports,
       recentAuditLogs,
+      recentlyUpdatedProfiles,
       settings,
     });
   } catch (err) {

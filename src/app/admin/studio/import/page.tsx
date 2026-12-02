@@ -1,326 +1,261 @@
 "use client";
 
-import React, { Suspense, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Download, Upload } from "lucide-react";
+import { CheckCircle2, FileUp, Layers, Play } from "lucide-react";
 import { StudioShell } from "@/components/layout/StudioShell";
 import { ClayButton, ClayCard } from "@/components/ui/ClayPrimitives";
-import { useExamProfile } from "@/context/ExamProfileContext";
-import {
-  CmsImportMode,
-  CmsSectionKey,
-  validateTargetContext,
-} from "@/lib/cms/importer";
-import { RECRUITMENT_TEMPLATES } from "@/lib/cms/templates";
-import { validateCmsJson } from "@/lib/cms/validator";
+import { generateDrpeTemplate } from "@/features/recruitment-profile/lib/legacyAdapter";
 
-const ALL_SECTIONS: Array<{ key: CmsSectionKey; label: string }> = [
-  { key: "recruitment", label: "Recruitment Overview" },
-  { key: "posts", label: "Posts" },
-  { key: "vacancies", label: "Vacancies" },
-  { key: "salary", label: "Salary" },
-  { key: "eligibility", label: "Eligibility Rules" },
-  { key: "selection_process", label: "Selection Process" },
-  { key: "important_dates", label: "Important Dates" },
-  { key: "cutoffs", label: "Cutoffs" },
-  { key: "official_sources", label: "Official Sources" },
-];
+type SimpleImportMode = "UPDATE" | "UPDATE_TAB" | "ADD_TAB";
+
+interface RecruitmentOption {
+  id: string;
+  title: string;
+  slug: string;
+  year: number;
+  examination: { shortName: string; organization: { shortName: string } };
+}
+
+interface DiffSummary {
+  addedTabs: string[];
+  updatedTabs: string[];
+  removedTabs: string[];
+  totalTabsAfter: number;
+  totalSectionsAfter: number;
+}
 
 function StudioImportManagerContent() {
   const searchParams = useSearchParams();
-  const { organizations, examinations, recruitments, runCmsImport, recordAuditLog, profile } =
-    useExamProfile();
+  const initialCycle = searchParams.get("cycle") ?? "";
 
-  const [targetOrgId, setTargetOrgId] = useState(
-    searchParams.get("org") ?? organizations[0]?.id ?? ""
-  );
-  const orgExams = useMemo(
-    () => examinations.filter((e) => e.organizationId === targetOrgId),
-    [examinations, targetOrgId]
-  );
-
-  const [targetExamId, setTargetExamId] = useState(
-    searchParams.get("exam") ?? orgExams[0]?.id ?? examinations[0]?.id ?? ""
-  );
-  const examCycles = useMemo(
-    () => recruitments.filter((r) => r.examinationId === targetExamId),
-    [recruitments, targetExamId]
-  );
-
-  const [targetCycleId, setTargetCycleId] = useState(
-    searchParams.get("cycle") ?? examCycles[0]?.id ?? recruitments[0]?.id ?? ""
-  );
-
-  const [mode, setMode] = useState<CmsImportMode>("PARTIAL_UPDATE");
-  const [selectedSections, setSelectedSections] = useState<CmsSectionKey[]>(["vacancies"]);
-
-  const buildContextualPayload = (orgId: string, examId: string, cycleId: string) => {
-    const base = structuredClone(RECRUITMENT_TEMPLATES[0].exampleJson);
-    base.examination_id = examId;
-    base.recruitment_cycle_id = cycleId;
-    if (base.recruitment) {
-      base.recruitment.organization_id = orgId;
-    }
-    return JSON.stringify(base, null, 2);
-  };
-
+  const [recruitments, setRecruitments] = useState<RecruitmentOption[]>([]);
+  const [recruitmentId, setRecruitmentId] = useState(initialCycle);
+  const [mode, setMode] = useState<SimpleImportMode>("ADD_TAB");
+  const [targetTabId, setTargetTabId] = useState("vacancies");
   const [rawJson, setRawJson] = useState(() =>
-    buildContextualPayload(targetOrgId, targetExamId, targetCycleId)
+    JSON.stringify(generateDrpeTemplate("custom_tab", { recruitmentId: initialCycle || "rec-ssc-cgl-2026", title: "Custom Tab" }), null, 2)
   );
+  const [diff, setDiff] = useState<DiffSummary | null>(null);
+  const [errors, setErrors] = useState<Array<{ path: string; message: string }>>([]);
   const [resultMsg, setResultMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const report = useMemo(
-    () =>
-      validateCmsJson(rawJson, {
-        mode,
-        existingRecruitments: recruitments,
-      }),
-    [rawJson, mode, recruitments]
-  );
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/recruitments")
+      .then(async (res) => {
+        if (!active || !res.ok) return;
+        const data = await res.json();
+        const items: RecruitmentOption[] = data.items ?? [];
+        if (!active) return;
+        setRecruitments(items);
+        if (!recruitmentId && items[0]) {
+          setRecruitmentId(items[0].id);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [recruitmentId]);
 
-  const contextCheck = useMemo(() => {
-    if (!report.parsed) return { valid: false, errors: ["Fix JSON schema errors first."] };
-    return validateTargetContext({
-      doc: report.parsed,
-      targetOrganizationId: targetOrgId,
-      targetExaminationId: targetExamId,
-      targetCycleId,
-      mode,
-    });
-  }, [report.parsed, targetOrgId, targetExamId, targetCycleId, mode]);
-
-  const toggleSection = (key: CmsSectionKey) => {
-    setSelectedSections((prev) =>
-      prev.includes(key) ? prev.filter((s) => s !== key) : [...prev, key]
-    );
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    setRawJson(text);
+    setDiff(null);
+    setErrors([]);
   };
 
-  const handleDownloadContextualTemplate = () => {
-    const payload = buildContextualPayload(targetOrgId, targetExamId, targetCycleId);
-    const blob = new Blob([payload], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${targetCycleId}-template.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const runImport = async (dryRun: boolean) => {
+    setBusy(true);
+    setErrors([]);
+    setResultMsg(null);
+    if (dryRun) setDiff(null);
 
-  const handleImport = () => {
-    if (!report.parsed || report.errors.length > 0 || !contextCheck.valid) {
-      setResultMsg("Cannot import: fix schema or target context mismatch errors.");
+    let parsedPayload: unknown;
+    try {
+      parsedPayload = JSON.parse(rawJson);
+    } catch (err) {
+      setErrors([{ path: "$", message: err instanceof Error ? err.message : "Invalid JSON syntax" }]);
+      setBusy(false);
       return;
     }
-    const rec = runCmsImport({
-      doc: report.parsed,
-      mode,
-      selectedSections:
-        mode === "PARTIAL_UPDATE" || mode === "REPLACE_SELECTED_SECTION"
-          ? selectedSections
-          : ALL_SECTIONS.map((s) => s.key),
-      fileName: `context-import-${mode.toLowerCase()}.json`,
-    });
-    recordAuditLog({
-      actorId: profile.email,
-      actorRole: "ADMIN",
-      action: `JSON_IMPORT_${mode}`,
-      entityType: "RecruitmentCycle",
-      entityId: rec.recruitmentCycleId,
-      detail: `Imported ${rec.summary.totalRecords} record(s) under ${targetOrgId} -> ${targetExamId}`,
-    });
-    setResultMsg(
-      `Import ${rec.id} succeeded (${rec.mode}): ${rec.summary.newRecords} new, ${rec.summary.updatedRecords} updated.`
-    );
-  };
 
-  const currentTargetRec = recruitments.find((r) => r.id === targetCycleId);
+    try {
+      const res = await fetch("/api/admin/drpe/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recruitmentId,
+          mode,
+          payload: parsedPayload,
+          targetTabId: mode === "UPDATE_TAB" ? targetTabId : undefined,
+          dryRun,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setErrors(data.errors ?? [{ path: "$", message: data.error ?? "Import failed." }]);
+        return;
+      }
+      setDiff(data.diff ?? null);
+      if (!dryRun) {
+        setResultMsg(
+          `Saved to PostgreSQL (v${data.version?.versionNumber ?? "?"}, ImportJob ${data.importJobId}).`
+        );
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <StudioShell
-      title="Studio · Context-Aware JSON Import Manager"
-      subtitle="Select Organisation → Examination → Recruitment Cycle before validating and importing JSON"
+      title="JSON Import Manager"
+      subtitle="Simple 3-mode PostgreSQL import: Complete Profile · Update Existing Tab · Add New Tab"
     >
-      {/* Mandatory Context Selector */}
-      <ClayCard className="p-4 grid md:grid-cols-3 gap-3 text-xs sm:text-sm">
-        <div>
-          <label className="text-[11px] font-bold text-[#78849A] block mb-1">
-            1. Target Organisation
-          </label>
-          <select
-            value={targetOrgId}
-            onChange={(e) => {
-              const nextOrg = e.target.value;
-              setTargetOrgId(nextOrg);
-              const nextExams = examinations.filter((x) => x.organizationId === nextOrg);
-              const nextExamId = nextExams[0]?.id ?? "";
-              setTargetExamId(nextExamId);
-              const nextCycles = recruitments.filter((r) => r.examinationId === nextExamId);
-              const nextCycleId = nextCycles[0]?.id ?? "";
-              setTargetCycleId(nextCycleId);
-              setRawJson(buildContextualPayload(nextOrg, nextExamId, nextCycleId));
-            }}
-            className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3] font-semibold"
-          >
-            {organizations.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.shortName} — {o.name}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div className="grid lg:grid-cols-12 gap-5">
+        <ClayCard className="lg:col-span-7 space-y-4">
+          <div className="grid sm:grid-cols-2 gap-3 text-xs">
+            <label className="space-y-1">
+              <span className="font-bold text-[#142B50]">1. Select Recruitment</span>
+              <select
+                value={recruitmentId}
+                onChange={(e) => setRecruitmentId(e.target.value)}
+                className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3] rounded-[12px]"
+              >
+                {recruitments.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.examination.organization.shortName} · {r.examination.shortName} — {r.title}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-        <div>
-          <label className="text-[11px] font-bold text-[#78849A] block mb-1">
-            2. Target Examination
-          </label>
-          <select
-            value={targetExamId}
-            onChange={(e) => {
-              const nextExam = e.target.value;
-              setTargetExamId(nextExam);
-              const nextCycles = recruitments.filter((r) => r.examinationId === nextExam);
-              const nextCycleId = nextCycles[0]?.id ?? "";
-              setTargetCycleId(nextCycleId);
-              setRawJson(buildContextualPayload(targetOrgId, nextExam, nextCycleId));
-            }}
-            className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3] font-semibold"
-          >
-            {orgExams.map((ex) => (
-              <option key={ex.id} value={ex.id}>
-                {ex.shortName} — {ex.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="text-[11px] font-bold text-[#78849A] block mb-1">
-            3. Target Recruitment Cycle
-          </label>
-          <select
-            value={targetCycleId}
-            onChange={(e) => {
-              const nextCycle = e.target.value;
-              setTargetCycleId(nextCycle);
-              setRawJson(buildContextualPayload(targetOrgId, targetExamId, nextCycle));
-            }}
-            className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3] font-semibold"
-          >
-            {examCycles.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.title} ({r.year})
-              </option>
-            ))}
-          </select>
-        </div>
-      </ClayCard>
-
-      <div className="grid lg:grid-cols-12 gap-5 items-start">
-        <ClayCard className="lg:col-span-5 space-y-4 text-sm">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#142B50]">Import Operation</h2>
-            <ClayButton variant="secondary" size="sm" onClick={handleDownloadContextualTemplate}>
-              <Download className="h-3.5 w-3.5" /> Template
-            </ClayButton>
+            <label className="space-y-1">
+              <span className="font-bold text-[#142B50]">2. Select Import Mode</span>
+              <select
+                value={mode}
+                onChange={(e) => {
+                  const m = e.target.value as SimpleImportMode;
+                  setMode(m);
+                  setDiff(null);
+                  setErrors([]);
+                  if (m === "UPDATE") {
+                    setRawJson(
+                      JSON.stringify(
+                        generateDrpeTemplate("complete_profile", {
+                          recruitmentId: recruitmentId || "rec-ssc-cgl-2026",
+                          title: "Complete Profile",
+                        }),
+                        null,
+                        2
+                      )
+                    );
+                  } else {
+                    setRawJson(
+                      JSON.stringify(
+                        generateDrpeTemplate("custom_tab", {
+                          recruitmentId: recruitmentId || "rec-ssc-cgl-2026",
+                          title: "Custom Tab",
+                        }),
+                        null,
+                        2
+                      )
+                    );
+                  }
+                }}
+                className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3] rounded-[12px]"
+              >
+                <option value="UPDATE">Mode 1: Complete Profile</option>
+                <option value="UPDATE_TAB">Mode 2: Update Existing Tab</option>
+                <option value="ADD_TAB">Mode 3: Add New Tab</option>
+              </select>
+            </label>
           </div>
 
-          <select
-            value={mode}
-            onChange={(e) => setMode(e.target.value as CmsImportMode)}
-            className="w-full px-3 py-2.5 bg-[#F8F9FD] border border-[#E8EBF3] text-xs font-semibold"
-          >
-            <option value="CREATE">CREATE (New Cycle)</option>
-            <option value="UPDATE">UPDATE (Full Cycle)</option>
-            <option value="PARTIAL_UPDATE">PARTIAL_UPDATE (Selected Sections Only)</option>
-            <option value="REPLACE_SELECTED_SECTION">REPLACE_SELECTED_SECTION</option>
-            <option value="CLONE_AND_IMPORT">CLONE_AND_IMPORT</option>
-          </select>
-
-          {(mode === "PARTIAL_UPDATE" || mode === "REPLACE_SELECTED_SECTION") && (
-            <div className="space-y-2">
-              <span className="text-xs font-semibold text-[#78849A] block">
-                Sections to Update:
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {ALL_SECTIONS.map((sec) => {
-                  const active = selectedSections.includes(sec.key);
-                  return (
-                    <button
-                      key={sec.key}
-                      type="button"
-                      onClick={() => toggleSection(sec.key)}
-                      className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${
-                        active ? "clay-inset-violet text-[#7357D9]" : "bg-[#F3F5FA] text-[#78849A]"
-                      }`}
-                    >
-                      {sec.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+          {mode === "UPDATE_TAB" && (
+            <label className="block space-y-1 text-xs">
+              <span className="font-bold text-[#142B50]">Target Tab ID (unrelated tabs remain untouched)</span>
+              <input
+                value={targetTabId}
+                onChange={(e) => setTargetTabId(e.target.value)}
+                placeholder="e.g. vacancies, cutoffs, eligibility"
+                className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3] rounded-[12px]"
+              />
+            </label>
           )}
 
-          {/* Context Validation & Before/After Diff Preview */}
-          {!contextCheck.valid && (
-            <div className="p-3 rounded-[14px] bg-[#DB5262]/10 border border-[#DB5262]/25 text-xs text-[#DB5262] space-y-1">
-              <p className="font-bold">Target Context Mismatch:</p>
-              {contextCheck.errors.map((err, i) => (
-                <p key={i}>• {err}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <label className="inline-flex items-center gap-2 px-3 py-2 rounded-[12px] bg-[#F8F9FD] border border-[#E8EBF3] font-bold text-[#142B50] cursor-pointer">
+              <FileUp className="h-3.5 w-3.5 text-[#7357D9]" />
+              <span>Upload .json File</span>
+              <input type="file" accept=".json" onChange={(e) => void handleFileUpload(e)} className="hidden" />
+            </label>
+            <div className="flex gap-2">
+              <ClayButton type="button" size="sm" variant="secondary" disabled={busy} onClick={() => void runImport(true)}>
+                <Play className="h-3.5 w-3.5" /> Validate &amp; Preview Diff
+              </ClayButton>
+              <ClayButton type="button" size="sm" disabled={busy || !diff} onClick={() => void runImport(false)}>
+                <CheckCircle2 className="h-3.5 w-3.5" /> Confirm Import
+              </ClayButton>
+            </div>
+          </div>
+
+          <textarea
+            value={rawJson}
+            onChange={(e) => {
+              setRawJson(e.target.value);
+              setDiff(null);
+            }}
+            rows={16}
+            spellCheck={false}
+            className="w-full p-3 font-mono text-[11px] bg-[#0C1C35] text-[#F3F5FA] rounded-[14px]"
+          />
+        </ClayCard>
+
+        <ClayCard className="lg:col-span-5 space-y-4">
+          <div className="flex items-center gap-2">
+            <Layers className="h-4 w-4 text-[#7357D9]" />
+            <h2 className="text-base font-extrabold text-[#142B50]">Change Summary &amp; Result</h2>
+          </div>
+
+          {errors.length > 0 && (
+            <div className="p-3 rounded-[14px] bg-[#DB5262]/10 border border-[#DB5262]/30 space-y-1 text-xs text-[#DB5262]">
+              {errors.map((e, idx) => (
+                <p key={idx} className="font-mono">
+                  {e.path}: {e.message}
+                </p>
               ))}
             </div>
           )}
 
-          {currentTargetRec && report.parsed && contextCheck.valid && (
-            <div className="p-3 rounded-[14px] bg-[#F8F9FD] border border-[#E8EBF3] text-xs space-y-1">
-              <p className="font-bold text-[#142B50]">Before → After Diff Preview</p>
-              <p className="text-[#78849A]">
-                Vacancies: {currentTargetRec.totalVacancies} →{" "}
-                {report.parsed.recruitment?.total_vacancies ?? currentTargetRec.totalVacancies}
-              </p>
-              <p className="text-[#78849A]">
-                Posts in JSON: {report.parsed.posts?.length ?? 0}
-              </p>
+          {diff ? (
+            <div className="p-4 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3] space-y-2 text-xs">
+              <p className="font-bold text-[#239B76]">Validation Passed — Ready to Confirm</p>
+              <p>Tabs Added: {diff.addedTabs.length ? diff.addedTabs.join(", ") : "None"}</p>
+              <p>Tabs Updated: {diff.updatedTabs.length ? diff.updatedTabs.join(", ") : "None"}</p>
+              <p>Total Tabs After Import: {diff.totalTabsAfter}</p>
+              <p>Total Sections After Import: {diff.totalSectionsAfter}</p>
             </div>
-          )}
-
-          <ClayButton
-            variant="primary"
-            className="w-full"
-            disabled={report.errors.length > 0 || !contextCheck.valid}
-            onClick={handleImport}
-          >
-            <Upload className="h-4 w-4" /> Execute Context-Validated Import
-          </ClayButton>
-
-          {resultMsg && (
-            <p className="p-3 rounded-[12px] bg-[#F0ECFF] text-[#7357D9] text-xs font-semibold">
-              {resultMsg}
+          ) : (
+            <p className="text-xs text-[#78849A]">
+              Click &ldquo;Validate &amp; Preview Diff&rdquo; before confirming import to PostgreSQL.
             </p>
           )}
-        </ClayCard>
 
-        <ClayCard className="lg:col-span-7 space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-[#142B50]">Contextual JSON Payload</span>
-            <span
-              className={
-                report.errors.length === 0 && contextCheck.valid
-                  ? "text-[#239B76] font-bold"
-                  : "text-[#DB5262] font-bold"
-              }
-            >
-              {report.errors.length === 0 && contextCheck.valid
-                ? "Schema & Context Valid"
-                : `${report.errors.length} Schema / ${contextCheck.errors.length} Context Error(s)`}
-            </span>
-          </div>
-          <textarea
-            rows={20}
-            value={rawJson}
-            onChange={(e) => setRawJson(e.target.value)}
-            className="w-full p-3 text-xs font-mono bg-[#0C1C35] text-[#F0ECFF] rounded-[14px]"
-          />
+          {resultMsg && (
+            <div className="p-4 rounded-[16px] bg-[#239B76]/10 border border-[#239B76]/30 space-y-2 text-xs text-[#239B76]">
+              <p className="font-bold">{resultMsg}</p>
+              <Link href={`/admin/studio?cycle=${encodeURIComponent(recruitmentId)}`}>
+                <ClayButton size="sm">Open in Studio to Preview &amp; Publish →</ClayButton>
+              </Link>
+            </div>
+          )}
         </ClayCard>
       </div>
     </StudioShell>
@@ -329,7 +264,7 @@ function StudioImportManagerContent() {
 
 export default function StudioImportManagerPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-sm text-[#78849A]">Loading Import Manager...</div>}>
+    <Suspense fallback={<div className="p-8 text-xs text-[#78849A]">Loading Import Manager...</div>}>
       <StudioImportManagerContent />
     </Suspense>
   );

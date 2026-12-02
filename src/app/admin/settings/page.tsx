@@ -1,93 +1,142 @@
 "use client";
 
-import React, { useState } from "react";
-import { Settings } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { Save, Settings } from "lucide-react";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { ClayButton, ClayCard } from "@/components/ui/ClayPrimitives";
-import { useExamProfile } from "@/context/ExamProfileContext";
 
 export default function AdminSystemSettingsPage() {
-  const { settings, updateSettings, recordAuditLog, profile } = useExamProfile();
-  const [requireVerifierForPublish, setRequireVerifierForPublish] = useState(true);
-  const [defaultSchemaVersion, setDefaultSchemaVersion] = useState("2.0");
+  const [defaultSchemaVersion, setDefaultSchemaVersion] = useState("1.0.0");
+  const [maxPayloadBytes, setMaxPayloadBytes] = useState(524288);
+  const [maxNestingDepth, setMaxNestingDepth] = useState(4);
+  const [requireVerificationBeforePublish, setRequireVerificationBeforePublish] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  const handleSave = () => {
-    recordAuditLog({
-      actorId: profile.email,
-      actorRole: "SUPER_ADMIN",
-      action: "UPDATE_SYSTEM_SETTINGS",
-      entityType: "SystemSettings",
-      entityId: "global",
-      detail: `Schema v${defaultSchemaVersion}, VerifierGate=${requireVerifierForPublish}`,
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/drpe/settings")
+      .then(async (res) => {
+        if (!active) return;
+        if (res.ok) {
+          const data = await res.json();
+          const s = data.settings;
+          if (s) {
+            setDefaultSchemaVersion(s.defaultSchemaVersion);
+            setMaxPayloadBytes(s.maxPayloadBytes);
+            setMaxNestingDepth(s.maxNestingDepth);
+            setRequireVerificationBeforePublish(Boolean(s.requireVerificationBeforePublish));
+          }
+        }
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSaved(false);
+    const res = await fetch("/api/admin/drpe/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        defaultSchemaVersion,
+        maxPayloadBytes: Number(maxPayloadBytes),
+        maxNestingDepth: Number(maxNestingDepth),
+        requireVerificationBeforePublish,
+      }),
     });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error ?? "Failed to update settings (SUPER_ADMIN required).");
+      return;
+    }
     setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
   };
 
   return (
     <AdminShell
-      title="Admin · System Settings"
-      subtitle="Global governance for JSON schemas, verification gates, and monitoring defaults"
+      title="System Settings"
+      subtitle="Essential PostgreSQL-backed DRPE profile, import, and publishing configuration (SUPER_ADMIN)"
     >
-      <ClayCard className="max-w-2xl space-y-4">
+      <ClayCard className="max-w-2xl space-y-5">
         <div className="flex items-center gap-2">
-          <Settings className="h-4.5 w-4.5 text-[#7357D9]" />
-          <h2 className="text-base font-bold text-[#142B50]">CMS & Verification Policies</h2>
+          <Settings className="h-5 w-5 text-[#7357D9]" />
+          <h2 className="text-base font-extrabold text-[#142B50]">DRPE Profile &amp; Import Rules</h2>
         </div>
 
-        <label className="flex items-center justify-between p-3.5 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3] text-sm cursor-pointer">
-          <div>
-            <p className="font-bold text-[#142B50]">Require Verifier Approval to Publish</p>
-            <p className="text-xs text-[#78849A]">
-              Blocks publishing unverified salary, vacancy, eligibility, or cutoff data.
-            </p>
-          </div>
-          <input
-            type="checkbox"
-            checked={requireVerifierForPublish}
-            onChange={(e) => setRequireVerifierForPublish(e.target.checked)}
-            className="h-4 w-4 accent-[#7357D9]"
-          />
-        </label>
+        {loading ? (
+          <p className="text-xs text-[#78849A]">Loading settings...</p>
+        ) : (
+          <form onSubmit={handleSave} className="space-y-4 text-xs">
+            {error && <div className="p-3 rounded-[12px] bg-[#DB5262]/10 text-[#DB5262] font-semibold">{error}</div>}
+            {saved && <div className="p-3 rounded-[12px] bg-[#239B76]/10 text-[#239B76] font-semibold">System settings saved to PostgreSQL.</div>}
 
-        <label className="flex items-center justify-between p-3.5 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3] text-sm cursor-pointer">
-          <div>
-            <p className="font-bold text-[#142B50]">Demo Admin Mode Enabled</p>
-            <p className="text-xs text-[#78849A]">
-              Controls whether admin CRUD tools are unlocked in the browser prototype.
-            </p>
-          </div>
-          <input
-            type="checkbox"
-            checked={settings.demoAdminMode}
-            onChange={(e) => updateSettings({ demoAdminMode: e.target.checked })}
-            className="h-4 w-4 accent-[#7357D9]"
-          />
-        </label>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <label className="space-y-1">
+                <span className="font-bold text-[#142B50]">Default Profile Schema Version</span>
+                <select
+                  value={defaultSchemaVersion}
+                  onChange={(e) => setDefaultSchemaVersion(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3] rounded-[12px]"
+                >
+                  <option value="1.0.0">1.0.0</option>
+                </select>
+              </label>
 
-        <div className="p-3.5 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3] flex items-center justify-between text-sm">
-          <div>
-            <p className="font-bold text-[#142B50]">Default JSON CMS Schema Version</p>
-            <p className="text-xs text-[#78849A]">Used when generating new contextual templates.</p>
-          </div>
-          <select
-            value={defaultSchemaVersion}
-            onChange={(e) => setDefaultSchemaVersion(e.target.value)}
-            className="px-3 py-1.5 bg-white border border-[#E8EBF3] text-xs font-semibold"
-          >
-            <option value="2.0">v2.0 (Latest)</option>
-            <option value="1.1">v1.1</option>
-          </select>
-        </div>
+              <label className="space-y-1">
+                <span className="font-bold text-[#142B50]">Max JSON File Size (bytes)</span>
+                <input
+                  type="number"
+                  value={maxPayloadBytes}
+                  onChange={(e) => setMaxPayloadBytes(Number(e.target.value))}
+                  className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3] rounded-[12px]"
+                />
+              </label>
 
-        <ClayButton variant="primary" size="sm" onClick={handleSave}>
-          Save System Settings
-        </ClayButton>
-        {saved && (
-          <p className="text-xs font-semibold text-[#239B76]">
-            System settings saved and logged in Audit Logs.
-          </p>
+              <label className="space-y-1">
+                <span className="font-bold text-[#142B50]">Max Section Nesting Depth</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={6}
+                  value={maxNestingDepth}
+                  onChange={(e) => setMaxNestingDepth(Number(e.target.value))}
+                  className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3] rounded-[12px]"
+                />
+              </label>
+            </div>
+
+            <label className="flex items-center justify-between p-3.5 rounded-[14px] bg-[#F8F9FD] border border-[#E8EBF3] cursor-pointer">
+              <div>
+                <p className="font-bold text-[#142B50]">Require Verification Before Publication</p>
+                <p className="text-[11px] text-[#78849A]">
+                  Blocks publishing DRPE profiles until status is VERIFIED.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={requireVerificationBeforePublish}
+                onChange={(e) => setRequireVerificationBeforePublish(e.target.checked)}
+                className="h-4 w-4 accent-[#7357D9]"
+              />
+            </label>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <Link href="/settings/security" className="font-bold text-[#7357D9] hover:underline">
+                Manage Account Security &amp; Sessions →
+              </Link>
+              <ClayButton type="submit" size="sm">
+                <Save className="h-3.5 w-3.5" /> Save System Settings
+              </ClayButton>
+            </div>
+          </form>
         )}
       </ClayCard>
     </AdminShell>
