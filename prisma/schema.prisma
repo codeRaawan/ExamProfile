@@ -389,16 +389,152 @@ model RecruitmentCutoff {
   isDemoData    Boolean        @default(true)
 }
 
+enum SourceClassification {
+  OFFICIAL_RECRUITMENT_PORTAL
+  OFFICIAL_NOTIFICATION
+  OFFICIAL_CORRIGENDUM
+  OFFICIAL_RESULT
+  OFFICIAL_ADMIT_CARD
+  OFFICIAL_CUTOFF_NOTICE
+  OFFICIAL_SYLLABUS
+  OFFICIAL_DEPARTMENT_PAGE
+  GOVERNMENT_SOURCE
+  SUPPLEMENTARY_SOURCE
+}
+
+enum FreshnessStatus {
+  CURRENT
+  REVIEW_DUE
+  STALE
+  UNAVAILABLE
+  NOT_CHECKED
+  PENDING_RESEARCH
+}
+
+enum ProvenanceVerificationStatus {
+  DRAFT
+  PENDING_VERIFICATION
+  VERIFIED
+  PUBLISHED
+  CORRECTION_REQUIRED
+  CONFLICTING
+  OUTDATED
+  ARCHIVED
+  PENDING_RESEARCH
+}
+
 model OfficialSource {
-  id               String             @id @default(cuid())
-  recruitmentId    String
-  recruitment      Recruitment        @relation(fields: [recruitmentId], references: [id], onDelete: Cascade)
-  title            String
-  sourceType       String
-  url              String
-  publicationDate  DateTime
-  lastVerifiedDate DateTime
-  status           VerificationStatus
+  id                    String                   @id @default(cuid())
+  recruitmentId         String
+  recruitment           Recruitment              @relation(fields: [recruitmentId], references: [id], onDelete: Cascade)
+  organizationId        String?
+  examinationId         String?
+  postId                String?
+  title                 String
+  sourceOrganization    String?
+  sourceType            String
+  classification        SourceClassification     @default(OFFICIAL_RECRUITMENT_PORTAL)
+  trustLevel            String                   @default("OFFICIAL_PRIMARY")
+  url                   String
+  publicationDate       DateTime
+  accessDate            DateTime                 @default(now())
+  lastCheckedAt         DateTime?
+  lastSuccessfulCheckAt DateTime?
+  lastVerifiedDate      DateTime
+  nextReviewDate        DateTime?
+  freshnessStatus       FreshnessStatus          @default(CURRENT)
+  isArchived            Boolean                  @default(false)
+  notes                 String?
+  status                VerificationStatus
+  provenanceEntries     FieldProvenance[]
+  historyEntries        FieldProvenanceHistory[]
+
+  @@index([recruitmentId])
+  @@index([organizationId])
+  @@index([examinationId])
+  @@index([postId])
+  @@index([classification])
+  @@index([freshnessStatus])
+  @@index([status])
+}
+
+model FieldProvenance {
+  id                  String                       @id @default(cuid())
+  entityType          String
+  entityId            String
+  recruitmentId       String?
+  postId              String?
+  fieldIdentifier     String
+  informationCategory String                       @default("GENERAL")
+  currentValue        String
+  supersededValue     String?
+  sourceId            String
+  source              OfficialSource               @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  evidenceText        String?
+  clauseReference     String?
+  effectiveDate       DateTime?
+  corrigendumRef      String?
+  reasonForChange     String?
+  verificationStatus  ProvenanceVerificationStatus @default(PENDING_VERIFICATION)
+  freshnessStatus     FreshnessStatus              @default(CURRENT)
+  isConflict          Boolean                      @default(false)
+  verifiedBy          String?
+  verifiedAt          DateTime?
+  lastCheckedAt       DateTime?
+  nextReviewDate      DateTime?
+  notes               String?
+  createdAt           DateTime                     @default(now())
+  updatedAt           DateTime                     @default(now()) @updatedAt
+  history             FieldProvenanceHistory[]
+
+  @@unique([entityType, entityId, fieldIdentifier, sourceId])
+  @@index([entityType, entityId, fieldIdentifier])
+  @@index([recruitmentId])
+  @@index([postId])
+  @@index([sourceId])
+  @@index([verificationStatus])
+  @@index([freshnessStatus])
+  @@index([isConflict])
+}
+
+model FieldProvenanceHistory {
+  id               String          @id @default(cuid())
+  provenanceId     String
+  provenance       FieldProvenance @relation(fields: [provenanceId], references: [id], onDelete: Cascade)
+  previousValue    String?
+  newValue         String
+  sourceId         String?
+  source           OfficialSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  corrigendumRef   String?
+  reasonForChange  String
+  effectiveDate    DateTime?
+  detectionDate    DateTime?
+  verificationDate DateTime?
+  changedBy        String
+  changedAt        DateTime        @default(now())
+
+  @@index([provenanceId])
+  @@index([changedAt])
+}
+
+model ResearchBacklogItem {
+  id                  String                       @id @default(cuid())
+  dedupeKey           String                       @unique
+  recruitmentId       String
+  postId              String?
+  informationCategory String
+  missingField        String
+  reason              String
+  officialSourceUrl   String?
+  status              ProvenanceVerificationStatus @default(PENDING_RESEARCH)
+  lastResearchDate    DateTime                     @default(now())
+  resolutionNotes     String?
+  createdAt           DateTime                     @default(now())
+  updatedAt           DateTime                     @default(now()) @updatedAt
+
+  @@index([recruitmentId])
+  @@index([postId])
+  @@index([status])
 }
 
 model UserProfile {

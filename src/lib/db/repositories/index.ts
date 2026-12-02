@@ -4,3 +4,4 @@ export * from "./recruitments";
 export * from "./imports";
 export * from "./drpeProfiles";
 export * from "./publicData";
+export * from "./sourceProvenance";

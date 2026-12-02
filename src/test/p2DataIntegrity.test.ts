@@ -15,6 +15,12 @@ describe("P2 Recruitment Data Completeness & Integrity", () => {
       syllabi,
     ] = await Promise.all([
       prisma.recruitment.findMany({
+        where: {
+          NOT: [
+            { id: { startsWith: "test-" } },
+            { slug: { contains: "e2e" } },
+          ],
+        },
         include: {
           _count: { select: { posts: true, stages: true, dates: true, sources: true } },
         },

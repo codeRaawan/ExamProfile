@@ -1,0 +1,22 @@
+{
+  "executedAt": "2026-12-02T19:15:09.588Z",
+  "before": {
+    "officialSources": 24,
+    "fieldProvenance": 0,
+    "fieldProvenanceHistory": 0,
+    "researchBacklogItems": 0
+  },
+  "after": {
+    "officialSources": 24,
+    "verifiedSources": 23,
+    "unverifiedSources": 1,
+    "fieldProvenance": 204,
+    "verifiedProvenance": 167,
+    "pendingResearchProvenance": 36,
+    "conflicts": 0,
+    "staleOrReviewDue": 0,
+    "fieldProvenanceHistory": 204,
+    "researchBacklogItems": 74
+  },
+  "importedBacklogCount": 74
+}
