@@ -1,0 +1,24 @@
+recruitmentId,organisation,examination,recruitmentCycle,totalApplicableFields,populatedFields,verifiedFields,missingFields,incompleteFields,outdatedFields,conflictingFields,pendingResearchFields,notApplicableFields,completenessScore,status
+rec-bpsc-tre-4,BPSC,BPSC School Teacher Recruitment Examination,bpsc-tre-4-teacher-2026,9,7,7,0,0,0,0,2,1,81.1,Needs improvement
+rec-bpsc-71-cce,BPSC,BPSC Integrated Combined Competitive Examination,bpsc-71st-cce-2026,9,8,8,0,1,0,0,1,1,87.8,Strong
+rec-bssc-inter-2026,BSSC,BSSC Inter Level Combined Competitive,bssc-2nd-inter-level-2026,9,7,7,0,2,0,0,2,1,75.6,Needs improvement
+rec-bssc-4-cgl,BSSC,BSSC Graduate Level Combined Competitive,bssc-4th-cgl-2026,9,7,7,0,2,0,0,2,1,75.6,Needs improvement
+rec-csbc-constable-2026,CSBC,Bihar Police Constable Recruitment,bihar-police-constable-2026,10,8,8,0,0,0,0,2,0,83,Needs improvement
+rec-ibps-clerk-2026,IBPS,IBPS Customer Service Associate (Clerk),ibps-clerk-xv-2026,9,7,7,0,1,0,0,2,1,78.3,Needs improvement
+rec-ibps-po-2026,IBPS,IBPS Probationary Officer (CRP PO/MT),ibps-po-xv-2026,9,8,8,0,1,0,0,1,1,87.8,Strong
+rec-kvs-teaching-2026,KVS,KVS Primary & Trained Graduate Teacher,kvs-prt-tgt-pgt-2026,9,6,6,0,1,0,0,3,1,68.9,Incomplete
+rec-ntpc-et-2026,NTPC,NTPC Engineering Executive Trainee,ntpc-executive-trainee-2026,9,6,6,0,1,0,0,3,1,68.9,Incomplete
+rec-rrb-je-2026,RRB,RRB Junior Engineer,rrb-je-2026,9,7,7,0,1,0,0,2,1,78.3,Needs improvement
+rec-rrb-ntpc-2026,RRB,RRB Non-Technical Popular Categories,rrb-ntpc-graduate-2026,9,8,8,0,1,0,0,1,1,87.8,Strong
+rec-rrb-alp-2026,RRB,RRB Assistant Loco Pilot,rrb-alp-2026,10,8,8,0,1,0,0,2,0,80.5,Needs improvement
+rec-sbi-clerk-2026,SBI,SBI Junior Associate (Clerk),sbi-junior-associate-2026,9,7,7,0,1,0,0,2,1,78.3,Needs improvement
+rec-sbi-po-2026,SBI,SBI Probationary Officer,sbi-po-2026,9,7,7,0,1,0,0,2,1,78.3,Needs improvement
+rec-ssc-cgl-2026,SSC,SSC Combined Graduate Level Examination,ssc-cgl-2026,9,9,9,0,1,0,0,0,1,97.2,Excellent
+rec-ssc-mts-2026,SSC,SSC Multi Tasking Staff & Havaldar,ssc-mts-2026,9,6,5,0,1,0,0,3,1,65.6,Incomplete
+rec-ssc-gd-2026,SSC,SSC Constable (GD) in CAPFs,ssc-gd-constable-2026,10,8,8,0,1,0,0,2,0,80.5,Needs improvement
+rec-ssc-chsl-2026,SSC,SSC Combined Higher Secondary Level,ssc-chsl-2026,9,8,8,0,1,0,0,1,1,87.8,Strong
+rec-uppsc-pcs-2026,UPPSC,UPPSC Combined State / Upper Subordinate,uppsc-pcs-2026,10,9,9,0,1,0,0,1,0,89,Strong
+rec-upsc-cse-2027,UPSC,UPSC Civil Services Examination,upsc-cse-2027,9,6,6,0,0,0,0,3,1,71.7,Needs improvement
+rec-upsc-cds-1-2027,UPSC,UPSC Combined Defence Services,upsc-cds-i-2027,10,7,7,0,0,0,0,3,0,74.5,Needs improvement
+rec-upsc-cse-2026,UPSC,UPSC Civil Services Examination,upsc-cse-2026,9,8,8,0,0,0,0,1,1,90.6,Strong
+rec-upsc-epfo-2026,UPSC,UPSC EPFO Enforcement Officer / AO,upsc-epfo-eo-ao-2026,9,7,7,0,0,0,0,2,1,81.1,Needs improvement

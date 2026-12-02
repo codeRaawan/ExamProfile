@@ -1,0 +1,75 @@
+recruitmentId,postId,fieldCategory,currentStatus,reason,officialPortal
+rec-bpsc-tre-4,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://bpsc.bih.nic.in
+rec-bpsc-tre-4,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://bpsc.bih.nic.in
+rec-bpsc-71-cce,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://bpsc.bih.nic.in
+rec-bssc-inter-2026,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://bssc.bihar.gov.in
+rec-bssc-inter-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://bssc.bihar.gov.in
+rec-bssc-4-cgl,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://bssc.bihar.gov.in
+rec-bssc-4-cgl,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://bssc.bihar.gov.in
+rec-csbc-constable-2026,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://csbc.bihar.gov.in
+rec-csbc-constable-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://csbc.bihar.gov.in
+rec-ibps-clerk-2026,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://www.ibps.in
+rec-ibps-clerk-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://www.ibps.in
+rec-ibps-po-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://www.ibps.in
+rec-kvs-teaching-2026,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://kvsangathan.nic.in
+rec-kvs-teaching-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://kvsangathan.nic.in
+rec-kvs-teaching-2026,,C_Vacancies,PENDING_RESEARCH,Official 2026/2027 vacancy count not yet announced,https://kvsangathan.nic.in
+rec-ntpc-et-2026,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://careers.ntpc.co.in
+rec-ntpc-et-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://careers.ntpc.co.in
+rec-ntpc-et-2026,,C_Vacancies,PENDING_RESEARCH,Official 2026/2027 vacancy count not yet announced,https://careers.ntpc.co.in
+rec-rrb-je-2026,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://www.rrbcdg.gov.in
+rec-rrb-je-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://www.rrbcdg.gov.in
+rec-rrb-ntpc-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://www.rrbcdg.gov.in
+rec-rrb-alp-2026,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://www.rrbcdg.gov.in
+rec-rrb-alp-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://www.rrbcdg.gov.in
+rec-sbi-clerk-2026,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://sbi.co.in/web/careers
+rec-sbi-clerk-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://sbi.co.in/web/careers
+rec-sbi-po-2026,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://sbi.co.in/web/careers
+rec-sbi-po-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://sbi.co.in/web/careers
+rec-ssc-mts-2026,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://ssc.gov.in
+rec-ssc-mts-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://ssc.gov.in
+rec-ssc-mts-2026,,C_Vacancies,PENDING_RESEARCH,Official 2026/2027 vacancy count not yet announced,https://ssc.gov.in
+rec-ssc-gd-2026,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://ssc.gov.in
+rec-ssc-gd-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://ssc.gov.in
+rec-ssc-chsl-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://ssc.gov.in
+rec-uppsc-pcs-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://uppsc.up.nic.in
+rec-upsc-cse-2027,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://upsc.gov.in
+rec-upsc-cse-2027,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://upsc.gov.in
+rec-upsc-cse-2027,,C_Vacancies,PENDING_RESEARCH,Official 2026/2027 vacancy count not yet announced,https://upsc.gov.in
+rec-upsc-cds-1-2027,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://upsc.gov.in
+rec-upsc-cds-1-2027,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://upsc.gov.in
+rec-upsc-cds-1-2027,,C_Vacancies,PENDING_RESEARCH,Official 2026/2027 vacancy count not yet announced,https://upsc.gov.in
+rec-upsc-cse-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://upsc.gov.in
+rec-upsc-epfo-2026,,J_Syllabus,PENDING_RESEARCH,Detailed official unit/topic syllabus PDF not yet structured,https://upsc.gov.in
+rec-upsc-epfo-2026,,I_Cutoffs,PENDING_RESEARCH,Official stage/post-allocation cutoffs pending or in PDF,https://upsc.gov.in
+rec-bpsc-71-cce,post-bpsc-dsp,C_PostVacancy,PENDING_RESEARCH,Pending post-wise category break-up from official PDF,DEMO/BPSC/71-CCE/2026
+rec-bpsc-71-cce,post-bpsc-sdm,C_PostVacancy,PENDING_RESEARCH,Pending post-wise category break-up from official PDF,DEMO/BPSC/71-CCE/2026
+rec-bssc-4-cgl,post-bssc-4-cgl-bssc-aso-planning-assistant,C_PostVacancy,PENDING_RESEARCH,"Included in 1,883 revised BSSC CGL-4 vacancies",https://bssc.bihar.gov.in
+rec-bssc-4-cgl,post-bssc-4-cgl-bssc-auditor,C_PostVacancy,PENDING_RESEARCH,"Included in 1,883 revised BSSC CGL-4 vacancies",https://bssc.bihar.gov.in
+rec-bssc-inter-2026,post-bssc-inter-2026-ldc-rajaswa-karmchari,C_PostVacancy,PENDING_RESEARCH,"Part of 26,426 finalized BSSC 2nd Inter Level vacancies",https://bssc.bihar.gov.in
+rec-bssc-inter-2026,post-bssc-inter-2026-panchayat-secretary,C_PostVacancy,PENDING_RESEARCH,"Part of 26,426 finalized BSSC 2nd Inter Level vacancies",https://bssc.bihar.gov.in
+rec-kvs-teaching-2026,post-kvs-teaching-2026-kvs-prt-primary-teacher,C_PostVacancy,PENDING_RESEARCH,Awaited on kvsangathan.nic.in,https://kvsangathan.nic.in
+rec-kvs-teaching-2026,post-kvs-teaching-2026-kvs-tgt-pgt-teacher,C_PostVacancy,PENDING_RESEARCH,Awaited on kvsangathan.nic.in,https://kvsangathan.nic.in
+rec-ntpc-et-2026,post-ntpc-et-2026-engineering-executive-trainee-e1,C_PostVacancy,PENDING_RESEARCH,Check branch-wise intake at careers.ntpc.co.in,https://careers.ntpc.co.in
+rec-rrb-je-2026,post-rrb-je-2026-depot-material-superintendent-cma,C_PostVacancy,PENDING_RESEARCH,"Part of 4,487 revised CEN 04/2026 vacancies (324+ DMS, 35+ CMA)",https://www.rrbcdg.gov.in
+rec-rrb-je-2026,post-rrb-je-2026-junior-engineer-je,C_PostVacancy,PENDING_RESEARCH,"Part of 4,487 revised CEN 04/2026 vacancies (3,670+ JE)",https://www.rrbcdg.gov.in
+rec-rrb-ntpc-2026,post-rrb-goods-guard,C_PostVacancy,PENDING_RESEARCH,Pending post-wise category break-up from official PDF,DEMO/CEN-05/2026
+rec-rrb-ntpc-2026,post-rrb-ntpc-2026-junior-clerk-cum-typist-ug,C_PostVacancy,PENDING_RESEARCH,"Part of 1,688 UG vacancies under CEN 07/2026 (rrbcdg.gov.in)",https://www.rrbcdg.gov.in
+rec-rrb-ntpc-2026,post-rrb-station-master,C_PostVacancy,PENDING_RESEARCH,Pending post-wise category break-up from official PDF,DEMO/CEN-05/2026
+rec-ssc-cgl-2026,post-ssc-cgl-aao,C_PostVacancy,PENDING_RESEARCH,Pending post-wise PDF break-up (ssc.gov.in),https://ssc.gov.in
+rec-ssc-cgl-2026,post-ssc-cgl-aso-css,C_PostVacancy,PENDING_RESEARCH,Pending post-wise category break-up from official PDF,DEMO/SSC/CGL/2026-01
+rec-ssc-cgl-2026,post-ssc-cgl-auditor,C_PostVacancy,PENDING_RESEARCH,Pending post-wise category break-up from official PDF,DEMO/SSC/CGL/2026-01
+rec-ssc-cgl-2026,post-ssc-cgl-iti,C_PostVacancy,PENDING_RESEARCH,Pending post-wise category break-up from official PDF,DEMO/SSC/CGL/2026-01
+rec-ssc-cgl-2026,post-ssc-cgl-jso,C_PostVacancy,PENDING_RESEARCH,Pending post-wise PDF break-up (ssc.gov.in),https://ssc.gov.in
+rec-ssc-cgl-2026,post-ssc-cgl-si-cbi,C_PostVacancy,PENDING_RESEARCH,Pending post-wise category break-up from official PDF,DEMO/SSC/CGL/2026-01
+rec-ssc-cgl-2026,post-ssc-cgl-tax-assistant,C_PostVacancy,PENDING_RESEARCH,Pending post-wise category break-up from official PDF,DEMO/SSC/CGL/2026-01
+rec-ssc-chsl-2026,post-ssc-chsl-2026-data-entry-operator-deo,C_PostVacancy,PENDING_RESEARCH,"Included in 2,536 tentative CHSL 2026 vacancies (ssc.gov.in)",https://ssc.gov.in
+rec-ssc-chsl-2026,post-ssc-chsl-2026-ldc-jsa,C_PostVacancy,PENDING_RESEARCH,"2,536 combined tentative vacancies; post break-up in PDF (ssc.gov.in)",https://ssc.gov.in
+rec-ssc-mts-2026,post-ssc-mts-2026-havaldar-cbic-cbn,C_PostVacancy,PENDING_RESEARCH,2026 notification awaited on ssc.gov.in,https://ssc.gov.in
+rec-ssc-mts-2026,post-ssc-mts-2026-mts-non-technical,C_PostVacancy,PENDING_RESEARCH,"2026 notification awaited on ssc.gov.in (Prev. cycle: 8,859)",https://ssc.gov.in
+rec-uppsc-pcs-2026,post-uppsc-pcs-2026-dsp-up-police,C_PostVacancy,PENDING_RESEARCH,Part of ~500 UPPSC PCS 2026 vacancies,https://uppsc.up.nic.in
+rec-uppsc-pcs-2026,post-uppsc-pcs-2026-sdm-deputy-collector-uppsc,C_PostVacancy,PENDING_RESEARCH,Part of ~500 UPPSC PCS 2026 vacancies (uppsc.up.nic.in),https://uppsc.up.nic.in
+rec-upsc-cds-1-2027,post-upsc-cds-1-2027-ima-ina-afa-permanent-commission,C_PostVacancy,PENDING_RESEARCH,Notifying 02 Dec 2026 (CDS II 2026 had 451 vacancies),https://upsc.gov.in
+rec-upsc-cds-1-2027,post-upsc-cds-1-2027-ota-short-service-commission,C_PostVacancy,PENDING_RESEARCH,Notifying 02 Dec 2026 (upsc.gov.in),https://upsc.gov.in
+rec-upsc-cse-2026,post-upsc-cse-2026-ips-police-service,C_PostVacancy,PENDING_RESEARCH,Included within 933 total CSE 2026 vacancies (upsc.gov.in),https://upsc.gov.in
+rec-upsc-cse-2027,post-upsc-cse-2027-ias-ips-ifs-central-services-2027,C_PostVacancy,PENDING_RESEARCH,To be notified on 13 Jan 2027 (upsc.gov.in),https://upsc.gov.in

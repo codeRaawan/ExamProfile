@@ -27,7 +27,7 @@ describe("P1 Data Architecture & Syllabus Relationships (PostgreSQL)", () => {
     expect(sscCgl?.totalVacancies).toBe(10731);
 
     const posts = await listPublicPostsForRecruitment("rec-ssc-cgl-2026");
-    expect(posts.length).toBe(5);
+    expect(posts.length).toBeGreaterThanOrEqual(7);
     const aso = await findPublicPostByIdOrSlug(posts[0].slug);
     expect(aso?.id).toBe(posts[0].id);
   });

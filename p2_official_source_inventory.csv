@@ -1,0 +1,25 @@
+sourceId,recruitmentId,organisation,title,sourceType,url,publicationDate,lastVerifiedDate,verificationStatus
+rec-bpsc-71-cce-src-1,rec-bpsc-71-cce,BPSC,BPSC 71st Integrated CCE Mains Result & DV Schedule,OFFICIAL_PORTAL,https://bpsc.bih.nic.in,2026-11-06,2026-12-03,VERIFIED
+rec-bpsc-tre-4-src-1,rec-bpsc-tre-4,BPSC,BPSC TRE 4.0 Advt. No. 15/2026 Official Portal,OFFICIAL_PORTAL,https://bpsc.bih.nic.in,2026-09-22,2026-12-03,VERIFIED
+rec-bssc-4-cgl-src-1,rec-bssc-4-cgl,BSSC,BSSC Advt. No. 05/2025 (4th CGL) Official Portal,OFFICIAL_PORTAL,https://bssc.bihar.gov.in,2025-10-01,2026-12-03,VERIFIED
+rec-bssc-inter-2026-src-1,rec-bssc-inter-2026,BSSC,BSSC 2nd Inter Level Advt. 02/2023 (A) Official Portal,OFFICIAL_PORTAL,https://bssc.bihar.gov.in,2023-09-27,2026-12-03,VERIFIED
+rec-csbc-constable-2026-src-1,rec-csbc-constable-2026,CSBC,CSBC Advt. 01/2026 & 02/2026 Official Notices,OFFICIAL_PORTAL,https://csbc.bihar.gov.in,2026-01-29,2026-12-03,VERIFIED
+rec-ibps-clerk-2026-src-1,rec-ibps-clerk-2026,IBPS,IBPS CRP CSA-XVI Official Portal,OFFICIAL_PORTAL,https://www.ibps.in,2026-08-01,2026-12-03,VERIFIED
+rec-ibps-po-2026-src-1,rec-ibps-po-2026,IBPS,IBPS CRP PO/MT-XVI Official Notification Portal,OFFICIAL_PORTAL,https://www.ibps.in,2026-07-01,2026-12-03,VERIFIED
+rec-kvs-teaching-2026-src-1,rec-kvs-teaching-2026,KVS,KVS Official Announcements & Samvida Sathi Portal,OFFICIAL_PORTAL,https://kvsangathan.nic.in,2026-12-01,2026-12-03,VERIFIED
+rec-ntpc-et-2026-src-1,rec-ntpc-et-2026,NTPC,NTPC Careers Official Portal (EET via GATE),OFFICIAL_PORTAL,https://careers.ntpc.co.in,2026-12-01,2026-12-03,VERIFIED
+rec-rrb-alp-2026-src-1,rec-rrb-alp-2026,RRB,RRB ALP CEN 01/2026 Corrigendum No. 1,OFFICIAL_PORTAL,https://www.rrbcdg.gov.in,2026-08-01,2026-12-03,VERIFIED
+rec-rrb-je-2026-src-1,rec-rrb-je-2026,RRB,RRB JE CEN 04/2026 Official Notice & Answer Key,OFFICIAL_PORTAL,https://www.rrbcdg.gov.in,2026-08-13,2026-12-03,VERIFIED
+rec-rrb-ntpc-2026-src-1,rec-rrb-ntpc-2026,RRB,RRB NTPC CEN 06/2026 (Graduate) & CEN 07/2026 (UG) Portal,OFFICIAL_PORTAL,https://www.rrbcdg.gov.in,2026-06-01,2026-12-03,VERIFIED
+rec-sbi-clerk-2026-src-1,rec-sbi-clerk-2026,SBI,SBI Careers Junior Associate 2026 Portal,OFFICIAL_PORTAL,https://sbi.co.in/web/careers,2026-08-11,2026-12-03,VERIFIED
+rec-sbi-po-2026-src-1,rec-sbi-po-2026,SBI,SBI Careers Official Notification CRPD/PO/2026-27/09,OFFICIAL_PORTAL,https://sbi.co.in/web/careers,2026-06-18,2026-12-03,VERIFIED
+rec-ssc-cgl-2026-src-1,rec-ssc-cgl-2026,SSC,SSC CGL 2026 Official Portal & Notice Board,OFFICIAL_PORTAL,https://ssc.gov.in,2026-05-21,2026-12-03,VERIFIED
+rec-ssc-cgl-2026-src-2,rec-ssc-cgl-2026,SSC,SSC CGL 2026 Tier-I Answer Key Notice,RESULT_NOTICE,https://ssc.gov.in,2026-11-04,2026-12-03,VERIFIED
+rec-ssc-chsl-2026-src-1,rec-ssc-chsl-2026,SSC,SSC CHSL 2026 Official Notification & Calendar,OFFICIAL_PORTAL,https://ssc.gov.in,2026-09-07,2026-12-03,VERIFIED
+rec-ssc-gd-2026-src-1,rec-ssc-gd-2026,SSC,SSC Constable (GD) 2026 Official Portal,OFFICIAL_PORTAL,https://ssc.gov.in,2026-01-01,2026-12-03,VERIFIED
+rec-ssc-mts-2026-src-1,rec-ssc-mts-2026,SSC,SSC Notice Board (MTS 2026 Awaited),OFFICIAL_PORTAL,https://ssc.gov.in,2026-12-01,2026-12-03,UNVERIFIED
+rec-uppsc-pcs-2026-src-1,rec-uppsc-pcs-2026,UPPSC,UPPSC Advt. A-1/E-1/2026 Prelims Admit Card & Schedule,ADMIT_CARD_NOTICE,https://uppsc.up.nic.in,2026-12-01,2026-12-03,VERIFIED
+rec-upsc-cds-1-2027-src-1,rec-upsc-cds-1-2027,UPSC,UPSC CDS (I) 2027 Official Calendar,OFFICIAL_PORTAL,https://upsc.gov.in,2026-12-02,2026-12-03,VERIFIED
+rec-upsc-cse-2026-src-1,rec-upsc-cse-2026,UPSC,UPSC CSE 2026 Examination Notice No. 05/2026-CSP,NOTIFICATION_PDF,https://upsc.gov.in,2026-02-04,2026-12-03,VERIFIED
+rec-upsc-cse-2027-src-1,rec-upsc-cse-2027,UPSC,UPSC Annual Examination Calendar 2027,OFFICIAL_PORTAL,https://upsc.gov.in,2026-06-01,2026-12-03,VERIFIED
+rec-upsc-epfo-2026-src-1,rec-upsc-epfo-2026,UPSC,UPSC Special Advt. No. 52/2026 (EPFO APFC),NOTIFICATION_PDF,https://upsc.gov.in,2026-08-22,2026-12-03,VERIFIED

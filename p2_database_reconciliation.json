@@ -1,0 +1,32 @@
+{
+  "executedAt": "2026-12-02T19:07:32.564Z",
+  "before": {
+    "posts": 9,
+    "postCutoffs": 13,
+    "recruitmentCutoffs": 345,
+    "recruitmentDates": 184,
+    "recruitmentStages": 69,
+    "officialSources": 92,
+    "syllabi": 2
+  },
+  "after": {
+    "posts": 45,
+    "postCutoffs": 1,
+    "recruitmentCutoffs": 0,
+    "recruitmentDates": 57,
+    "recruitmentStages": 61,
+    "officialSources": 24,
+    "illustrativeDemoSources": 0,
+    "syllabi": 7
+  },
+  "delta": {
+    "createdPosts": 36,
+    "updatedPosts": 0,
+    "createdDates": 57,
+    "createdStages": 61,
+    "createdSources": 24,
+    "removedDemoCutoffs": 345,
+    "removedDemoPostCutoffs": 12,
+    "newSyllabiAdded": 5
+  }
+}
