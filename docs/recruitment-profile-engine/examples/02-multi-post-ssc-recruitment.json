@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "profile": {
+    "recruitmentId": "rec-ssc-cgl-2026",
+    "title": "SSC CGL 2026 Multi-Post Profile (Demo)",
+    "description": "Demonstrates multi-post listing and dynamic vacancy distribution.",
+    "status": "DRAFT"
+  },
+  "layout": {
+    "tabs": [
+      {
+        "id": "posts",
+        "title": "Posts & Pay",
+        "slug": "posts",
+        "icon": "briefcase",
+        "order": 1,
+        "visible": true,
+        "enabled": true,
+        "sections": [
+          {
+            "id": "ssc-posts",
+            "title": "Gazetted & Non-Gazetted Posts",
+            "order": 1,
+            "visible": true,
+            "components": [
+              {
+                "type": "post_list",
+                "posts": [
+                  { "postName": "Assistant Section Officer (CSS)", "department": "DoPT", "payLevel": "Level 7", "vacancies": 2400 },
+                  { "postName": "Inspector of Income Tax", "department": "CBDT", "payLevel": "Level 7", "vacancies": 1850 }
+                ],
+                "visible": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "data": { "isDemoData": true },
+  "sources": [],
+  "metadata": { "importMode": "CREATE" }
+}

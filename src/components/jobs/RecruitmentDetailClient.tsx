@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { DynamicProfileRenderer } from "@/features/recruitment-profile/components/DynamicProfileRenderer";
+import type { DrpeProfileDocument } from "@/features/recruitment-profile/schemas/drpeSchema";
 import {
   ArrowLeft,
   Bookmark,
@@ -68,6 +70,23 @@ export function RecruitmentDetailClient({ slug }: { slug: string }) {
 
   const [activeTab, setActiveTab] = useState<TabKey>("Overview");
   const [trackedFeedback, setTrackedFeedback] = useState(false);
+  const [publishedDrpe, setPublishedDrpe] = useState<DrpeProfileDocument | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/drpe/profiles/${encodeURIComponent(slug)}`)
+      .then(async (res) => {
+        if (!active || !res.ok) return;
+        const data = await res.json();
+        if (active && data?.published?.document) {
+          setPublishedDrpe(data.published.document as DrpeProfileDocument);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [slug]);
 
   const recruitment: Recruitment | undefined = useMemo(
     () => recruitments.find((r) => r.slug === slug),
@@ -206,6 +225,10 @@ export function RecruitmentDetailClient({ slug }: { slug: string }) {
         </div>
       </ClayCard>
 
+      {publishedDrpe ? (
+        <DynamicProfileRenderer document={publishedDrpe} />
+      ) : (
+        <>
       {/* 8-Tab Navigation */}
       <div
         role="tablist"
@@ -755,6 +778,8 @@ export function RecruitmentDetailClient({ slug }: { slug: string }) {
             ))}
           </div>
         </ClayCard>
+      )}
+        </>
       )}
     </AppShell>
   );

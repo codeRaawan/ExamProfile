@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0.0",
+  "profile": {
+    "recruitmentId": "rec-rrb-ntpc-2026",
+    "title": "RRB NTPC Multi-Zone Vacancy Matrix (Demo)",
+    "description": "Demonstrates zone-wise & post-wise railway vacancy configuration.",
+    "status": "DRAFT"
+  },
+  "layout": {
+    "tabs": [
+      {
+        "id": "vacancies",
+        "title": "Zone Vacancies",
+        "slug": "zone-vacancies",
+        "icon": "map-pin",
+        "order": 1,
+        "visible": true,
+        "enabled": true,
+        "sections": [
+          {
+            "id": "rrb-zone-table",
+            "title": "Zone-wise Distribution",
+            "order": 1,
+            "visible": true,
+            "components": [
+              {
+                "type": "table",
+                "title": "Illustrative RRB Zone Matrix",
+                "columns": [
+                  { "key": "zone", "label": "RRB Zone", "align": "left", "format": "text" },
+                  { "key": "post", "label": "Post", "align": "left", "format": "text" },
+                  { "key": "total", "label": "Vacancies", "align": "right", "format": "number" }
+                ],
+                "rows": [
+                  { "zone": "RRB Patna", "post": "Station Master", "total": 142 },
+                  { "zone": "RRB Mumbai", "post": "Goods Train Manager", "total": 410 }
+                ],
+                "visible": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "data": { "isDemoData": true },
+  "sources": [],
+  "metadata": { "importMode": "CREATE" }
+}

@@ -273,6 +273,7 @@ model Recruitment {
   notifications      RecruitmentNotification[]
   posts              RecruitmentPost[]
   postCutoffs        PostCutoff[]
+  profileConfig      RecruitmentProfileConfiguration?
   vacancies          RecruitmentVacancy[]
   eligibilityRules   EligibilityRule[]
   stages             RecruitmentStage[]
@@ -835,6 +836,62 @@ model AccountDeletionRequest {
   processedAt DateTime?
 
   @@index([userId])
+}
+
+// --- Dynamic Recruitment Profile Engine (DRPE) ---
+
+model RecruitmentProfileConfiguration {
+  id                 String                     @id @default(cuid())
+  recruitmentId      String                     @unique
+  recruitment        Recruitment                @relation(fields: [recruitmentId], references: [id], onDelete: Restrict)
+  schemaVersion      String                     @default("1.0.0")
+  draftConfig        Json
+  publishedConfig    Json?
+  publishedVersionId String?
+  workflowStatus     WorkflowVerificationStatus @default(DRAFT)
+  concurrencyVersion Int                        @default(1)
+  updatedBy          String
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+  versions           RecruitmentProfileVersion[]
+
+  @@index([workflowStatus])
+}
+
+model RecruitmentProfileVersion {
+  id                 String                          @id @default(cuid())
+  configurationId    String
+  configurationRef   RecruitmentProfileConfiguration @relation(fields: [configurationId], references: [id], onDelete: Cascade)
+  recruitmentId      String
+  versionNumber      Int
+  schemaVersion      String
+  configuration      Json
+  changeSummary      String
+  publicationStatus  PublicationStatus               @default(DRAFT)
+  verificationStatus WorkflowVerificationStatus      @default(DRAFT)
+  createdBy          String
+  publishedBy        String?
+  publishedAt        DateTime?
+  createdAt          DateTime                        @default(now())
+
+  @@unique([recruitmentId, versionNumber])
+  @@index([recruitmentId])
+  @@index([publicationStatus])
+}
+
+model DrpeSystemSettings {
+  id                               String   @id @default("default")
+  defaultSchemaVersion             String   @default("1.0.0")
+  maxPayloadBytes                  Int      @default(524288)
+  maxNestingDepth                  Int      @default(4)
+  maxTabs                          Int      @default(20)
+  maxSectionsPerTab                Int      @default(30)
+  maxComponentsPerSection          Int      @default(20)
+  maxTableRows                     Int      @default(500)
+  allowedComponents                String[]
+  requireVerificationBeforePublish Boolean  @default(false)
+  updatedBy                        String?
+  updatedAt                        DateTime @updatedAt
 }
 
 model UserEducation {

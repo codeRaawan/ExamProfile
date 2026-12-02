@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "profile": {
+    "recruitmentId": "rec-demo-medical",
+    "title": "Recruitment with Custom Medical Standards Tab (Demo)",
+    "description": "Demonstrates adding a custom tab with zero code changes.",
+    "status": "DRAFT"
+  },
+  "layout": {
+    "tabs": [
+      {
+        "id": "medical-standards",
+        "title": "Medical Standards",
+        "slug": "medical-standards",
+        "icon": "heart-pulse",
+        "order": 1,
+        "visible": true,
+        "enabled": true,
+        "badge": "A2 / B1",
+        "sections": [
+          {
+            "id": "vision-standards",
+            "title": "Visual Acuity Categories",
+            "order": 1,
+            "visible": true,
+            "components": [
+              {
+                "type": "data_grid",
+                "items": [
+                  { "label": "Class A-2", "value": "6/9, 6/9 without glasses" },
+                  { "label": "Class B-1", "value": "6/9, 6/12 with or without glasses" }
+                ],
+                "visible": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "data": { "isDemoData": true },
+  "sources": [],
+  "metadata": { "importMode": "CREATE" }
+}

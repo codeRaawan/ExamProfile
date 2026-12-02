@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0.0",
+  "profile": {
+    "recruitmentId": "rec-demo-cutoffs",
+    "title": "Category-Wise Cutoff Profile (Demo)",
+    "description": "Demonstrates category_breakdown and historical cutoff comparison.",
+    "status": "DRAFT"
+  },
+  "layout": {
+    "tabs": [
+      {
+        "id": "cutoffs",
+        "title": "Cutoffs",
+        "slug": "cutoffs",
+        "icon": "bar-chart-3",
+        "order": 1,
+        "visible": true,
+        "enabled": true,
+        "sections": [
+          {
+            "id": "cutoff-cards",
+            "title": "2025 Tier-I Cutoffs (Illustrative)",
+            "order": 1,
+            "visible": true,
+            "components": [
+              {
+                "type": "category_breakdown",
+                "categories": [
+                  { "code": "UR", "count": 148.5 },
+                  { "code": "OBC", "count": 141.0 },
+                  { "code": "EWS", "count": 142.5 },
+                  { "code": "SC", "count": 126.0 },
+                  { "code": "ST", "count": 118.5 }
+                ],
+                "visible": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "data": { "isDemoData": true },
+  "sources": [],
+  "metadata": { "importMode": "CREATE" }
+}

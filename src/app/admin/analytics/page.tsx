@@ -5,6 +5,7 @@ import { AdminShell } from "@/components/layout/AdminShell";
 import { ClayCard } from "@/components/ui/ClayPrimitives";
 import { useExamProfile } from "@/context/ExamProfileContext";
 import { RECRUITMENT_POSTS } from "@/data/posts";
+import { DrpeOverviewWidget } from "@/features/recruitment-profile/components/DrpeOverviewWidget";
 
 export default function AdminAnalyticsPage() {
   const {
@@ -34,6 +35,8 @@ export default function AdminAnalyticsPage() {
       title="Admin · Platform Analytics & Role Governance"
       subtitle="System health, verification coverage, monitoring reliability, and role permissions"
     >
+      <DrpeOverviewWidget />
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <ClayCard className="p-4">
           <span className="text-xs text-[#78849A] block">Examinations / Cycles</span>

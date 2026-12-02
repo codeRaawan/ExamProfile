@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ScrollText, Search } from "lucide-react";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { ClayCard } from "@/components/ui/ClayPrimitives";
@@ -9,17 +9,50 @@ import { useExamProfile } from "@/context/ExamProfileContext";
 export default function AdminAuditLogsPage() {
   const { auditLogs } = useExamProfile();
   const [search, setSearch] = useState("");
+  const [dbLogs, setDbLogs] = useState<
+    Array<{ id: string; actorId: string; actorRole: string; action: string; entityType: string; entityId: string; detail: string; createdAt: string }>
+  >([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/drpe/overview")
+      .then(async (res) => {
+        if (!active || !res.ok) return;
+        const data = await res.json();
+        if (active && Array.isArray(data?.recentAuditLogs)) {
+          setDbLogs(data.recentAuditLogs);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const combinedLogs = useMemo(() => {
+    const mappedDb = dbLogs.map((d) => ({
+      id: d.id,
+      actorId: d.actorId,
+      actorRole: d.actorRole,
+      action: d.action,
+      entityType: d.entityType,
+      entityId: d.entityId,
+      detail: d.detail,
+      timestamp: d.createdAt,
+    }));
+    return [...mappedDb, ...auditLogs];
+  }, [dbLogs, auditLogs]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return auditLogs.filter(
+    return combinedLogs.filter(
       (a) =>
         !q ||
         `${a.action} ${a.entityType} ${a.entityId} ${a.detail} ${a.actorId}`
           .toLowerCase()
           .includes(q)
     );
-  }, [auditLogs, search]);
+  }, [combinedLogs, search]);
 
   return (
     <AdminShell

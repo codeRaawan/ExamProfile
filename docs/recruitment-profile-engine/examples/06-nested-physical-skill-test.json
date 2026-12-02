@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1.0.0",
+  "profile": {
+    "recruitmentId": "rec-demo-pst-skill",
+    "title": "Nested Physical & Skill Test Profile (Demo)",
+    "description": "Demonstrates multi-level nested sections for PST/PET and Typing Skill Test.",
+    "status": "DRAFT"
+  },
+  "layout": {
+    "tabs": [
+      {
+        "id": "physical-skill",
+        "title": "PST & Skill Test",
+        "slug": "physical-skill",
+        "icon": "activity",
+        "order": 1,
+        "visible": true,
+        "enabled": true,
+        "sections": [
+          {
+            "id": "pst-root",
+            "title": "Physical Efficiency & Standard Test",
+            "order": 1,
+            "visible": true,
+            "components": [],
+            "sections": [
+              {
+                "id": "pst-male",
+                "title": "Male Candidates",
+                "order": 1,
+                "visible": true,
+                "components": [
+                  {
+                    "type": "text",
+                    "paragraphs": ["Height: 165 cm (minimum), Running: 1600m in 6 min 30 sec (Demo)."],
+                    "visible": true
+                  }
+                ]
+              },
+              {
+                "id": "pst-female",
+                "title": "Female Candidates",
+                "order": 2,
+                "visible": true,
+                "components": [
+                  {
+                    "type": "text",
+                    "paragraphs": ["Height: 155 cm (minimum), Running: 1000m in 5 min (Demo)."],
+                    "visible": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "data": { "isDemoData": true },
+  "sources": [],
+  "metadata": { "importMode": "CREATE" }
+}

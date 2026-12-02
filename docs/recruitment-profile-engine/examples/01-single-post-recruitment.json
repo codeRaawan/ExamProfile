@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0.0",
+  "profile": {
+    "recruitmentId": "rec-demo-single-post",
+    "title": "Demo Single-Post Technical Officer 2026",
+    "description": "Illustrative demonstration profile for a single-post central recruitment.",
+    "status": "DRAFT"
+  },
+  "layout": {
+    "tabs": [
+      {
+        "id": "overview",
+        "title": "Overview",
+        "slug": "overview",
+        "icon": "file-text",
+        "order": 1,
+        "visible": true,
+        "enabled": true,
+        "sections": [
+          {
+            "id": "single-hero",
+            "title": "Key Highlights",
+            "order": 1,
+            "visible": true,
+            "components": [
+              {
+                "type": "hero",
+                "title": "Technical Officer (Level 7)",
+                "subtitle": "Single-post demonstration recruitment.",
+                "badge": "DEMO-01/2026",
+                "visible": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "data": { "isDemoData": true },
+  "sources": [],
+  "metadata": { "importMode": "CREATE" }
+}

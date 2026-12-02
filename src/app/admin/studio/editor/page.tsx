@@ -13,6 +13,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { StudioShell } from "@/components/layout/StudioShell";
+import { DrpeProfileBuilder } from "@/features/recruitment-profile/components/DrpeProfileBuilder";
 import {
   ClayButton,
   ClayCard,
@@ -32,6 +33,7 @@ function StudioEditorContent() {
 
   const { recruitments, runCmsImport, setCycleWorkflowState, cmsWorkflowStates } =
     useExamProfile();
+  const [editorMode, setEditorMode] = useState<"drpe" | "legacy">("drpe");
 
   const [jsonText, setJsonText] = useState<string>(() =>
     JSON.stringify(initialTemplate.exampleJson, null, 2)
@@ -126,9 +128,32 @@ function StudioEditorContent() {
 
   return (
     <StudioShell
-      title="Studio · 3-Panel JSON Editor & Live Preview"
-      subtitle="Edit structured recruitment JSON, inspect 5-level validation, and preview the public profile live"
+      title="Studio · 3-Panel DRPE Profile Builder & JSON Editor"
+      subtitle="Build dynamic tabs, nested sections, and universal components, validate JSON, and publish to PostgreSQL"
     >
+      <div className="flex items-center gap-2">
+        <ClayButton
+          type="button"
+          size="sm"
+          variant={editorMode === "drpe" ? "primary" : "secondary"}
+          onClick={() => setEditorMode("drpe")}
+        >
+          DRPE Visual Builder &amp; Publisher (PostgreSQL)
+        </ClayButton>
+        <ClayButton
+          type="button"
+          size="sm"
+          variant={editorMode === "legacy" ? "primary" : "secondary"}
+          onClick={() => setEditorMode("legacy")}
+        >
+          Legacy Studio JSON Editor
+        </ClayButton>
+      </div>
+
+      {editorMode === "drpe" ? (
+        <DrpeProfileBuilder initialRecruitmentId={searchParams.get("cycle") ?? undefined} />
+      ) : (
+        <>
       {/* Top Toolbar */}
       <ClayCard className="p-3.5 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
@@ -442,6 +467,8 @@ function StudioEditorContent() {
           )}
         </ClayCard>
       </div>
+        </>
+      )}
     </StudioShell>
   );
 }

@@ -6,6 +6,7 @@ import { ArrowRight, Building2, FileSpreadsheet, Layers, ShieldCheck } from "luc
 import { AdminShell } from "@/components/layout/AdminShell";
 import { ClayButton, ClayCard } from "@/components/ui/ClayPrimitives";
 import { useExamProfile } from "@/context/ExamProfileContext";
+import { DrpeOverviewWidget } from "@/features/recruitment-profile/components/DrpeOverviewWidget";
 
 export default function AdminOverviewPage() {
   const { organizations, examinations, recruitments, cmsImportHistory, auditLogs } =
@@ -22,6 +23,8 @@ export default function AdminOverviewPage() {
       title="Admin Dashboard"
       subtitle="Organisation → Examination → Recruitment Cycle Control Center"
     >
+      <DrpeOverviewWidget />
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <ClayCard className="p-4">
           <span className="text-xs text-[#78849A] block">Organisations</span>
