@@ -329,6 +329,32 @@ export function ExamProfileProvider({ children }: { children: React.ReactNode })
     });
   }, []);
 
+  // Hydrate live catalog from PostgreSQL APIs so all consumers see authoritative DB data
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let cancelled = false;
+    Promise.all([
+      fetch("/api/v1/organizations").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch("/api/v1/examinations").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch("/api/v1/recruitments?limit=50").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]).then(([orgRes, examRes, recRes]) => {
+      if (cancelled) return;
+      const orgs = orgRes?.data as Organization[] | undefined;
+      const exams = examRes?.data as Examination[] | undefined;
+      const recs = recRes?.data as Recruitment[] | undefined;
+      if (orgs?.length || exams?.length || recs?.length) {
+        setCatalog((prev) => ({
+          organizations: orgs && orgs.length > 0 ? orgs : prev.organizations,
+          examinations: exams && exams.length > 0 ? exams : prev.examinations,
+          recruitments: recs && recs.length > 0 ? recs : prev.recruitments,
+        }));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const updateProfile = (next: UserProfile) => {
     setProfile(next);
     writeToStorage(STORAGE_KEYS.USER_PROFILE, next);

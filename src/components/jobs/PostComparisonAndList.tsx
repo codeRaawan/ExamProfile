@@ -1,17 +1,36 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Columns3 } from "lucide-react";
 import { ClayButton, ClayCard, VerificationBadge } from "@/components/ui/ClayPrimitives";
-import { getPostsForRecruitment, POST_CUTOFFS } from "@/data/posts";
-import { Recruitment } from "@/types/examprofile";
+import { PostCutoff, Recruitment, RecruitmentPost } from "@/types/examprofile";
 
 export function PostComparisonAndList({ recruitment }: { recruitment: Recruitment }) {
-  const posts = getPostsForRecruitment(recruitment);
-  const [compareIds, setCompareIds] = useState<string[]>(() =>
-    posts.slice(0, 2).map((p) => p.id)
-  );
+  const [posts, setPosts] = useState<RecruitmentPost[]>([]);
+  const [postCutoffs, setPostCutoffs] = useState<PostCutoff[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/v1/recruitments/${encodeURIComponent(recruitment.id)}/posts`)
+      .then((res) => res.json())
+      .then((json: { data?: RecruitmentPost[]; postCutoffs?: PostCutoff[] }) => {
+        if (cancelled) return;
+        const list = json.data ?? [];
+        setPosts(list);
+        setPostCutoffs(json.postCutoffs ?? []);
+        setCompareIds(list.slice(0, 2).map((p) => p.id));
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [recruitment.id]);
 
   const toggleCompare = (id: string) => {
     setCompareIds((prev) =>
@@ -31,7 +50,7 @@ export function PostComparisonAndList({ recruitment }: { recruitment: Recruitmen
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-[#142B50]">
-              Notified Posts & Salary Intelligence ({posts.length})
+              Notified Posts & Salary Intelligence ({loading ? "..." : posts.length})
             </h2>
             <p className="text-xs text-[#78849A]">
               Select up to 3 posts to compare, or open any post for its full career, allowance, and
@@ -191,7 +210,7 @@ export function PostComparisonAndList({ recruitment }: { recruitment: Recruitmen
               <tr>
                 <td className="py-2.5 pr-4 text-[#78849A]">UR Post-Allocation Cutoff</td>
                 {comparedPosts.map((p) => {
-                  const cut = POST_CUTOFFS.find(
+                  const cut = postCutoffs.find(
                     (c) => c.postId === p.id && c.category === "UR"
                   );
                   return (

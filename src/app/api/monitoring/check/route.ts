@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
+import { handleApiError } from "@/lib/apiError";
 import { isOfficialGovernmentUrl } from "@/lib/monitoringEngine";
 
 export async function POST(req: NextRequest) {
   try {
+    await requireAdmin();
     const body = (await req.json()) as { sourceId?: string; url?: string };
     const url = body.url ?? "";
     const validation = isOfficialGovernmentUrl(url);
@@ -60,15 +63,7 @@ export async function POST(req: NextRequest) {
         checkedAt,
       });
     }
-  } catch {
-    return NextResponse.json(
-      {
-        status: "FAILED",
-        httpStatus: 400,
-        errorMessage: "Invalid request payload.",
-        checkedAt: new Date().toISOString(),
-      },
-      { status: 400 }
-    );
+  } catch (err) {
+    return handleApiError(err, "Invalid request payload.");
   }
 }

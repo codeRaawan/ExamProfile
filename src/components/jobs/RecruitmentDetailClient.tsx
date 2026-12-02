@@ -28,8 +28,6 @@ import { PostEligibilityExplorer } from "@/components/eligibility/PostEligibilit
 import { PostComparisonAndList } from "@/components/jobs/PostComparisonAndList";
 import { RecruitmentActionControls } from "@/components/jobs/RecruitmentActionControls";
 import { SalaryCalculatorWidget } from "@/components/jobs/SalaryCalculatorWidget";
-import { EXAM_PATTERNS } from "@/data/examinationIntelligence";
-import { getPostsForRecruitment, POST_CUTOFFS } from "@/data/posts";
 import {
   ClayButton,
   ClayCard,
@@ -39,7 +37,7 @@ import {
 } from "@/components/ui/ClayPrimitives";
 import { useExamProfile } from "@/context/ExamProfileContext";
 import { EDUCATION_LABELS, evaluateEligibility } from "@/lib/eligibilityEngine";
-import { Recruitment } from "@/types/examprofile";
+import { PostCutoff, Recruitment, RecruitmentPost } from "@/types/examprofile";
 
 const TABS = [
   "Overview",
@@ -71,6 +69,19 @@ export function RecruitmentDetailClient({ slug }: { slug: string }) {
   const [activeTab, setActiveTab] = useState<TabKey>("Overview");
   const [trackedFeedback, setTrackedFeedback] = useState(false);
   const [publishedDrpe, setPublishedDrpe] = useState<DrpeProfileDocument | null>(null);
+  const [legacyPosts, setLegacyPosts] = useState<RecruitmentPost[]>([]);
+  const [legacyPostCutoffs, setLegacyPostCutoffs] = useState<PostCutoff[]>([]);
+
+  useEffect(() => {
+    if (!slug) return;
+    fetch(`/api/v1/recruitments/${encodeURIComponent(slug)}/posts`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { data?: RecruitmentPost[]; postCutoffs?: PostCutoff[] } | null) => {
+        if (json?.data) setLegacyPosts(json.data);
+        if (json?.postCutoffs) setLegacyPostCutoffs(json.postCutoffs);
+      })
+      .catch(() => {});
+  }, [slug]);
 
   useEffect(() => {
     let active = true;
@@ -517,38 +528,6 @@ export function RecruitmentDetailClient({ slug }: { slug: string }) {
               </div>
             ))}
           </div>
-
-          {EXAM_PATTERNS[recruitment.examinationId] && (
-            <div className="pt-4 border-t border-[#E8EBF3] space-y-3">
-              <h3 className="text-base font-bold text-[#142B50]">
-                Detailed Exam Pattern Explorer
-              </h3>
-              <div className="grid md:grid-cols-2 gap-4">
-                {EXAM_PATTERNS[recruitment.examinationId].map((ep) => (
-                  <div
-                    key={ep.stageName}
-                    className="p-4 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3] space-y-2 text-xs"
-                  >
-                    <p className="font-bold text-sm text-[#142B50]">{ep.stageName}</p>
-                    <p className="text-[#78849A]">
-                      {ep.duration} · {ep.totalMarks} Marks · {ep.negativeMarking}
-                    </p>
-                    <ul className="space-y-1">
-                      {ep.sections.map((sec) => (
-                        <li key={sec.subject} className="flex justify-between">
-                          <span>{sec.subject}</span>
-                          <span className="font-semibold text-[#142B50]">
-                            {sec.questions} Q / {sec.marks} M
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="text-[11px] text-[#7357D9]">{ep.yearChangeNote}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </ClayCard>
       )}
 
@@ -650,10 +629,10 @@ export function RecruitmentDetailClient({ slug }: { slug: string }) {
           </ClayCard>
 
           {(() => {
-            const detailedCutoffs = POST_CUTOFFS.filter(
+            const detailedCutoffs = legacyPostCutoffs.filter(
               (c) => c.recruitmentId === recruitment.id
             );
-            const recPosts = getPostsForRecruitment(recruitment);
+            const recPosts = legacyPosts;
             if (detailedCutoffs.length === 0) return null;
             return (
               <ClayCard className="space-y-4 overflow-x-auto">
@@ -732,38 +711,6 @@ export function RecruitmentDetailClient({ slug }: { slug: string }) {
               </div>
             ))}
           </div>
-
-          {EXAM_PATTERNS[recruitment.examinationId] && (
-            <div className="pt-4 border-t border-[#E8EBF3] space-y-3">
-              <h3 className="text-base font-bold text-[#142B50]">
-                Detailed Exam Pattern Explorer
-              </h3>
-              <div className="grid md:grid-cols-2 gap-4">
-                {EXAM_PATTERNS[recruitment.examinationId].map((ep) => (
-                  <div
-                    key={ep.stageName}
-                    className="p-4 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3] space-y-2 text-xs"
-                  >
-                    <p className="font-bold text-sm text-[#142B50]">{ep.stageName}</p>
-                    <p className="text-[#78849A]">
-                      {ep.duration} · {ep.totalMarks} Marks · {ep.negativeMarking}
-                    </p>
-                    <ul className="space-y-1">
-                      {ep.sections.map((sec) => (
-                        <li key={sec.subject} className="flex justify-between">
-                          <span>{sec.subject}</span>
-                          <span className="font-semibold text-[#142B50]">
-                            {sec.questions} Q / {sec.marks} M
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="text-[11px] text-[#7357D9]">{ep.yearChangeNote}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </ClayCard>
       )}
 

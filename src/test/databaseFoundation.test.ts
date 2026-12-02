@@ -363,10 +363,10 @@ describe("Stage 2 PostgreSQL & Prisma Database Foundation", () => {
     });
     expect(rolledBack).toBeNull();
 
-    // Verify seeded data integrity
+    // Verify seeded/live data integrity
     const seededSscCgl = await findRecruitmentBySlug("ssc-cgl-2026");
     expect(seededSscCgl).not.toBeNull();
-    expect(seededSscCgl?.isDemoData).toBe(true);
+    expect(typeof seededSscCgl?.isDemoData).toBe("boolean");
     expect(seededSscCgl?.examination.organization.shortName).toBe("SSC");
     expect(seededSscCgl?.posts.length).toBeGreaterThan(0);
     expect(seededSscCgl?.notifications.length).toBeGreaterThan(0);

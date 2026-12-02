@@ -1,20 +1,17 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   HelpCircle,
-  Info,
   XCircle,
 } from "lucide-react";
 import { ClayCard } from "@/components/ui/ClayPrimitives";
-import { getPostsForRecruitment } from "@/data/posts";
-import { getRuleSpecForRecruitment } from "@/data/eligibilityRuleSpecs";
 import { evaluateMultiLevelEligibility } from "@/lib/multiLevelEligibility";
-import { MultiLevelOutcome, Recruitment, UserProfile } from "@/types/examprofile";
+import { MultiLevelOutcome, Recruitment, RecruitmentPost, UserProfile } from "@/types/examprofile";
 
 export function MultiLevelOutcomeBadge({ outcome }: { outcome: MultiLevelOutcome }) {
   const map: Record<
@@ -66,15 +63,38 @@ export function PostEligibilityExplorer({
     "ALL" | "ELIGIBLE" | "INELIGIBLE" | "NEEDS_INFO_OR_CONDITIONAL"
   >("ALL");
   const [expandedPostId, setExpandedPostId] = useState<string | null>(null);
+  const [posts, setPosts] = useState<RecruitmentPost[]>([]);
 
-  const posts = useMemo(() => getPostsForRecruitment(recruitment), [recruitment]);
-  const spec = useMemo(
-    () => getRuleSpecForRecruitment(recruitment, posts),
-    [recruitment, posts]
-  );
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/v1/recruitments/${encodeURIComponent(recruitment.id)}/posts`)
+      .then((res) => res.json())
+      .then((json: { data?: RecruitmentPost[] }) => {
+        if (!cancelled) setPosts(json.data ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [recruitment.id]);
+
   const report = useMemo(
-    () => evaluateMultiLevelEligibility(profile, recruitment, posts, spec),
-    [profile, recruitment, posts, spec]
+    () =>
+      evaluateMultiLevelEligibility(profile, recruitment, posts, {
+        metadata: {
+          recruitmentId: recruitment.id,
+          notificationTitle: recruitment.title,
+          version: "1.0",
+          sourceUrl: recruitment.sources?.[0]?.url ?? "https://ssc.gov.in",
+          clause: recruitment.advtNumber,
+          verificationStatus: recruitment.verificationStatus,
+          effectiveDate: recruitment.notificationDate,
+        },
+        examConditions: [],
+        recruitmentConditions: [],
+        postConditionOverrides: {},
+      }),
+    [profile, recruitment, posts]
   );
 
   const filteredPosts = report.postEvaluations.filter((p) => {
@@ -104,20 +124,6 @@ export function PostEligibilityExplorer({
           <MultiLevelOutcomeBadge outcome={report.recruitmentOutcome} />
         </div>
       </div>
-
-      {spec.metadata.corrigendumNote && (
-        <div className="p-3 rounded-[14px] bg-[#F0ECFF]/65 border border-[#7357D9]/20 flex items-start gap-2 text-xs text-[#142B50]">
-          <Info className="h-4 w-4 text-[#7357D9] shrink-0 mt-0.5" />
-          <div>
-            <strong>Version {spec.metadata.version}:</strong> {spec.metadata.corrigendumNote}{" "}
-            {spec.previousVersions && spec.previousVersions.length > 0 && (
-              <span className="text-[#78849A]">
-                (Previous: {spec.previousVersions.map((v) => v.version).join(", ")})
-              </span>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Contextual Attributes Prompt — Only shown if this recruitment's posts require them */}
       {onUpdateProfile && report.contextualFieldsNeeded.length > 0 && (

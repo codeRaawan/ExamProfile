@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { DEFAULT_NOTIFICATIONS } from "@/data/defaultUser";
+import { getPrismaClient } from "@/lib/db/prisma";
 import { requireApiUser, withRateLimit } from "@/lib/apiHelpers";
 
 export async function GET(req: NextRequest) {
@@ -8,9 +8,16 @@ export async function GET(req: NextRequest) {
   const auth = requireApiUser(req);
   if (auth instanceof NextResponse) return auth;
 
+  const prisma = getPrismaClient();
+  const rows = await prisma.userNotification.findMany({
+    where: { userId: auth.userId },
+    orderBy: { createdAt: "desc" },
+  });
+
   return NextResponse.json({
     apiVersion: "v1",
     userId: auth.userId,
-    data: DEFAULT_NOTIFICATIONS,
+    count: rows.length,
+    data: rows,
   });
 }

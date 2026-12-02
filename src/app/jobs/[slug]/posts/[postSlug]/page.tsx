@@ -1,16 +1,38 @@
 "use client";
 
-import React, { Suspense, use } from "react";
+import React, { Suspense, use, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Briefcase, CheckCircle2, IndianRupee, MapPin, TrendingUp } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { ClayButton, ClayCard, VerificationBadge } from "@/components/ui/ClayPrimitives";
 import { useExamProfile } from "@/context/ExamProfileContext";
-import { getPostsForRecruitment, POST_CUTOFFS } from "@/data/posts";
+import { PostCutoff, RecruitmentPost } from "@/types/examprofile";
 
 function PostProfileContent({ slug, postSlug }: { slug: string; postSlug: string }) {
   const { recruitments } = useExamProfile();
   const recruitment = recruitments.find((r) => r.slug === slug);
+  const [posts, setPosts] = useState<RecruitmentPost[]>([]);
+  const [allPostCutoffs, setAllPostCutoffs] = useState<PostCutoff[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!recruitment) return;
+    let cancelled = false;
+    fetch(`/api/v1/recruitments/${encodeURIComponent(recruitment.id)}/posts`)
+      .then((res) => res.json())
+      .then((json: { data?: RecruitmentPost[]; postCutoffs?: PostCutoff[] }) => {
+        if (cancelled) return;
+        setPosts(json.data ?? []);
+        setAllPostCutoffs(json.postCutoffs ?? []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [recruitment]);
 
   if (!recruitment) {
     return (
@@ -25,7 +47,16 @@ function PostProfileContent({ slug, postSlug }: { slug: string; postSlug: string
     );
   }
 
-  const posts = getPostsForRecruitment(recruitment);
+  if (loading) {
+    return (
+      <AppShell title="Loading Post Profile...">
+        <ClayCard className="p-8 text-center text-sm text-[#78849A]">
+          Loading PostgreSQL post profile...
+        </ClayCard>
+      </AppShell>
+    );
+  }
+
   const post = posts.find((p) => p.slug === postSlug);
 
   if (!post) {
@@ -41,7 +72,7 @@ function PostProfileContent({ slug, postSlug }: { slug: string; postSlug: string
     );
   }
 
-  const postCutoffs = POST_CUTOFFS.filter((c) => c.postId === post.id);
+  const postCutoffs = allPostCutoffs.filter((c) => c.postId === post.id);
   const fmtVac = (val: number | null) => (val === null ? "Not Available" : val.toLocaleString("en-IN"));
 
   return (

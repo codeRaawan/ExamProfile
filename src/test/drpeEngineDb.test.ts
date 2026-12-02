@@ -2,7 +2,7 @@
 import "dotenv/config";
 import fs from "fs";
 import path from "path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getPrismaClient } from "@/lib/db/prisma";
 import {
   getPublishedDrpeProfileBySlug,
@@ -17,15 +17,73 @@ import { RECRUITMENTS } from "@/data/recruitments";
 import { getPostsForRecruitment, POST_CUTOFFS } from "@/data/posts";
 import { DatabaseError } from "@/lib/db/errors";
 
-const TEST_REC_ID = "rec-ssc-cgl-2026";
-const TEST_REC_SLUG = "ssc-cgl-2026";
+const SUFFIX = `${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+const TEST_ORG_ID = `test-drpe-org-${SUFFIX}`;
+const TEST_EXAM_ID = `test-drpe-exam-${SUFFIX}`;
+const TEST_REC_ID = `test-drpe-rec-${SUFFIX}`;
+const TEST_REC_SLUG = `test-drpe-slug-${SUFFIX}`;
 const prisma = getPrismaClient();
 
 describe("DRPE Schema, Import Engine & PostgreSQL Versioning", () => {
+  beforeAll(async () => {
+    await prisma.organization.create({
+      data: {
+        id: TEST_ORG_ID,
+        slug: `test-drpe-org-${SUFFIX}`,
+        name: "Test DRPE Organisation",
+        shortName: "TDRPE",
+        type: "Central Commission",
+        website: "https://ssc.gov.in",
+        description: "Isolated DRPE test fixture",
+      },
+    });
+    await prisma.examination.create({
+      data: {
+        id: TEST_EXAM_ID,
+        organizationId: TEST_ORG_ID,
+        slug: `test-drpe-exam-${SUFFIX}`,
+        name: "Test DRPE Examination",
+        shortName: "TDRPE Exam",
+        category: "SSC",
+        frequency: "Annual",
+        description: "Isolated DRPE exam fixture",
+      },
+    });
+    await prisma.recruitment.create({
+      data: {
+        id: TEST_REC_ID,
+        examinationId: TEST_EXAM_ID,
+        slug: TEST_REC_SLUG,
+        title: "Test DRPE Recruitment Cycle",
+        year: 2026,
+        advtNumber: "TEST-01/2026",
+        department: "Central Ministries",
+        state: "All India",
+        totalVacancies: 100,
+        status: "ACTIVE",
+        payLevel: "Level-7",
+        basicPay: 44900,
+        estimatedGross: 78000,
+        estimatedInHand: 68000,
+        applicationFeeGen: 100,
+        applicationFeeRes: 0,
+        notificationDate: new Date("2026-01-01"),
+        applicationStart: new Date("2026-01-01"),
+        applicationEnd: new Date("2026-01-31"),
+        examDateText: "TBA",
+        summary: "Isolated test fixture for DRPE versioning.",
+      },
+    });
+  });
+
   afterAll(async () => {
     await prisma.recruitmentProfileConfiguration.deleteMany({
       where: { recruitmentId: TEST_REC_ID },
     });
+    await prisma.recruitment.deleteMany({ where: { id: TEST_REC_ID } });
+    await prisma.examination.deleteMany({ where: { id: TEST_EXAM_ID } });
+    await prisma.organization.deleteMany({ where: { id: TEST_ORG_ID } });
+    await prisma.auditLog.deleteMany({ where: { actorId: "drpe-test-superadmin" } });
     await prisma.$disconnect();
   });
 
@@ -136,6 +194,7 @@ describe("DRPE Schema, Import Engine & PostgreSQL Versioning", () => {
 
   it("persists drafts, versions, optimistic concurrency, verification, publication, and rollback in PostgreSQL", async () => {
     const doc1 = buildDrpeFromLegacyRecruitment(RECRUITMENTS[0]);
+    doc1.profile.recruitmentId = TEST_REC_ID;
     const actor = { actorId: "drpe-test-superadmin", actorRole: "SUPER_ADMIN" };
 
     const saved1 = await saveDrpeDraft({

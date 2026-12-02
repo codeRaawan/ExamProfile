@@ -236,6 +236,8 @@ model Examination {
   description              String
   frequency                String
   recruitments             Recruitment[]
+  syllabi                  Syllabus[]
+  previousYearPapers       PreviousYearPaper[]
   createdAt                DateTime            @default(now())
   updatedAt                DateTime            @updatedAt
 
@@ -282,6 +284,7 @@ model Recruitment {
   sources            OfficialSource[]
   applications       UserApplication[]
   bookmarks          Bookmark[]
+  syllabi            Syllabus[]
   createdAt          DateTime                  @default(now())
   updatedAt          DateTime                  @updatedAt
 
@@ -907,14 +910,25 @@ model UserEducation {
 }
 
 model Syllabus {
-  id            String            @id @default(cuid())
-  examinationId String
-  version       String
-  title         String
-  subjects      SyllabusSubject[]
-  createdAt     DateTime          @default(now())
+  id                 String             @id @default(cuid())
+  examinationId      String
+  examination        Examination        @relation(fields: [examinationId], references: [id], onDelete: Restrict)
+  recruitmentId      String?
+  recruitment        Recruitment?       @relation(fields: [recruitmentId], references: [id], onDelete: SetNull)
+  version            String
+  title              String
+  changeNote         String?
+  effectiveYear      Int?
+  isHistorical       Boolean            @default(false)
+  sourceUrl          String?
+  verificationStatus VerificationStatus @default(ILLUSTRATIVE_DEMO)
+  subjects           SyllabusSubject[]
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @default(now()) @updatedAt
 
   @@index([examinationId])
+  @@index([recruitmentId])
+  @@index([examinationId, version])
 }
 
 model SyllabusSubject {
@@ -938,6 +952,7 @@ model SyllabusTopic {
 model PreviousYearPaper {
   id                 String             @id @default(cuid())
   examinationId      String
+  examination        Examination        @relation(fields: [examinationId], references: [id], onDelete: Restrict)
   year               Int
   stage              String
   shift              String?

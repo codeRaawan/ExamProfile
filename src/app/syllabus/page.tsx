@@ -1,23 +1,87 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { BookOpen, CheckCircle2, ExternalLink, FileSpreadsheet, Search } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { ClayCard, VerificationBadge } from "@/components/ui/ClayPrimitives";
 import { useExamProfile } from "@/context/ExamProfileContext";
-import { PREVIOUS_YEAR_PAPERS, SYLLABI } from "@/data/examinationIntelligence";
 import { readFromStorage, writeToStorage } from "@/lib/storage";
+import { VerificationStatus } from "@/types/examprofile";
+
+interface DbSyllabusTopic {
+  id: string;
+  unit: string;
+  topic: string;
+  subtopics: string[];
+}
+
+interface DbSyllabusSubject {
+  id: string;
+  name: string;
+  order: number;
+  topics: DbSyllabusTopic[];
+}
+
+interface DbSyllabusRecord {
+  id: string;
+  examinationId: string;
+  recruitmentId: string | null;
+  version: string;
+  title: string;
+  changeNote: string | null;
+  effectiveYear: number | null;
+  isHistorical: boolean;
+  verificationStatus: VerificationStatus;
+  recruitment: { id: string; slug: string; title: string; year: number } | null;
+  subjects: DbSyllabusSubject[];
+}
+
+interface DbPreviousYearPaper {
+  id: string;
+  examinationId: string;
+  year: number;
+  stage: string;
+  shift: string | null;
+  language: string;
+  paperUrl: string;
+  answerKeyUrl: string | null;
+  topicTags: string[];
+  difficulty: string | null;
+  verificationStatus: VerificationStatus;
+}
 
 const SYLLABUS_PROGRESS_KEY = "examprofile_syllabus_progress_v1";
 
 export default function SyllabusAndPapersPage() {
   const { examinations } = useExamProfile();
   const [selectedExamId, setSelectedExamId] = useState("exam-ssc-cgl");
+  const [selectedSyllabusId, setSelectedSyllabusId] = useState<string>("");
   const [search, setSearch] = useState("");
   const [pyqYearFilter, setPyqYearFilter] = useState<string>("ALL");
+  const [syllabi, setSyllabi] = useState<DbSyllabusRecord[]>([]);
+  const [papers, setPapers] = useState<DbPreviousYearPaper[]>([]);
+  const [loading, setLoading] = useState(true);
   const [completedTopicIds, setCompletedTopicIds] = useState<string[]>(() =>
     readFromStorage<string[]>(SYLLABUS_PROGRESS_KEY, [])
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/v1/syllabi")
+      .then((res) => res.json())
+      .then((json: { syllabi?: DbSyllabusRecord[]; papers?: DbPreviousYearPaper[] }) => {
+        if (cancelled) return;
+        setSyllabi(json.syllabi ?? []);
+        setPapers(json.papers ?? []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const toggleTopic = (topicId: string) => {
     setCompletedTopicIds((prev) => {
@@ -29,29 +93,42 @@ export default function SyllabusAndPapersPage() {
     });
   };
 
-  const activeSyllabus = useMemo(
-    () => SYLLABI.find((s) => s.examinationId === selectedExamId) ?? SYLLABI[0],
-    [selectedExamId]
+  const examSyllabi = useMemo(
+    () => syllabi.filter((s) => s.examinationId === selectedExamId),
+    [syllabi, selectedExamId]
   );
 
-  const totalTopics = activeSyllabus.subjects.reduce((s, sub) => s + sub.topics.length, 0);
-  const doneTopics = activeSyllabus.subjects.reduce(
-    (s, sub) => s + sub.topics.filter((t) => completedTopicIds.includes(t.id)).length,
-    0
+  const activeSyllabus = useMemo(
+    () =>
+      examSyllabi.find((s) => s.id === selectedSyllabusId) ??
+      examSyllabi[0] ??
+      syllabi[0] ??
+      null,
+    [examSyllabi, selectedSyllabusId, syllabi]
   );
+
+  const totalTopics = activeSyllabus
+    ? activeSyllabus.subjects.reduce((s, sub) => s + sub.topics.length, 0)
+    : 0;
+  const doneTopics = activeSyllabus
+    ? activeSyllabus.subjects.reduce(
+        (s, sub) => s + sub.topics.filter((t) => completedTopicIds.includes(t.id)).length,
+        0
+      )
+    : 0;
   const pct = totalTopics > 0 ? Math.round((doneTopics / totalTopics) * 100) : 0;
 
   const filteredPapers = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return PREVIOUS_YEAR_PAPERS.filter((p) => {
+    return papers.filter((p) => {
       if (selectedExamId !== "ALL" && p.examinationId !== selectedExamId) return false;
       if (pyqYearFilter !== "ALL" && String(p.year) !== pyqYearFilter) return false;
-      if (q && !`${p.stage} ${p.shift} ${p.topicTags.join(" ")}`.toLowerCase().includes(q)) {
+      if (q && !`${p.stage} ${p.shift ?? ""} ${p.topicTags.join(" ")}`.toLowerCase().includes(q)) {
         return false;
       }
       return true;
     });
-  }, [selectedExamId, pyqYearFilter, search]);
+  }, [papers, selectedExamId, pyqYearFilter, search]);
 
   return (
     <AppShell
@@ -92,20 +169,43 @@ export default function SyllabusAndPapersPage() {
 
       {/* Hierarchical Syllabus Explorer */}
       <ClayCard className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-[#7357D9]" />
-            <div>
-              <h2 className="text-base font-bold text-[#142B50]">{activeSyllabus.title}</h2>
-              <p className="text-xs text-[#78849A]">
-                Version {activeSyllabus.version} · {activeSyllabus.changeNote}
-              </p>
+        {loading ? (
+          <p className="text-xs text-[#78849A] py-6 text-center">Loading PostgreSQL syllabus archive...</p>
+        ) : !activeSyllabus ? (
+          <p className="text-xs text-[#78849A] py-6 text-center">No structured syllabus stored in PostgreSQL for this examination yet.</p>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <BookOpen className="h-5 w-5 text-[#7357D9]" />
+                <div>
+                  <h2 className="text-base font-bold text-[#142B50]">{activeSyllabus.title}</h2>
+                  <p className="text-xs text-[#78849A]">
+                    Version {activeSyllabus.version}
+                    {activeSyllabus.recruitment ? ` · Cycle: ${activeSyllabus.recruitment.title}` : ""}
+                    {activeSyllabus.isHistorical ? " · Historical Version" : ""}
+                    {activeSyllabus.changeNote ? ` · ${activeSyllabus.changeNote}` : ""}
+                  </p>
+                </div>
+              </div>
+              {examSyllabi.length > 1 && (
+                <select
+                  aria-label="Select syllabus version"
+                  value={activeSyllabus.id}
+                  onChange={(e) => setSelectedSyllabusId(e.target.value)}
+                  className="px-3 py-1.5 text-xs bg-[#F8F9FD] border border-[#E8EBF3] rounded-[10px]"
+                >
+                  {examSyllabi.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      v{s.version} {s.isHistorical ? "(Historical)" : "(Current)"}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
-          </div>
-        </div>
 
-        <div className="space-y-4">
-          {activeSyllabus.subjects.map((sub) => (
+            <div className="space-y-4">
+              {activeSyllabus.subjects.map((sub) => (
             <div key={sub.id} className="space-y-2">
               <h3 className="text-sm font-bold text-[#142B50] uppercase tracking-wider">
                 {sub.name}
@@ -149,7 +249,9 @@ export default function SyllabusAndPapersPage() {
               </div>
             </div>
           ))}
-        </div>
+            </div>
+          </>
+        )}
       </ClayCard>
 
       {/* Previous-Year Paper Archive */}
@@ -213,14 +315,16 @@ export default function SyllabusAndPapersPage() {
                   >
                     Question Paper <ExternalLink className="h-3 w-3" />
                   </a>
-                  <a
-                    href={p.answerKeyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#239B76] inline-flex items-center gap-1 hover:underline"
-                  >
-                    <CheckCircle2 className="h-3 w-3" /> Official Answer Key
-                  </a>
+                  {p.answerKeyUrl && (
+                    <a
+                      href={p.answerKeyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[#239B76] inline-flex items-center gap-1 hover:underline"
+                    >
+                      <CheckCircle2 className="h-3 w-3" /> Official Answer Key
+                    </a>
+                  )}
                 </div>
               </div>
             ))}

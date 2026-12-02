@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -14,44 +14,52 @@ import {
 import { AppShell } from "@/components/layout/AppShell";
 import { ClayButton, ClayCard } from "@/components/ui/ClayPrimitives";
 import { useExamProfile } from "@/context/ExamProfileContext";
-import { getPostsForRecruitment, POST_CUTOFFS } from "@/data/posts";
+import { PostCutoff, RecruitmentPost } from "@/types/examprofile";
 
 function PreferenceManagerContent() {
   const searchParams = useSearchParams();
   const { recruitments, postPreferences, savePostPreferenceDraft, submitPostPreferences } =
     useExamProfile();
 
-  const multiPostRecs = useMemo(
-    () => recruitments.filter((r) => getPostsForRecruitment(r).length > 1),
-    [recruitments]
-  );
+  const multiPostRecs = recruitments;
 
   const initialRecId =
     searchParams.get("rec") && multiPostRecs.some((r) => r.id === searchParams.get("rec"))
       ? (searchParams.get("rec") as string)
-      : multiPostRecs[0]?.id ?? recruitments[0]?.id ?? "";
+      : multiPostRecs[0]?.id ?? "";
 
   const [selectedRecId, setSelectedRecId] = useState(initialRecId);
   const selectedRec = recruitments.find((r) => r.id === selectedRecId) ?? recruitments[0];
-  const posts = useMemo(
-    () => (selectedRec ? getPostsForRecruitment(selectedRec) : []),
-    [selectedRec]
-  );
+  const [posts, setPosts] = useState<RecruitmentPost[]>([]);
+  const [postCutoffs, setPostCutoffs] = useState<PostCutoff[]>([]);
 
   const existingPref = postPreferences.find((p) => p.recruitmentId === selectedRecId);
-  const [rankedIds, setRankedIds] = useState<string[]>(() =>
-    existingPref ? existingPref.rankedPostIds : posts.map((p) => p.id)
-  );
+  const [rankedIds, setRankedIds] = useState<string[]>([]);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [confirmOfficial, setConfirmOfficial] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!selectedRecId) return;
+    let cancelled = false;
+    fetch(`/api/v1/recruitments/${encodeURIComponent(selectedRecId)}/posts`)
+      .then((res) => res.json())
+      .then((json: { data?: RecruitmentPost[]; postCutoffs?: PostCutoff[] }) => {
+        if (cancelled) return;
+        const list = json.data ?? [];
+        setPosts(list);
+        setPostCutoffs(json.postCutoffs ?? []);
+        const saved = postPreferences.find((p) => p.recruitmentId === selectedRecId);
+        setRankedIds(saved ? saved.rankedPostIds : list.map((p) => p.id));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedRecId, postPreferences]);
+
   const handleSelectRec = (nextId: string) => {
     setSelectedRecId(nextId);
-    const nextRec = recruitments.find((r) => r.id === nextId);
-    const nextPosts = nextRec ? getPostsForRecruitment(nextRec) : [];
-    const saved = postPreferences.find((p) => p.recruitmentId === nextId);
-    setRankedIds(saved ? saved.rankedPostIds : nextPosts.map((p) => p.id));
     setConfirmOfficial(false);
     setFeedback(null);
   };
@@ -143,7 +151,7 @@ function PreferenceManagerContent() {
 
         <div className="space-y-2.5">
           {orderedPosts.map((post, idx) => {
-            const urCutoff = POST_CUTOFFS.find(
+            const urCutoff = postCutoffs.find(
               (c) => c.postId === post.id && c.category === "UR"
             );
             return (

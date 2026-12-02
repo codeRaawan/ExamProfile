@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { RECRUITMENTS } from "@/data/recruitments";
+import { listPublicRecruitments } from "@/lib/db/repositories";
 import { withRateLimit } from "@/lib/apiHelpers";
 
 export async function GET(req: NextRequest) {
   const limited = withRateLimit(req);
   if (limited) return limited;
 
-  const upcoming = RECRUITMENTS.filter(
-    (r) => r.status === "ACTIVE" || r.status === "UPCOMING"
-  ).sort((a, b) => a.applicationEnd.localeCompare(b.applicationEnd));
-
+  const recruitments = await listPublicRecruitments();
+  const upcoming = recruitments.filter((r) => r.status === "UPCOMING" || r.status === "ACTIVE");
   return NextResponse.json({
     apiVersion: "v1",
     count: upcoming.length,

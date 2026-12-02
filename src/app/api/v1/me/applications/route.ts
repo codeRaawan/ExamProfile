@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { DEFAULT_APPLICATIONS } from "@/data/defaultUser";
+import { getPrismaClient } from "@/lib/db/prisma";
 import { requireApiUser, withRateLimit } from "@/lib/apiHelpers";
-import { applicationFormSchema } from "@/lib/validation";
 
 export async function GET(req: NextRequest) {
   const limited = withRateLimit(req);
@@ -9,42 +8,16 @@ export async function GET(req: NextRequest) {
   const auth = requireApiUser(req);
   if (auth instanceof NextResponse) return auth;
 
+  const prisma = getPrismaClient();
+  const rows = await prisma.userApplication.findMany({
+    where: { userId: auth.userId },
+    orderBy: { createdAt: "desc" },
+  });
+
   return NextResponse.json({
     apiVersion: "v1",
     userId: auth.userId,
-    data: DEFAULT_APPLICATIONS,
+    count: rows.length,
+    data: rows,
   });
-}
-
-export async function POST(req: NextRequest) {
-  const limited = withRateLimit(req, 30);
-  if (limited) return limited;
-  const auth = requireApiUser(req);
-  if (auth instanceof NextResponse) return auth;
-
-  try {
-    const body = await req.json();
-    const parsed = applicationFormSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "Invalid payload" },
-        { status: 400 }
-      );
-    }
-    return NextResponse.json(
-      {
-        apiVersion: "v1",
-        userId: auth.userId,
-        created: true,
-        data: {
-          id: `app-${Date.now()}`,
-          ...parsed.data,
-          updatedAt: new Date().toISOString(),
-        },
-      },
-      { status: 201 }
-    );
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
 }

@@ -11,7 +11,6 @@ import {
   VerificationBadge,
 } from "@/components/ui/ClayPrimitives";
 import { useExamProfile } from "@/context/ExamProfileContext";
-import { getPostsForRecruitment } from "@/data/posts";
 import { cloneRecruitmentCycle, compareRecruitmentYears } from "@/lib/cms/importer";
 
 export default function StudioYearsPage() {
@@ -32,7 +31,7 @@ export default function StudioYearsPage() {
     const source = recruitments.find((r) => r.id === sourceCycleId);
     if (!source) return;
     const sourcePosts = cmsPosts.filter((p) => p.recruitmentId === source.id);
-    const postsToUse = sourcePosts.length > 0 ? sourcePosts : getPostsForRecruitment(source);
+    const postsToUse = sourcePosts;
 
     const targetCycleId = `${source.examinationId.replace("exam-", "")}-${targetYear}-clone-${Date.now()
       .toString()
@@ -59,10 +58,10 @@ export default function StudioYearsPage() {
     const recA = recruitments.find((r) => r.id === compareA);
     const recB = recruitments.find((r) => r.id === compareB);
     if (!recA || !recB) return null;
-    const postsA = getPostsForRecruitment(recA);
-    const postsB = getPostsForRecruitment(recB);
+    const postsA = cmsPosts.filter((p) => p.recruitmentId === recA.id);
+    const postsB = cmsPosts.filter((p) => p.recruitmentId === recB.id);
     return compareRecruitmentYears(recA, postsA, recB, postsB);
-  }, [recruitments, compareA, compareB]);
+  }, [recruitments, cmsPosts, compareA, compareB]);
 
   return (
     <StudioShell
