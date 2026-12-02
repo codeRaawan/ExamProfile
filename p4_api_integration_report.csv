@@ -1,0 +1,9 @@
+endpoint,methods,auth_guard,rbac_permission,postgresql_repository,status
+/api/admin/drpe/overview,GET,requireAdmin,Admin dashboard role check,Prisma counts + recentProvenanceChanges + recentAuditLogs,VERIFIED
+/api/admin/recruitments,GET POST,requireAdmin,RECRUITMENT_MANAGE,listRecruitments / createRecruitment,VERIFIED
+/api/admin/recruitments/[id],GET PATCH POST,requireAdmin,RECRUITMENT_MANAGE (org/exam scoped),getAdminRecruitmentWorkspace / updateRecruitmentOverview / upsertRecruitmentPostWithDetails / upsertRecruitmentSyllabus / recordRecruitmentCorrigendum,VERIFIED
+/api/admin/drpe/import,POST,requireAdmin,IMPORT_MANAGE,importDrpeJson,VERIFIED
+/api/admin/drpe/profiles/[recruitmentId],GET PUT POST,requireAdmin,DRPE_MANAGE,saveDrpeDraft / transitionDrpeWorkflow,VERIFIED
+/api/admin/sources,GET POST PATCH,requireAdmin,VERIFICATION_MANAGE,sourceProvenance repository,VERIFIED
+/api/admin/monitoring,GET POST,requireAdmin,MONITORING_MANAGE,monitoring repository,VERIFIED
+/api/monitoring/check,POST,requireAdmin,ADMIN / SUPER_ADMIN,runMonitoringScan,VERIFIED

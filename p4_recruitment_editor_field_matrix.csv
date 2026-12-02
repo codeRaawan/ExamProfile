@@ -1,0 +1,24 @@
+field_group,field_name,prisma_model,editable_in_admin_ui,api_endpoint,audit_logged
+Overview,title,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,advtNumber,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,department,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,state,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,status,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,totalVacancies,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,payLevel,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,basicPay,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,estimatedGross,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,estimatedInHand,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,applicationFeeGen,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,applicationFeeRes,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,examDateText,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,summary,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,notificationDate,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,applicationStart,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,applicationEnd,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Overview,verificationStatus,Recruitment,YES,/api/admin/recruitments/[id] (PATCH),RECRUITMENT_OVERVIEW_UPDATED
+Dates,label / date / isConfirmed,ImportantDate,YES,/api/admin/recruitments/[id] (POST upsert_date/delete_date),AuditLog
+Stages,name / order / type / description,SelectionStage,YES,/api/admin/recruitments/[id] (POST upsert_stage),AuditLog
+Syllabus,version / title / subjects / topics,Syllabus,YES,/api/admin/recruitments/[id] (POST upsert_syllabus),SYLLABUS_CREATED / SYLLABUS_UPDATED
+Provenance,corrigendumRef / newValue / reasonForChange,FieldProvenance & FieldProvenanceHistory,YES,/api/admin/recruitments/[id] (POST record_corrigendum),CORRIGENDUM_RECORDED
+Backlog,informationCategory / fieldIdentifier / status,ResearchBacklogItem,READ_ONLY_IN_STUDIO,/api/admin/recruitments/[id] (GET),N/A

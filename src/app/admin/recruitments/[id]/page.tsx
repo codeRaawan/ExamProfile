@@ -1,681 +1,495 @@
 "use client";
 
-import React, { Suspense, use, useEffect, useState } from "react";
+import React, { Suspense, use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  BookOpen,
+  Briefcase,
+  Calendar,
   CheckCircle2,
-  Download,
-  Eye,
-  FileJson,
+  FileWarning,
+  Layers,
   Plus,
   Save,
-  Trash2,
+  ShieldCheck,
 } from "lucide-react";
 import { AdminShell } from "@/components/layout/AdminShell";
-import {
-  ClayButton,
-  ClayCard,
-  RecruitmentStatusBadge,
-  VerificationBadge,
-} from "@/components/ui/ClayPrimitives";
-import { useExamProfile } from "@/context/ExamProfileContext";
-import { PublishingWorkflowState } from "@/lib/cms/schema";
-import {
-  Recruitment,
-  RecruitmentNotificationType,
-  RecruitmentStatus,
-  VerificationStatus,
-} from "@/types/examprofile";
+import { ClayButton, ClayCard, VerificationBadge } from "@/components/ui/ClayPrimitives";
+import { VerificationStatus } from "@/types/examprofile";
 
-const SECTIONS = [
-  { key: "A", label: "Overview" },
-  { key: "B", label: "Notification & Documents" },
-  { key: "C", label: "Important Dates" },
-  { key: "D", label: "Vacancies" },
-  { key: "E", label: "Posts & Salary" },
-  { key: "F", label: "Eligibility Rules" },
-  { key: "G", label: "Selection Process" },
-  { key: "H", label: "Cutoffs" },
-  { key: "I", label: "Syllabus" },
-  { key: "J", label: "Official Sources" },
-  { key: "K", label: "Additional Information" },
-] as const;
+interface WorkspacePayload {
+  recruitment: {
+    id: string;
+    slug: string;
+    title: string;
+    year: number;
+    advtNumber: string;
+    department: string;
+    state: string;
+    status: string;
+    totalVacancies: number;
+    payLevel: string;
+    basicPay: number;
+    estimatedGross: number;
+    estimatedInHand: number;
+    applicationFeeGen: number;
+    applicationFeeRes: number;
+    examDateText: string;
+    summary: string;
+    verificationStatus: VerificationStatus;
+    examination: { name: string; organization: { shortName: string } };
+    posts: Array<{
+      id: string;
+      slug: string;
+      postName: string;
+      department: string;
+      ministry: string;
+      postingLocations: string;
+      responsibilities: string;
+      promotionHierarchy: string[];
+      salary: {
+        payLevel: string;
+        basicPay: number;
+        grossSalaryEstimate: number;
+        inHandSalaryEstimate: number;
+        verificationStatus: VerificationStatus;
+      } | null;
+      vacancy: { total: number | null; verificationStatus: VerificationStatus } | null;
+      eligibility: {
+        minAge: number;
+        maxAge: number;
+        qualification: string;
+        requiredEducation: string;
+        physicalStandards: string | null;
+        verificationStatus: VerificationStatus;
+      } | null;
+    }>;
+    dates: Array<{ id: string; label: string; eventType: string; date: string; isTentative: boolean }>;
+    stages: Array<{ id: string; order: number; name: string; mode: string; duration: string; totalMarks: number }>;
+    sources: Array<{ id: string; title: string; url: string; classification: string; status: VerificationStatus }>;
+    syllabi: Array<{ id: string; version: string; title: string; verificationStatus: VerificationStatus; subjects: Array<{ id: string; name: string; topics: Array<{ id: string; unit: string; topic: string }> }> }>;
+  };
+  backlogItems: Array<{
+    id: string;
+    informationCategory: string;
+    reason: string;
+    status: string;
+    officialSourceUrl: string | null;
+  }>;
+  provenance: Array<{
+    id: string;
+    entityType: string;
+    entityId: string;
+    fieldIdentifier: string;
+    currentValue: string;
+    supersededValue: string | null;
+    verificationStatus: string;
+    isConflict: boolean;
+    source: { title: string; url: string };
+  }>;
+}
 
-type SectionKey = (typeof SECTIONS)[number]["key"];
+function AdminRecruitmentEditorInner({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const [data, setData] = useState<WorkspacePayload | null>(null);
+  const [tab, setTab] = useState<"overview" | "posts" | "stages" | "syllabus" | "provenance" | "backlog">("overview");
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-function CentralizedEditorContent({ id }: { id: string }) {
-  const {
-    recruitments,
-    organizations,
-    examinations,
-    cmsWorkflowStates,
-    upsertRecruitment,
-    setCycleWorkflowState,
-    recordAuditLog,
-    profile,
-  } = useExamProfile();
+  // Overview form state
+  const [title, setTitle] = useState("");
+  const [advtNumber, setAdvtNumber] = useState("");
+  const [totalVacancies, setTotalVacancies] = useState(0);
+  const [examDateText, setExamDateText] = useState("");
+  const [summary, setSummary] = useState("");
 
-  const sourceRec = recruitments.find((r) => r.id === id || r.slug === id);
-  const [draft, setDraft] = useState<Recruitment | null>(sourceRec ?? null);
-  const [activeSection, setActiveSection] = useState<SectionKey>("A");
-  const [dirty, setDirty] = useState(false);
-  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
-  const [showPreview, setShowPreview] = useState(true);
+  // New Post form state
+  const [newPostName, setNewPostName] = useState("");
+  const [newPostSlug, setNewPostSlug] = useState("");
+  const [newPostDept, setNewPostDept] = useState("");
+  const [newPostPayLevel, setNewPostPayLevel] = useState("Level 7 (₹44,900 – ₹1,42,400)");
+  const [newPostBasic, setNewPostBasic] = useState(44900);
+  const [newPostQual, setNewPostQual] = useState("Bachelor's Degree from Recognized University");
 
-  // Add notification sub-form
-  const [notifTitle, setNotifTitle] = useState("");
-  const [notifNumber, setNotifNumber] = useState("");
-  const [notifType, setNotifType] = useState<RecruitmentNotificationType>("CORRIGENDUM");
-  const [notifDate, setNotifDate] = useState("2026-12-02");
-  const [notifUrl, setNotifUrl] = useState("https://ssc.gov.in");
+  // New Date form state
+  const [newDateLabel, setNewDateLabel] = useState("");
+  const [newDateValue, setNewDateValue] = useState("2026-12-31");
 
-  // Unsaved-change browser guard
+  const hydrateForm = useCallback((ws: WorkspacePayload) => {
+    setTitle(ws.recruitment.title);
+    setAdvtNumber(ws.recruitment.advtNumber);
+    setTotalVacancies(ws.recruitment.totalVacancies);
+    setExamDateText(ws.recruitment.examDateText);
+    setSummary(ws.recruitment.summary);
+  }, []);
+
+  const refreshWorkspace = useCallback(async () => {
+    const res = await fetch(`/api/admin/recruitments/${encodeURIComponent(id)}`);
+    if (!res.ok) throw new Error((await res.json())?.error ?? "Failed to load workspace");
+    const ws = (await res.json()) as WorkspacePayload;
+    setData(ws);
+    hydrateForm(ws);
+  }, [id, hydrateForm]);
+
   useEffect(() => {
-    const handler = (e: BeforeUnloadEvent) => {
-      if (dirty) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
+    let cancelled = false;
+    fetch(`/api/admin/recruitments/${encodeURIComponent(id)}`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error((await res.json())?.error ?? "Failed to load recruitment");
+        return res.json();
+      })
+      .then((ws: WorkspacePayload) => {
+        if (cancelled) return;
+        setData(ws);
+        hydrateForm(ws);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
     };
-    window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [dirty]);
+  }, [id, hydrateForm]);
 
-  // Autosave after 1.5s of inactivity when dirty
-  useEffect(() => {
-    if (!dirty || !draft) return;
-    const timer = setTimeout(() => {
-      upsertRecruitment(draft);
-      setDirty(false);
-      setLastSavedAt(new Date().toLocaleTimeString());
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, [dirty, draft, upsertRecruitment]);
+  const handleSaveOverview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage(null);
+    const res = await fetch(`/api/admin/recruitments/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, advtNumber, totalVacancies: Number(totalVacancies), examDateText, summary }),
+    });
+    if (res.ok) {
+      await refreshWorkspace();
+      setMessage("Saved recruitment overview to PostgreSQL.");
+    } else {
+      setError((await res.json())?.error ?? "Failed to save overview");
+    }
+  };
 
-  if (!draft) {
+  const handleAddPost = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPostName.trim() || !newPostSlug.trim()) return;
+    const res = await fetch(`/api/admin/recruitments/${encodeURIComponent(id)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "upsert_post",
+        slug: newPostSlug.trim().toLowerCase(),
+        postName: newPostName.trim(),
+        department: newPostDept.trim() || data?.recruitment.department || "Department",
+        ministry: data?.recruitment.examination.organization.shortName ?? "Government",
+        postingLocations: data?.recruitment.state ?? "All India",
+        responsibilities: `${newPostName.trim()} official duties`,
+        promotionHierarchy: [newPostPayLevel],
+        salary: {
+          payLevel: newPostPayLevel,
+          basicPay: Number(newPostBasic),
+          grossSalaryEstimate: Math.round(Number(newPostBasic) * 1.75),
+          inHandSalaryEstimate: Math.round(Number(newPostBasic) * 1.5),
+          verificationStatus: "UNVERIFIED",
+        },
+        vacancy: { total: null, verificationStatus: "UNVERIFIED" },
+        eligibility: {
+          minAge: 18,
+          maxAge: 30,
+          qualification: newPostQual,
+          requiredEducation: "GRADUATE",
+          verificationStatus: "UNVERIFIED",
+        },
+      }),
+    });
+    if (res.ok) {
+      setNewPostName("");
+      setNewPostSlug("");
+      setNewPostDept("");
+      await refreshWorkspace();
+      setMessage("Saved post to PostgreSQL.");
+    } else {
+      setError((await res.json())?.error ?? "Failed to add post");
+    }
+  };
+
+  const handleAddDate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newDateLabel.trim()) return;
+    const res = await fetch(`/api/admin/recruitments/${encodeURIComponent(id)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "upsert_date",
+        label: newDateLabel.trim(),
+        eventType: "EXAM",
+        date: newDateValue,
+        isTentative: false,
+      }),
+    });
+    if (res.ok) {
+      setNewDateLabel("");
+      await refreshWorkspace();
+      setMessage("Saved date milestone to PostgreSQL.");
+    }
+  };
+
+  if (loading) {
     return (
-      <AdminShell title="Recruitment Editor">
+      <AdminShell title="Recruitment Studio Editor">
+        <ClayCard className="p-8 text-center text-sm text-[#78849A]">
+          Loading PostgreSQL recruitment workspace...
+        </ClayCard>
+      </AdminShell>
+    );
+  }
+
+  if (!data) {
+    return (
+      <AdminShell title="Recruitment Not Found">
         <ClayCard className="p-8 text-center space-y-3">
-          <p className="text-sm font-bold text-[#142B50]">Recruitment cycle not found.</p>
+          <p className="text-sm text-[#DB5262]">{error ?? "Recruitment not found."}</p>
           <Link href="/admin/recruitments">
-            <ClayButton variant="primary" size="sm">Back to Recruitment Management</ClayButton>
+            <ClayButton variant="primary" size="sm">Back to Recruitments</ClayButton>
           </Link>
         </ClayCard>
       </AdminShell>
     );
   }
 
-  const org = organizations.find((o) => o.id === draft.organizationId);
-  const exam = examinations.find((e) => e.id === draft.examinationId);
-  const wfState: PublishingWorkflowState = cmsWorkflowStates[draft.id] ?? "DRAFT";
-
-  const updateDraft = (patch: Partial<Recruitment>) => {
-    setDraft((prev) => (prev ? { ...prev, ...patch } : prev));
-    setDirty(true);
-  };
-
-  const handleManualSave = () => {
-    upsertRecruitment(draft);
-    setDirty(false);
-    setLastSavedAt(new Date().toLocaleTimeString());
-    recordAuditLog({
-      actorId: profile.email,
-      actorRole: "ADMIN",
-      action: "SAVE_RECRUITMENT_DRAFT",
-      entityType: "RecruitmentCycle",
-      entityId: draft.id,
-      detail: `Saved section ${activeSection} for ${draft.title}`,
-    });
-  };
-
-  const handleWorkflowTransition = (nextState: PublishingWorkflowState) => {
-    if (nextState === "PUBLISHED" && draft.verificationStatus !== "VERIFIED") {
-      alert("High-impact data requires VERIFIED status before publishing.");
-      return;
-    }
-    setCycleWorkflowState(draft.id, nextState);
-    recordAuditLog({
-      actorId: profile.email,
-      actorRole: "VERIFIER",
-      action: `WORKFLOW_${nextState}`,
-      entityType: "RecruitmentCycle",
-      entityId: draft.id,
-      detail: `Transitioned ${draft.title} to ${nextState}`,
-    });
-  };
-
-  const handleDownloadContextualTemplate = () => {
-    const template = {
-      schema_version: "2.0",
-      entity_type: "recruitment_cycle",
-      examination_id: draft.examinationId,
-      recruitment_cycle_id: draft.id,
-      workflow_state: wfState,
-      recruitment: {
-        slug: draft.slug,
-        title: draft.title,
-        year: draft.year,
-        advt_number: draft.advtNumber,
-        organization_id: draft.organizationId,
-        category: draft.category,
-        department: draft.department,
-        state: draft.state,
-        status: draft.status,
-        total_vacancies: draft.totalVacancies,
-        application_start: draft.applicationStart,
-        application_end: draft.applicationEnd,
-        summary: draft.summary,
-        verification_status: draft.verificationStatus,
-      },
-    };
-    const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${draft.slug}-context-template.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const sectionDone: Record<SectionKey, boolean> = {
-    A: Boolean(draft.title && draft.advtNumber && draft.summary),
-    B: (draft.notifications?.length ?? 0) > 0 || draft.sources.length > 0,
-    C: draft.dates.length > 0,
-    D: draft.vacancies.length > 0,
-    E: draft.basicPay > 0,
-    F: draft.eligibilityRules.length > 0,
-    G: draft.stages.length > 0,
-    H: draft.cutoffs.length > 0,
-    I: true,
-    J: draft.sources.length > 0,
-    K: Boolean(draft.additionalInfo),
-  };
+  const r = data.recruitment;
 
   return (
     <AdminShell
-      title={`Editor · ${draft.title}`}
-      subtitle={`${org?.shortName ?? ""} → ${exam?.shortName ?? ""} → ${draft.year}`}
+      title={`Studio · ${r.title}`}
+      subtitle={`${r.examination.organization.shortName} · ${r.examination.name} · PostgreSQL Source of Truth`}
     >
-      {/* Persistent Context Header */}
-      <ClayCard className="p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <Link
-              href="/admin/recruitments"
-              className="inline-flex items-center gap-1 font-semibold text-[#78849A] hover:text-[#142B50]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> Cycles
-            </Link>
-            <span>·</span>
-            <span className="font-bold text-[#142B50]">{org?.name}</span>
-            <span>→</span>
-            <span className="font-bold text-[#7357D9]">{exam?.shortName}</span>
-            <span>→</span>
-            <span className="font-mono">{draft.year}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <RecruitmentStatusBadge status={draft.status} />
-            <VerificationBadge status={draft.verificationStatus} />
-            <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#F0ECFF] text-[#7357D9]">
-              {wfState}
-            </span>
-            <span className="text-xs text-[#78849A]">
-              {dirty ? "Unsaved changes (autosaving...)" : lastSavedAt ? `Saved at ${lastSavedAt}` : "Synced"}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <ClayButton variant="secondary" size="sm" onClick={handleDownloadContextualTemplate}>
-            <Download className="h-3.5 w-3.5" /> JSON Template
-          </ClayButton>
-          <Link
-            href={`/admin/studio/import?org=${draft.organizationId}&exam=${draft.examinationId}&cycle=${draft.id}`}
-          >
-            <ClayButton variant="secondary" size="sm">
-              <FileJson className="h-3.5 w-3.5" /> Import JSON
-            </ClayButton>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link href="/admin/recruitments" className="text-xs font-semibold text-[#7357D9] inline-flex items-center gap-1 hover:underline">
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Recruitments
           </Link>
-          <ClayButton variant="secondary" size="sm" onClick={() => setShowPreview((p) => !p)}>
-            <Eye className="h-3.5 w-3.5" /> {showPreview ? "Hide Preview" : "Live Preview"}
-          </ClayButton>
-          <ClayButton variant="primary" size="sm" onClick={handleManualSave}>
-            <Save className="h-3.5 w-3.5" /> Save Draft
-          </ClayButton>
-        </div>
-      </ClayCard>
-
-      {/* 3-Panel Centralized Workspace */}
-      <div className="grid lg:grid-cols-12 gap-4 items-start">
-        {/* LEFT: 11-Section Navigation */}
-        <ClayCard className="lg:col-span-3 p-3 space-y-1.5">
-          <p className="px-2 text-[11px] font-bold uppercase tracking-wider text-[#78849A]">
-            Recruitment Sections
-          </p>
-          {SECTIONS.map((sec) => {
-            const active = activeSection === sec.key;
-            const done = sectionDone[sec.key];
-            return (
-              <button
-                key={sec.key}
-                type="button"
-                onClick={() => setActiveSection(sec.key)}
-                className={`w-full text-left px-3 py-2 rounded-[12px] text-xs font-semibold flex items-center justify-between transition cursor-pointer ${
-                  active ? "clay-inset-violet text-[#7357D9]" : "hover:bg-[#F3F5FA] text-[#142B50]"
-                }`}
-              >
-                <span>
-                  {sec.key}. {sec.label}
-                </span>
-                <span className={done ? "text-[#239B76]" : "text-[#78849A]"}>
-                  {done ? "✓" : "○"}
-                </span>
-              </button>
-            );
-          })}
-
-          <div className="pt-3 border-t border-[#E8EBF3] space-y-1.5">
-            <p className="px-2 text-[11px] font-bold uppercase text-[#78849A]">Publishing</p>
-            <ClayButton
-              variant="secondary"
-              size="sm"
-              className="w-full"
-              onClick={() => handleWorkflowTransition("PENDING_VERIFICATION")}
-            >
-              Submit for Verification
-            </ClayButton>
-            <ClayButton
-              variant="primary"
-              size="sm"
-              className="w-full"
-              onClick={() => handleWorkflowTransition("PUBLISHED")}
-            >
-              <CheckCircle2 className="h-3.5 w-3.5" /> Publish Cycle
-            </ClayButton>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/jobs/${r.slug}`} target="_blank">
+              <ClayButton variant="secondary" size="sm">Preview Public Profile</ClayButton>
+            </Link>
+            <Link href="/admin/studio/import">
+              <ClayButton variant="primary" size="sm">Open DRPE JSON Importer</ClayButton>
+            </Link>
           </div>
-        </ClayCard>
+        </div>
 
-        {/* CENTER: Active Section Editor */}
-        <ClayCard className={`${showPreview ? "lg:col-span-5" : "lg:col-span-9"} space-y-4 text-sm`}>
-          {activeSection === "A" && (
-            <div className="space-y-3">
-              <h2 className="text-base font-bold text-[#142B50]">A. Overview</h2>
-              <input
-                type="text"
-                value={draft.title}
-                onChange={(e) => updateDraft({ title: e.target.value })}
-                placeholder="Recruitment Title"
-                className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3]"
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  value={draft.advtNumber}
-                  onChange={(e) => updateDraft({ advtNumber: e.target.value })}
-                  placeholder="Advt Number"
-                  className="px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3]"
-                />
-                <select
-                  value={draft.status}
-                  onChange={(e) => updateDraft({ status: e.target.value as RecruitmentStatus })}
-                  className="px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3]"
-                >
-                  <option value="UPCOMING">UPCOMING</option>
-                  <option value="ACTIVE">ACTIVE</option>
-                  <option value="CLOSED">CLOSED</option>
-                  <option value="RESULT_ANNOUNCED">RESULT_ANNOUNCED</option>
-                  <option value="ARCHIVED">ARCHIVED</option>
-                </select>
-              </div>
-              <select
-                value={draft.verificationStatus}
-                onChange={(e) =>
-                  updateDraft({ verificationStatus: e.target.value as VerificationStatus })
-                }
-                className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3] text-xs"
-              >
-                <option value="VERIFIED">VERIFIED</option>
-                <option value="UNVERIFIED">UNVERIFIED</option>
-                <option value="ILLUSTRATIVE_DEMO">ILLUSTRATIVE_DEMO</option>
-              </select>
-              <textarea
-                rows={4}
-                value={draft.summary}
-                onChange={(e) => updateDraft({ summary: e.target.value })}
-                className="w-full p-3 bg-[#F8F9FD] border border-[#E8EBF3] text-xs"
-              />
-            </div>
-          )}
+        {message && (
+          <ClayCard className="p-3 text-xs font-semibold text-[#239B76] border border-[#239B76]/30 flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4" /> {message}
+          </ClayCard>
+        )}
+        {error && (
+          <ClayCard className="p-3 text-xs font-semibold text-[#DB5262] border border-[#DB5262]/30">
+            {error}
+          </ClayCard>
+        )}
 
-          {activeSection === "B" && (
-            <div className="space-y-3">
-              <h2 className="text-base font-bold text-[#142B50]">
-                B. Notifications & Linked Documents
-              </h2>
-              <div className="p-3 rounded-[14px] bg-[#F8F9FD] border border-[#E8EBF3] space-y-2 text-xs">
-                <input
-                  type="text"
-                  placeholder="Notice Title (e.g., Corrigendum I — Vacancy Revision)"
-                  value={notifTitle}
-                  onChange={(e) => setNotifTitle(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-[#E8EBF3]"
-                />
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    placeholder="Notice Number"
-                    value={notifNumber}
-                    onChange={(e) => setNotifNumber(e.target.value)}
-                    className="px-3 py-2 bg-white border border-[#E8EBF3]"
-                  />
-                  <select
-                    value={notifType}
-                    onChange={(e) => setNotifType(e.target.value as RecruitmentNotificationType)}
-                    className="px-3 py-2 bg-white border border-[#E8EBF3]"
-                  >
-                    <option value="ORIGINAL">Original Notification</option>
-                    <option value="CORRIGENDUM">Corrigendum</option>
-                    <option value="VACANCY_REVISION">Vacancy Revision</option>
-                    <option value="EXTENSION">Application Extension</option>
-                    <option value="EXAM_SCHEDULE">Exam Schedule</option>
-                    <option value="ADMIT_CARD">Admit Card Notice</option>
-                    <option value="ANSWER_KEY">Answer Key Notice</option>
-                    <option value="RESULT">Result Notice</option>
-                  </select>
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ["overview", "Overview & Dates", Calendar],
+              ["posts", `Posts (${r.posts.length})`, Briefcase],
+              ["stages", `Stages (${r.stages.length})`, Layers],
+              ["syllabus", `Syllabus (${r.syllabi.length})`, BookOpen],
+              ["provenance", `Sources & Provenance (${data.provenance.length})`, ShieldCheck],
+              ["backlog", `Backlog (${data.backlogItems.length})`, FileWarning],
+            ] as const
+          ).map(([key, label, Icon]) => (
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              className={`px-3.5 py-2 rounded-[12px] text-xs font-semibold inline-flex items-center gap-1.5 transition ${
+                tab === key
+                  ? "bg-[#7357D9] text-white"
+                  : "bg-white text-[#4A5568] border border-[#E8EBF3]"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" /> {label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "overview" && (
+          <div className="grid lg:grid-cols-2 gap-4">
+            <ClayCard className="space-y-4">
+              <h2 className="text-base font-bold text-[#142B50]">Recruitment Overview</h2>
+              <form onSubmit={handleSaveOverview} className="space-y-3 text-xs">
+                <div>
+                  <label className="font-semibold text-[#4A5568] block mb-1">Title</label>
+                  <input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-3 py-2 rounded-[12px] border border-[#E8EBF3] bg-[#F8F9FD]" />
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="date"
-                    value={notifDate}
-                    onChange={(e) => setNotifDate(e.target.value)}
-                    className="px-3 py-2 bg-white border border-[#E8EBF3]"
-                  />
-                  <input
-                    type="url"
-                    value={notifUrl}
-                    onChange={(e) => setNotifUrl(e.target.value)}
-                    placeholder="Official PDF URL"
-                    className="px-3 py-2 bg-white border border-[#E8EBF3]"
-                  />
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-semibold text-[#4A5568] block mb-1">Advt. Number</label>
+                    <input value={advtNumber} onChange={(e) => setAdvtNumber(e.target.value)} className="w-full px-3 py-2 rounded-[12px] border border-[#E8EBF3] bg-[#F8F9FD]" />
+                  </div>
+                  <div>
+                    <label className="font-semibold text-[#4A5568] block mb-1">Total Vacancies</label>
+                    <input type="number" value={totalVacancies} onChange={(e) => setTotalVacancies(Number(e.target.value))} className="w-full px-3 py-2 rounded-[12px] border border-[#E8EBF3] bg-[#F8F9FD]" />
+                  </div>
                 </div>
-                <ClayButton
-                  type="button"
-                  size="sm"
-                  variant="primary"
-                  onClick={() => {
-                    if (!notifTitle.trim()) return;
-                    const next = [
-                      ...(draft.notifications ?? []),
-                      {
-                        id: `rn-${Date.now()}`,
-                        title: notifTitle.trim(),
-                        notificationNumber: notifNumber.trim() || "N/A",
-                        notificationType: notifType,
-                        publicationDate: notifDate,
-                        pdfUrl: notifUrl,
-                        sourceName: org?.shortName ?? "Official",
-                        verificationStatus: "UNVERIFIED" as const,
-                      },
-                    ];
-                    updateDraft({ notifications: next });
-                    setNotifTitle("");
-                  }}
-                >
-                  <Plus className="h-3.5 w-3.5" /> Add Notification
+                <div>
+                  <label className="font-semibold text-[#4A5568] block mb-1">Exam Schedule Text</label>
+                  <input value={examDateText} onChange={(e) => setExamDateText(e.target.value)} className="w-full px-3 py-2 rounded-[12px] border border-[#E8EBF3] bg-[#F8F9FD]" />
+                </div>
+                <div>
+                  <label className="font-semibold text-[#4A5568] block mb-1">Summary</label>
+                  <textarea rows={3} value={summary} onChange={(e) => setSummary(e.target.value)} className="w-full px-3 py-2 rounded-[12px] border border-[#E8EBF3] bg-[#F8F9FD]" />
+                </div>
+                <ClayButton type="submit" variant="primary" size="sm">
+                  <Save className="h-3.5 w-3.5" /> Save Overview to PostgreSQL
                 </ClayButton>
-              </div>
+              </form>
+            </ClayCard>
 
+            <ClayCard className="space-y-4">
+              <h2 className="text-base font-bold text-[#142B50]">Important Dates ({r.dates.length})</h2>
               <div className="space-y-2 text-xs">
-                {(draft.notifications ?? []).map((n) => (
-                  <div
-                    key={n.id}
-                    className="p-2.5 rounded-[12px] bg-[#F8F9FD] border border-[#E8EBF3] flex items-center justify-between"
-                  >
-                    <div>
-                      <p className="font-bold text-[#142B50]">{n.title}</p>
-                      <p className="text-[#78849A]">
-                        {n.notificationType} · {n.publicationDate}
-                      </p>
+                {r.dates.map((d) => (
+                  <div key={d.id} className="p-2.5 rounded-[12px] bg-[#F8F9FD] border border-[#E8EBF3] flex justify-between">
+                    <span className="font-semibold text-[#142B50]">{d.label}</span>
+                    <span className="text-[#78849A]">{d.date.slice(0, 10)}</span>
+                  </div>
+                ))}
+              </div>
+              <form onSubmit={handleAddDate} className="flex gap-2 text-xs pt-2 border-t border-[#E8EBF3]">
+                <input placeholder="Event label..." value={newDateLabel} onChange={(e) => setNewDateLabel(e.target.value)} className="flex-1 px-3 py-2 rounded-[12px] border border-[#E8EBF3] bg-[#F8F9FD]" />
+                <input type="date" value={newDateValue} onChange={(e) => setNewDateValue(e.target.value)} className="px-3 py-2 rounded-[12px] border border-[#E8EBF3] bg-[#F8F9FD]" />
+                <ClayButton type="submit" variant="secondary" size="sm"><Plus className="h-3.5 w-3.5" /> Add</ClayButton>
+              </form>
+            </ClayCard>
+          </div>
+        )}
+
+        {tab === "posts" && (
+          <div className="space-y-4">
+            <ClayCard className="space-y-3">
+              <h2 className="text-base font-bold text-[#142B50]">Independent Post Profiles ({r.posts.length})</h2>
+              <div className="grid md:grid-cols-2 gap-3 text-xs">
+                {r.posts.map((p) => (
+                  <div key={p.id} className="p-3.5 rounded-[14px] bg-[#F8F9FD] border border-[#E8EBF3] space-y-1.5">
+                    <div className="flex justify-between gap-2">
+                      <span className="font-bold text-[#142B50] text-sm">{p.postName}</span>
+                      {p.salary && <VerificationBadge status={p.salary.verificationStatus} />}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateDraft({
-                          notifications: (draft.notifications ?? []).filter((x) => x.id !== n.id),
-                        })
-                      }
-                      className="text-[#DB5262] p-1 cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    <p className="text-[#78849A]">{p.department} · {p.ministry}</p>
+                    <p><strong>Pay:</strong> {p.salary?.payLevel ?? "N/A"}</p>
+                    <p><strong>Age & Qual:</strong> {p.eligibility ? `${p.eligibility.minAge}-${p.eligibility.maxAge} yrs · ${p.eligibility.qualification}` : "N/A"}</p>
+                    <p><strong>Vacancy Total:</strong> {p.vacancy?.total ?? "Pending PDF Break-up"}</p>
                   </div>
                 ))}
               </div>
-            </div>
-          )}
+            </ClayCard>
 
-          {activeSection === "C" && (
-            <div className="space-y-3">
-              <h2 className="text-base font-bold text-[#142B50]">C. Important Dates</h2>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div>
-                  <label className="text-[#78849A] block mb-1">Application Start</label>
-                  <input
-                    type="date"
-                    value={draft.applicationStart}
-                    onChange={(e) => updateDraft({ applicationStart: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3]"
-                  />
+            <ClayCard className="space-y-3">
+              <h3 className="text-sm font-bold text-[#142B50]">Add / Upsert Post</h3>
+              <form onSubmit={handleAddPost} className="grid md:grid-cols-3 gap-3 text-xs">
+                <input placeholder="Post Name *" value={newPostName} onChange={(e) => setNewPostName(e.target.value)} className="px-3 py-2 rounded-[12px] border border-[#E8EBF3] bg-[#F8F9FD]" />
+                <input placeholder="Slug (kebab-case) *" value={newPostSlug} onChange={(e) => setNewPostSlug(e.target.value)} className="px-3 py-2 rounded-[12px] border border-[#E8EBF3] bg-[#F8F9FD]" />
+                <input placeholder="Department" value={newPostDept} onChange={(e) => setNewPostDept(e.target.value)} className="px-3 py-2 rounded-[12px] border border-[#E8EBF3] bg-[#F8F9FD]" />
+                <input placeholder="Pay Level" value={newPostPayLevel} onChange={(e) => setNewPostPayLevel(e.target.value)} className="px-3 py-2 rounded-[12px] border border-[#E8EBF3] bg-[#F8F9FD]" />
+                <input type="number" placeholder="Basic Pay" value={newPostBasic} onChange={(e) => setNewPostBasic(Number(e.target.value))} className="px-3 py-2 rounded-[12px] border border-[#E8EBF3] bg-[#F8F9FD]" />
+                <input placeholder="Qualification" value={newPostQual} onChange={(e) => setNewPostQual(e.target.value)} className="px-3 py-2 rounded-[12px] border border-[#E8EBF3] bg-[#F8F9FD]" />
+                <div className="md:col-span-3">
+                  <ClayButton type="submit" variant="primary" size="sm"><Plus className="h-3.5 w-3.5" /> Save Post to PostgreSQL</ClayButton>
                 </div>
-                <div>
-                  <label className="text-[#78849A] block mb-1">Application End</label>
-                  <input
-                    type="date"
-                    value={draft.applicationEnd}
-                    onChange={(e) => updateDraft({ applicationEnd: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3]"
-                  />
-                </div>
-              </div>
-              <div className="space-y-1.5 text-xs">
-                {draft.dates.map((d) => (
-                  <div
-                    key={d.id}
-                    className="p-2.5 rounded-[12px] bg-[#F8F9FD] border border-[#E8EBF3] flex justify-between"
-                  >
-                    <span className="font-semibold">{d.label}</span>
-                    <span className="font-mono text-[#7357D9]">{d.date}</span>
+              </form>
+            </ClayCard>
+          </div>
+        )}
+
+        {tab === "stages" && (
+          <ClayCard className="space-y-3">
+            <h2 className="text-base font-bold text-[#142B50]">Selection Stages ({r.stages.length})</h2>
+            <div className="space-y-2 text-xs">
+              {r.stages.map((s) => (
+                <div key={s.id} className="p-3 rounded-[14px] bg-[#F8F9FD] border border-[#E8EBF3] flex justify-between">
+                  <div>
+                    <span className="font-bold text-[#142B50]">{s.order}. {s.name}</span>
+                    <span className="text-[#78849A] block">{s.mode} · {s.duration}</span>
                   </div>
-                ))}
-              </div>
+                  <span className="font-bold text-[#7357D9]">{s.totalMarks} Marks</span>
+                </div>
+              ))}
             </div>
-          )}
+          </ClayCard>
+        )}
 
-          {activeSection === "D" && (
-            <div className="space-y-3">
-              <h2 className="text-base font-bold text-[#142B50]">D. Vacancies</h2>
-              <div className="text-xs">
-                <label className="text-[#78849A] block mb-1">Total Vacancies</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={draft.totalVacancies}
-                  onChange={(e) => updateDraft({ totalVacancies: Number(e.target.value) })}
-                  className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3]"
-                />
-              </div>
-              <div className="space-y-1.5 text-xs">
-                {draft.vacancies.map((v) => (
-                  <div
-                    key={v.id}
-                    className="p-2.5 rounded-[12px] bg-[#F8F9FD] border border-[#E8EBF3] flex justify-between"
-                  >
-                    <span className="font-semibold">{v.postName}</span>
-                    <span className="font-bold text-[#7357D9]">{v.total}</span>
+        {tab === "syllabus" && (
+          <ClayCard className="space-y-3">
+            <h2 className="text-base font-bold text-[#142B50]">Linked Syllabi ({r.syllabi.length})</h2>
+            {r.syllabi.length === 0 ? (
+              <p className="text-xs text-[#78849A]">No structured syllabus linked yet. Use /api/admin/recruitments/{r.id} (upsert_syllabus) to add.</p>
+            ) : (
+              r.syllabi.map((syl) => (
+                <div key={syl.id} className="p-3 rounded-[14px] bg-[#F8F9FD] border border-[#E8EBF3] text-xs space-y-2">
+                  <div className="flex justify-between">
+                    <span className="font-bold text-[#142B50]">{syl.title} (v{syl.version})</span>
+                    <VerificationBadge status={syl.verificationStatus} />
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
+                  <p className="text-[#78849A]">{syl.subjects.map((sub) => `${sub.name} (${sub.topics.length} units)`).join(" · ")}</p>
+                </div>
+              ))
+            )}
+          </ClayCard>
+        )}
 
-          {activeSection === "E" && (
-            <div className="space-y-3 text-xs">
-              <h2 className="text-base font-bold text-[#142B50]">E. Posts & Salary</h2>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="text-[#78849A] block mb-1">Pay Level</label>
-                  <input
-                    type="text"
-                    value={draft.payLevel}
-                    onChange={(e) => updateDraft({ payLevel: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3]"
-                  />
-                </div>
-                <div>
-                  <label className="text-[#78849A] block mb-1">Basic Pay (₹)</label>
-                  <input
-                    type="number"
-                    value={draft.basicPay}
-                    onChange={(e) => updateDraft({ basicPay: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3]"
-                  />
-                </div>
-                <div>
-                  <label className="text-[#78849A] block mb-1">Est. Gross (₹)</label>
-                  <input
-                    type="number"
-                    value={draft.estimatedGross}
-                    onChange={(e) => updateDraft({ estimatedGross: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3]"
-                  />
-                </div>
-                <div>
-                  <label className="text-[#78849A] block mb-1">Est. In-Hand (₹)</label>
-                  <input
-                    type="number"
-                    value={draft.estimatedInHand}
-                    onChange={(e) => updateDraft({ estimatedInHand: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-[#F8F9FD] border border-[#E8EBF3]"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {(activeSection === "F" ||
-            activeSection === "G" ||
-            activeSection === "H" ||
-            activeSection === "I" ||
-            activeSection === "J" ||
-            activeSection === "K") && (
-            <div className="space-y-3 text-xs">
-              <h2 className="text-base font-bold text-[#142B50]">
-                {SECTIONS.find((s) => s.key === activeSection)?.key}.{" "}
-                {SECTIONS.find((s) => s.key === activeSection)?.label}
-              </h2>
-              {activeSection === "F" && (
-                <p className="text-[#78849A]">
-                  {draft.eligibilityRules.length} deterministic rule version(s) attached. Use
-                  Context-Aware JSON Import for complex nested AND/OR post rules.
-                </p>
-              )}
-              {activeSection === "G" &&
-                draft.stages.map((st) => (
-                  <div
-                    key={st.id}
-                    className="p-2.5 rounded-[12px] bg-[#F8F9FD] border border-[#E8EBF3]"
-                  >
-                    <strong>
-                      {st.order}. {st.name}
-                    </strong>{" "}
-                    ({st.mode} · {st.totalMarks} marks)
-                  </div>
+        {tab === "provenance" && (
+          <ClayCard className="space-y-3 overflow-x-auto">
+            <h2 className="text-base font-bold text-[#142B50]">Field-Level Provenance ({data.provenance.length})</h2>
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#E8EBF3] text-[#78849A]">
+                  <th className="pb-2">Field</th>
+                  <th className="pb-2">Current Value</th>
+                  <th className="pb-2">Source</th>
+                  <th className="pb-2">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E8EBF3]">
+                {data.provenance.map((p) => (
+                  <tr key={p.id}>
+                    <td className="py-2 pr-3 font-semibold text-[#142B50]">{p.entityType}.{p.fieldIdentifier}</td>
+                    <td className="py-2 pr-3">{p.currentValue}</td>
+                    <td className="py-2 pr-3 text-[#7357D9]">{p.source.title}</td>
+                    <td className="py-2 font-semibold">{p.verificationStatus}</td>
+                  </tr>
                 ))}
-              {activeSection === "H" && (
-                <p className="text-[#78849A]">
-                  {draft.cutoffs.length} historical cutoff records attached to this cycle.
-                </p>
-              )}
-              {activeSection === "I" && (
-                <p className="text-[#78849A]">
-                  Syllabus hierarchy is mapped from Examination {exam?.shortName}.
-                </p>
-              )}
-              {activeSection === "J" &&
-                draft.sources.map((src) => (
-                  <div
-                    key={src.id}
-                    className="p-2.5 rounded-[12px] bg-[#F8F9FD] border border-[#E8EBF3] flex justify-between"
-                  >
-                    <span>{src.title}</span>
-                    <VerificationBadge status={src.status} />
-                  </div>
-                ))}
-              {activeSection === "K" && (
-                <textarea
-                  rows={4}
-                  placeholder="Additional recruitment notes..."
-                  value={draft.additionalInfo ?? ""}
-                  onChange={(e) => updateDraft({ additionalInfo: e.target.value })}
-                  className="w-full p-3 bg-[#F8F9FD] border border-[#E8EBF3]"
-                />
-              )}
-            </div>
-          )}
-        </ClayCard>
+              </tbody>
+            </table>
+          </ClayCard>
+        )}
 
-        {/* RIGHT: Live Public Profile Preview */}
-        {showPreview && (
-          <ClayCard className="lg:col-span-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[#142B50]">Live Public Profile Preview</h2>
-              <Link
-                href={`/jobs/${draft.slug}`}
-                className="text-xs font-semibold text-[#7357D9] hover:underline"
-              >
-                Full Page →
-              </Link>
-            </div>
-            <div className="p-3.5 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3] space-y-2 text-xs">
-              <div className="flex flex-wrap gap-1.5">
-                <RecruitmentStatusBadge status={draft.status} />
-                <VerificationBadge status={draft.verificationStatus} />
-              </div>
-              <p className="text-base font-bold text-[#142B50]">{draft.title}</p>
-              <p className="text-[#78849A]">
-                {draft.advtNumber} · {draft.totalVacancies.toLocaleString("en-IN")} vacancies
-              </p>
-              <p className="text-[#17243A]">{draft.summary}</p>
-              <div className="pt-2 border-t border-[#E8EBF3] grid grid-cols-2 gap-2">
+        {tab === "backlog" && (
+          <ClayCard className="space-y-3">
+            <h2 className="text-base font-bold text-[#142B50]">Pending Research Backlog ({data.backlogItems.length})</h2>
+            {data.backlogItems.map((b) => (
+              <div key={b.id} className="p-3 rounded-[14px] bg-[#F8F9FD] border border-[#E8EBF3] text-xs flex justify-between gap-3">
                 <div>
-                  <span className="text-[#78849A] block">Apply Window</span>
-                  <span className="font-semibold">
-                    {draft.applicationStart} → {draft.applicationEnd}
-                  </span>
+                  <span className="font-bold text-[#142B50]">{b.informationCategory}</span>
+                  <p className="text-[#78849A]">{b.reason}</p>
                 </div>
-                <div>
-                  <span className="text-[#78849A] block">In-Hand (Est.)</span>
-                  <span className="font-bold text-[#239B76]">
-                    ₹{draft.estimatedInHand.toLocaleString("en-IN")}
-                  </span>
-                </div>
+                <span className="font-semibold text-[#7357D9] shrink-0">{b.status}</span>
               </div>
-            </div>
+            ))}
           </ClayCard>
         )}
       </div>
     </AdminShell>
   );
-}
-
-function CentralizedEditorResolver({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const resolved = use(params);
-  return <CentralizedEditorContent id={resolved.id} />;
 }
 
 export default function AdminRecruitmentEditorPage({
@@ -684,8 +498,12 @@ export default function AdminRecruitmentEditorPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<div className="p-8 text-sm text-[#78849A]">Loading editor...</div>}>
-      <CentralizedEditorResolver params={params} />
+    <Suspense
+      fallback={
+        <div className="p-8 text-sm text-[#6B7280]">Loading recruitment studio...</div>
+      }
+    >
+      <AdminRecruitmentEditorInner params={params} />
     </Suspense>
   );
 }

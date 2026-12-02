@@ -11,10 +11,14 @@ interface OverviewData {
     totalOrganisations: number;
     totalExaminations: number;
     totalRecruitments: number;
+    totalPosts: number;
     totalProfiles: number;
     publishedProfiles: number;
     draftProfiles: number;
     pendingReviewProfiles: number;
+    pendingResearch: number;
+    conflictingInfo: number;
+    staleInfo: number;
     totalImports: number;
     failedImports: number;
   };
@@ -52,14 +56,18 @@ export default function AdminOverviewPage() {
       subtitle="Organisation → Examination → Recruitment → Edit Profile → Preview → Verify → Publish"
     >
       {/* Real PostgreSQL Metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
         {[
           ["Organisations", m?.totalOrganisations ?? "—", "text-[#142B50]"],
           ["Examinations", m?.totalExaminations ?? "—", "text-[#7357D9]"],
-          ["Recruitment Profiles", m?.totalProfiles ?? "—", "text-[#142B50]"],
+          ["Recruitment Cycles", m?.totalRecruitments ?? "—", "text-[#142B50]"],
+          ["Relational Posts", m?.totalPosts ?? "—", "text-[#7357D9]"],
           ["Published Profiles", m?.publishedProfiles ?? "—", "text-[#239B76]"],
           ["Draft Profiles", m?.draftProfiles ?? "—", "text-[#E6A23C]"],
           ["Pending Verification", m?.pendingReviewProfiles ?? "—", "text-[#7357D9]"],
+          ["Pending Research", m?.pendingResearch ?? "—", "text-[#E6A23C]"],
+          ["Conflicting Facts", m?.conflictingInfo ?? "—", "text-[#DB5262]"],
+          ["Stale / Review Due", m?.staleInfo ?? "—", "text-[#DB5262]"],
         ].map(([label, val, cls]) => (
           <ClayCard key={String(label)} className="p-4">
             <span className="text-xs text-[#78849A] block">{String(label)}</span>

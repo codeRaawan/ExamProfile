@@ -1,0 +1,6 @@
+role_or_scope,permission,target_scope,expected_result,verified_by,status
+SUPER_ADMIN,RECRUITMENT_MANAGE,Any organizationId,ALLOWED,src/test/p4AdminCms.test.ts,PASSED
+ADMIN (org-scoped),RECRUITMENT_MANAGE,Matching organizationId,ALLOWED,src/test/p4AdminCms.test.ts,PASSED
+ADMIN (org-scoped),RECRUITMENT_MANAGE,Different organizationId,DENIED,src/test/p4AdminCms.test.ts,PASSED
+CANDIDATE,RECRUITMENT_MANAGE,Any organizationId,DENIED,src/test/p4AdminCms.test.ts,PASSED
+UNAUTHENTICATED,Any /api/admin/*,Any,HTTP 401 UNAUTHENTICATED,requireAdmin() in src/lib/auth/rbac.ts,PASSED

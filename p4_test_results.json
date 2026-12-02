@@ -1,0 +1,37 @@
+{
+  "milestone": "P4 - Admin CMS Consolidation & Complete Recruitment Management Studio",
+  "branch": "remediation/p4-admin-cms-studio",
+  "checks": {
+    "typecheck": {
+      "command": "npx tsc --noEmit",
+      "exitCode": 0,
+      "errors": 0
+    },
+    "lint": {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "errors": 0,
+      "warnings": 6
+    },
+    "test": {
+      "command": "npm test",
+      "exitCode": 0,
+      "testFilesTotal": 20,
+      "testFilesPassed": 20,
+      "testsTotal": 68,
+      "testsPassed": 68,
+      "durationSeconds": 13.19,
+      "p4TestFile": {
+        "file": "src/test/p4AdminCms.test.ts",
+        "testsPassed": 5,
+        "testsTotal": 5
+      }
+    },
+    "build": {
+      "command": "npm run build",
+      "exitCode": 0,
+      "nextjsVersion": "16.4.6",
+      "staticPagesGenerated": 88
+    }
+  }
+}

@@ -24,6 +24,11 @@ export async function GET() {
       recentAuditLogs,
       recentlyUpdatedProfiles,
       settings,
+      totalPosts,
+      pendingResearch,
+      conflictingInfo,
+      staleInfo,
+      recentProvenanceChanges,
     ] = await Promise.all([
       prisma.organization.count({ where: { isArchived: false } }),
       prisma.examination.count({ where: { isArchived: false } }),
@@ -49,6 +54,11 @@ export async function GET() {
         },
       }),
       getDrpeSystemSettings(),
+      prisma.recruitmentPost.count(),
+      prisma.researchBacklogItem.count({ where: { status: "PENDING_RESEARCH" } }),
+      prisma.fieldProvenance.count({ where: { isConflict: true } }),
+      prisma.fieldProvenance.count({ where: { freshnessStatus: { in: ["STALE", "REVIEW_DUE"] } } }),
+      prisma.fieldProvenanceHistory.findMany({ orderBy: { changedAt: "desc" }, take: 8 }),
     ]);
 
     return NextResponse.json({
@@ -56,7 +66,11 @@ export async function GET() {
         totalOrganisations,
         totalExaminations,
         totalRecruitments,
+        totalPosts,
         totalProfiles,
+        pendingResearch,
+        conflictingInfo,
+        staleInfo,
         publishedProfiles,
         draftProfiles,
         pendingReviewProfiles,
@@ -66,6 +80,7 @@ export async function GET() {
       },
       recentImports,
       recentAuditLogs,
+      recentProvenanceChanges,
       recentlyUpdatedProfiles,
       settings,
     });

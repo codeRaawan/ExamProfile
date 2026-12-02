@@ -1,0 +1,20 @@
+route,purpose,backing_source,auth_rbac_enforced,status
+/admin,Admin Control Center Dashboard,/api/admin/drpe/overview (PostgreSQL),requireAdmin + RBAC,CONSOLIDATED_POSTGRESQL
+/admin/recruitments,Recruitment Cycles List,/api/admin/recruitments (PostgreSQL),requireAdmin + RECRUITMENT_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/recruitments/[id],Complete Recruitment & Post Studio Editor,/api/admin/recruitments/[id] (PostgreSQL),requireAdmin + RECRUITMENT_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/organisations,Organisations Management,/api/admin/organisations (PostgreSQL),requireAdmin + ORGANISATION_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/organizations,Organisations Alias View,/api/admin/organisations (PostgreSQL),requireAdmin + ORGANISATION_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/organizations/[id],Organisation Detail & Exams,/api/admin/organisations/[id] (PostgreSQL),requireAdmin + ORGANISATION_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/examinations,Examinations Management,/api/admin/examinations (PostgreSQL),requireAdmin + EXAMINATION_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/exams,Examinations Alias View,/api/admin/examinations (PostgreSQL),requireAdmin + EXAMINATION_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/exams/[id],Examination Detail & Cycles,/api/admin/examinations/[id] (PostgreSQL),requireAdmin + EXAMINATION_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/sources,Official Source & Provenance Registry,/api/admin/sources (PostgreSQL),requireAdmin + VERIFICATION_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/monitoring,Source Monitoring & Alerts,/api/admin/monitoring (PostgreSQL),requireAdmin + MONITORING_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/imports,DRPE Import Jobs History,/api/admin/drpe/overview (PostgreSQL),requireAdmin + IMPORT_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/audit,Admin Audit Trail,/api/admin/drpe/overview (PostgreSQL),requireAdmin + AUDIT_READ,CONSOLIDATED_POSTGRESQL
+/admin/users,Admin & Candidate Users,/api/admin/users (PostgreSQL),requireAdmin + SUPER_ADMIN,CONSOLIDATED_POSTGRESQL
+/admin/studio,DRPE Profile Studio Overview,/api/admin/drpe/overview (PostgreSQL),requireAdmin + DRPE_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/studio/editor,DRPE Visual JSON/Tab Editor,/api/admin/drpe/profiles/[recruitmentId] (PostgreSQL),requireAdmin + DRPE_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/studio/import,DRPE Bulk/JSON Import,/api/admin/drpe/import (PostgreSQL),requireAdmin + IMPORT_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/studio/history,DRPE Version & Rollback History,/api/admin/drpe/profiles/[recruitmentId] (PostgreSQL),requireAdmin + DRPE_MANAGE,CONSOLIDATED_POSTGRESQL
+/admin/settings,Platform & DRPE Settings,/api/admin/drpe/settings (PostgreSQL),requireAdmin + SETTINGS_MANAGE,CONSOLIDATED_POSTGRESQL

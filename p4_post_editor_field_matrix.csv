@@ -1,0 +1,11 @@
+field_group,field_name,prisma_model,editable_in_admin_ui,api_endpoint,audit_logged
+Core,postName,RecruitmentPost,YES,/api/admin/recruitments/[id] (POST upsert_post),RECRUITMENT_POST_CREATED / RECRUITMENT_POST_UPDATED
+Core,slug,RecruitmentPost,YES,/api/admin/recruitments/[id] (POST upsert_post),RECRUITMENT_POST_CREATED / RECRUITMENT_POST_UPDATED
+Core,department,RecruitmentPost,YES,/api/admin/recruitments/[id] (POST upsert_post),RECRUITMENT_POST_CREATED / RECRUITMENT_POST_UPDATED
+Core,ministry,RecruitmentPost,YES,/api/admin/recruitments/[id] (POST upsert_post),RECRUITMENT_POST_CREATED / RECRUITMENT_POST_UPDATED
+Core,postingLocations,RecruitmentPost,YES,/api/admin/recruitments/[id] (POST upsert_post),RECRUITMENT_POST_CREATED / RECRUITMENT_POST_UPDATED
+Core,responsibilities,RecruitmentPost,YES,/api/admin/recruitments/[id] (POST upsert_post),RECRUITMENT_POST_CREATED / RECRUITMENT_POST_UPDATED
+Core,promotionHierarchy,RecruitmentPost,YES,/api/admin/recruitments/[id] (POST upsert_post),RECRUITMENT_POST_CREATED / RECRUITMENT_POST_UPDATED
+Salary,payLevel / basicPay / grossSalaryEstimate / inHandSalaryEstimate,PostSalary,YES,/api/admin/recruitments/[id] (POST upsert_post),RECRUITMENT_POST_CREATED / RECRUITMENT_POST_UPDATED
+Vacancy,ur / obc / ews / sc / st / pwbd / total,PostVacancy,YES,/api/admin/recruitments/[id] (POST upsert_post),RECRUITMENT_POST_CREATED / RECRUITMENT_POST_UPDATED
+Eligibility,version / minAge / maxAge / ageReferenceDate / qualification / requiredEducation / physicalStandards / postSpecificNotes,PostEligibilityRule,YES,/api/admin/recruitments/[id] (POST upsert_post),RECRUITMENT_POST_CREATED / RECRUITMENT_POST_UPDATED
