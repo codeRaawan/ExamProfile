@@ -1,0 +1,37 @@
+# ExamProfile — 12-Stage Implementation Roadmap
+
+- **Stage 1: Repository Audit and Architecture Foundation (COMPLETE)**
+  - Deliverables: `docs/architecture/*`, `docs/audit/*`, `docs/roadmap/*`, `docs/reports/STAGE_1_COMPLETION_REPORT.md`.
+- **Stage 2: Database Schema and Migration**
+  - Dependencies: Stage 1.
+  - Scope: Install `@prisma/client`, add `RecruitmentNotification`, `ImportJob`, `ImportFile`, `VerificationRecord`, `@@unique([userId, recruitmentId])` on `UserApplication`, run `prisma migrate dev`, and seed PostgreSQL from `src/data/*`.
+- **Stage 3: Authentication, RBAC and User Foundation**
+  - Dependencies: Stage 2.
+  - Scope: Implement `/login`, `/register`, `/api/v1/auth/*` using `security.ts`, HTTP-only cookies, server-enforced `AdminRole` (`EDITOR`, `VERIFIER`, `SUPER_ADMIN`), and disable `x-examprofile-demo-user` in production.
+- **Stage 4: Organisation and Examination Management**
+  - Dependencies: Stage 2, Stage 3.
+  - Scope: Wire `/admin/organizations` & `/admin/exams` to `/api/v1/admin/organizations` & `/exams` with DB persistence and `AuditLog` writes.
+- **Stage 5: Centralized Recruitment Management Workspace**
+  - Dependencies: Stage 4.
+  - Scope: Wire `/admin/recruitments/[id]` 11-section editor autosave and notifications to PostgreSQL.
+- **Stage 6: JSON CMS and Bulk Import Engine**
+  - Dependencies: Stage 5.
+  - Scope: Execute `executeCmsImport`, `Bulk ZIP`, and `Rollback` inside `prisma.$transaction(...)` via `/api/v1/admin/studio/*`.
+- **Stage 7: Verification and Publishing System**
+  - Dependencies: Stage 3, Stage 5, Stage 6.
+  - Scope: Enforce server-side `VERIFIER` approval before `PUBLISHED` state on high-impact sections.
+- **Stage 8: Public Website and Job Discovery**
+  - Dependencies: Stage 2, Stage 7.
+  - Scope: Wire `/jobs` & `GET /api/v1/recruitments` to PostgreSQL + add Saved Searches.
+- **Stage 9: Recruitment and Post Profiles**
+  - Dependencies: Stage 2, Stage 7.
+  - Scope: Hydrate `/jobs/[slug]`, `/jobs/[slug]/posts/[postSlug]`, `/intelligence`, `/syllabus` from PostgreSQL.
+- **Stage 10: Candidate Eligibility Engine**
+  - Dependencies: Stage 3, Stage 9.
+  - Scope: Persist `UserProfile` & historical `EligibilityEvaluation` records in PostgreSQL.
+- **Stage 11: My Jobs and Candidate Workspace**
+  - Dependencies: Stage 3, Stage 8, Stage 9.
+  - Scope: Wire `/my-jobs`, `/my-jobs/preferences`, `/calendar`, `/documents`, `/workspace` to `/api/v1/me/*` DB routes.
+- **Stage 12: Monitoring, Notifications and Analytics**
+  - Dependencies: Stage 3, Stage 5, Stage 11.
+  - Scope: Scheduled background worker for Method A monitoring, `NotificationVersion` diffs, `StudentConfirmationResponse` DB persistence, and backup/recovery automation.

@@ -1,0 +1,630 @@
+// ExamProfile PostgreSQL Architecture (Prisma Schema)
+// Prepared for future production migration from prototype localStorage + demo datasets.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RecruitmentCategory {
+  SSC
+  UPSC
+  RAILWAY
+  BANKING
+  BPSC
+  BIHAR_STATE
+  OTHER_STATE_PSC
+  DEFENCE
+  TEACHING
+  PSU
+}
+
+enum RecruitmentStatus {
+  UPCOMING
+  ACTIVE
+  CLOSED
+  RESULT_ANNOUNCED
+  ARCHIVED
+}
+
+enum VerificationStatus {
+  VERIFIED
+  UNVERIFIED
+  ILLUSTRATIVE_DEMO
+}
+
+enum SocialCategory {
+  UR
+  OBC
+  EWS
+  SC
+  ST
+}
+
+enum EducationLevel {
+  TENTH
+  TWELFTH
+  DIPLOMA
+  GRADUATE
+  POST_GRADUATE
+  PHD
+}
+
+enum ApplicationStatus {
+  INTERESTED
+  NOT_APPLIED
+  APPLIED
+  ADMIT_CARD_RELEASED
+  EXAMINATION_SCHEDULED
+  APPEARED
+  RESULT_AWAITED
+  SELECTED
+  REJECTED
+}
+
+model Organization {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  name         String
+  shortName    String
+  type         String
+  website      String
+  state        String?
+  description  String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  examinations Examination[]
+}
+
+model Examination {
+  id             String              @id @default(cuid())
+  slug           String              @unique
+  name           String
+  shortName      String
+  category       RecruitmentCategory
+  organizationId String
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  description    String
+  frequency      String
+  recruitments   Recruitment[]
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+}
+
+model Recruitment {
+  id                 String               @id @default(cuid())
+  slug               String               @unique
+  title              String
+  year               Int
+  advtNumber         String
+  examinationId      String
+  examination        Examination          @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+  department         String
+  state              String
+  status             RecruitmentStatus
+  totalVacancies     Int
+  payLevel           String
+  basicPay           Int
+  estimatedGross     Int
+  estimatedInHand    Int
+  applicationFeeGen  Int
+  applicationFeeRes  Int
+  notificationDate   DateTime
+  applicationStart   DateTime
+  applicationEnd     DateTime
+  examDateText       String
+  summary            String
+  isDemoData         Boolean              @default(true)
+  verificationStatus VerificationStatus   @default(ILLUSTRATIVE_DEMO)
+  vacancies          RecruitmentVacancy[]
+  eligibilityRules   EligibilityRule[]
+  stages             RecruitmentStage[]
+  dates              RecruitmentDate[]
+  cutoffs            RecruitmentCutoff[]
+  sources            OfficialSource[]
+  applications       UserApplication[]
+  bookmarks          Bookmark[]
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+}
+
+model RecruitmentVacancy {
+  id            String      @id @default(cuid())
+  recruitmentId String
+  recruitment   Recruitment @relation(fields: [recruitmentId], references: [id], onDelete: Cascade)
+  postName      String
+  department    String
+  payLevel      String
+  ur            Int
+  obc           Int
+  sc            Int
+  st            Int
+  ews           Int
+  pwbd          Int
+  total         Int
+}
+
+model EligibilityRule {
+  id                   String         @id @default(cuid())
+  recruitmentId        String
+  recruitment          Recruitment    @relation(fields: [recruitmentId], references: [id], onDelete: Cascade)
+  version              String
+  postName             String?
+  minAge               Int
+  maxAge               Int
+  ageReferenceDate     DateTime
+  relaxationObc        Int            @default(3)
+  relaxationScSt       Int            @default(5)
+  relaxationPwbd       Int            @default(10)
+  requiredEducation    EducationLevel
+  qualificationDeadline DateTime
+  nationalityRequired  String         @default("Indian")
+  domicileState        String?
+  genderRequired       String?
+  physicalStandards    String?
+  customConditions     String[]
+  sourceReference      String
+}
+
+model RecruitmentStage {
+  id            String      @id @default(cuid())
+  recruitmentId String
+  recruitment   Recruitment @relation(fields: [recruitmentId], references: [id], onDelete: Cascade)
+  order         Int
+  name          String
+  mode          String
+  duration      String
+  totalMarks    Int
+  negativeMark  String?
+  description   String
+}
+
+model RecruitmentDate {
+  id            String      @id @default(cuid())
+  recruitmentId String
+  recruitment   Recruitment @relation(fields: [recruitmentId], references: [id], onDelete: Cascade)
+  label         String
+  eventType     String
+  date          DateTime
+  isTentative   Boolean     @default(false)
+}
+
+model RecruitmentCutoff {
+  id            String         @id @default(cuid())
+  recruitmentId String
+  recruitment   Recruitment    @relation(fields: [recruitmentId], references: [id], onDelete: Cascade)
+  year          Int
+  stage         String
+  postName      String?
+  category      SocialCategory
+  marks         Float
+  maxMarks      Float
+  isDemoData    Boolean        @default(true)
+}
+
+model OfficialSource {
+  id               String             @id @default(cuid())
+  recruitmentId    String
+  recruitment      Recruitment        @relation(fields: [recruitmentId], references: [id], onDelete: Cascade)
+  title            String
+  sourceType       String
+  url              String
+  publicationDate  DateTime
+  lastVerifiedDate DateTime
+  status           VerificationStatus
+}
+
+model UserProfile {
+  id                        String         @id @default(cuid())
+  fullName                  String
+  email                     String         @unique
+  dateOfBirth               DateTime?
+  category                  SocialCategory @default(UR)
+  gender                    String?
+  domicileState             String?
+  nationality               String         @default("Indian")
+  highestQualification      EducationLevel @default(GRADUATE)
+  qualificationCompletionDate DateTime?
+  additionalQualifications  String[]
+  preferredExams            String[]
+  preferredStates           String[]
+  isPwbd                    Boolean        @default(false)
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
+  applications              UserApplication[]
+  documents                 UserDocumentMetadata[]
+  notifications             UserNotification[]
+  bookmarks                 Bookmark[]
+}
+
+model UserApplication {
+  id                         String            @id @default(cuid())
+  userId                     String
+  user                       UserProfile       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recruitmentId              String
+  recruitment                Recruitment       @relation(fields: [recruitmentId], references: [id], onDelete: Cascade)
+  status                     ApplicationStatus @default(INTERESTED)
+  officialEventStatus        String?
+  lastConfirmationAt         DateTime?
+  pendingConfirmationEventId String?
+  applicationNumber          String?
+  registrationNumber         String?
+  applicationDate            DateTime?
+  feePaid                    Int?
+  notes                      String?
+  attachedDocIds             String[]
+  updatedAt                  DateTime          @updatedAt
+}
+
+model UserDocumentMetadata {
+  id         String      @id @default(cuid())
+  userId     String
+  user       UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  category   String
+  fileName   String
+  fileSizeKb Int
+  expiryDate DateTime?
+  uploadedAt DateTime    @default(now())
+}
+
+model UserNotification {
+  id        String      @id @default(cuid())
+  userId    String
+  user      UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String
+  read      Boolean     @default(false)
+  createdAt DateTime    @default(now())
+}
+
+model Bookmark {
+  id            String      @id @default(cuid())
+  userId        String
+  user          UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recruitmentId String
+  recruitment   Recruitment @relation(fields: [recruitmentId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+
+  @@unique([userId, recruitmentId])
+}
+
+model MonitoredOfficialSource {
+  id              String   @id @default(cuid())
+  organizationId  String
+  recruitmentId   String
+  label           String
+  url             String
+  sourceKind      String
+  frequency       String   @default("1h")
+  enabled         Boolean  @default(true)
+  lastCheckedAt   DateTime?
+  lastCheckStatus String   @default("NEVER_CHECKED")
+  lastHttpStatus  Int?
+  lastError       String?
+  createdAt       DateTime @default(now())
+}
+
+model OfficialRecruitmentEvent {
+  id                   String             @id @default(cuid())
+  recruitmentId        String
+  organizationId       String
+  sourceId             String
+  officialSourceUrl    String
+  sourceOrganization   String
+  detectionTimestamp   DateTime           @default(now())
+  publicationTimestamp DateTime?
+  eventType            String
+  title                String
+  summary              String
+  verificationStatus   VerificationStatus @default(UNVERIFIED)
+  eventFingerprint     String             @unique
+}
+
+model SourceCheckLog {
+  id                  String   @id @default(cuid())
+  sourceId            String
+  sourceUrl           String
+  checkedAt           DateTime @default(now())
+  status              String
+  httpStatus          Int?
+  detectedEventsCount Int      @default(0)
+  errorMessage        String?
+}
+
+model StudentConfirmationResponse {
+  id                        String   @id @default(cuid())
+  userId                    String
+  recruitmentId             String
+  eventId                   String
+  response                  String
+  mappedApplicationStatus   String?
+  responseTimestamp         DateTime @default(now())
+
+  @@index([userId, recruitmentId])
+}
+
+// --- Normalized Post-Level & Personal Tracking Entities ---
+
+model RecruitmentPost {
+  id                 String               @id @default(cuid())
+  slug               String
+  recruitmentId      String
+  postName           String
+  department         String
+  ministry           String
+  postingLocations   String
+  responsibilities   String
+  promotionHierarchy String[]
+  salary             PostSalary?
+  vacancy            PostVacancy?
+  eligibility        PostEligibilityRule?
+  cutoffs            PostCutoff[]
+
+  @@unique([recruitmentId, slug])
+  @@index([recruitmentId])
+}
+
+model PostSalary {
+  id                  String             @id @default(cuid())
+  postId              String             @unique
+  post                RecruitmentPost    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  payLevel            String
+  basicPay            Int
+  allowances          String
+  deductions          String
+  grossSalaryEstimate Int
+  inHandSalaryEstimate Int
+  isEstimate          Boolean            @default(true)
+  source              String
+  verificationStatus  VerificationStatus @default(ILLUSTRATIVE_DEMO)
+}
+
+model PostVacancy {
+  id                 String             @id @default(cuid())
+  postId             String             @unique
+  post               RecruitmentPost    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  ur                 Int?
+  obc                Int?
+  ews                Int?
+  sc                 Int?
+  st                 Int?
+  pwbd               Int?
+  total              Int?
+  source             String
+  verificationStatus VerificationStatus @default(ILLUSTRATIVE_DEMO)
+}
+
+model PostEligibilityRule {
+  id                 String             @id @default(cuid())
+  postId             String             @unique
+  post               RecruitmentPost    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  version            String
+  minAge             Int
+  maxAge             Int
+  ageReferenceDate   DateTime
+  qualification      String
+  requiredEducation  EducationLevel
+  physicalStandards  String?
+  postSpecificNotes  String[]
+  source             String
+  verificationStatus VerificationStatus @default(ILLUSTRATIVE_DEMO)
+}
+
+model PostCutoff {
+  id                 String             @id @default(cuid())
+  recruitmentId      String
+  postId             String?
+  post               RecruitmentPost?   @relation(fields: [postId], references: [id], onDelete: SetNull)
+  year               Int
+  stage              String
+  classification     String
+  category           SocialCategory
+  cutoffValue        Float?
+  maxMarks           Float
+  methodology        String
+  officialSource     String
+  verificationStatus VerificationStatus @default(ILLUSTRATIVE_DEMO)
+
+  @@index([recruitmentId, postId, year])
+}
+
+model UserWatchlist {
+  id            String   @id @default(cuid())
+  userId        String
+  recruitmentId String
+  addedAt       DateTime @default(now())
+
+  @@unique([userId, recruitmentId])
+}
+
+model UserReminder {
+  id            String   @id @default(cuid())
+  userId        String
+  recruitmentId String
+  title         String
+  reminderDate  DateTime
+  note          String?
+  createdAt     DateTime @default(now())
+
+  @@index([userId, reminderDate])
+}
+
+model UserPostPreference {
+  id            String    @id @default(cuid())
+  userId        String
+  recruitmentId String
+  rankedPostIds String[]
+  status        String    @default("DRAFT")
+  confirmedAt   DateTime?
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([userId, recruitmentId])
+}
+
+model TrackingTimeline {
+  id            String   @id @default(cuid())
+  recruitmentId String
+  applicationId String
+  title         String
+  detail        String
+  kind          String
+  timestamp     DateTime @default(now())
+
+  @@index([applicationId])
+}
+
+model EligibilityRuleGroup {
+  id            String   @id @default(cuid())
+  recruitmentId String
+  postId        String?
+  operator      String   // AND | OR
+  rulesJson     String
+  version       String
+  createdAt     DateTime @default(now())
+
+  @@index([recruitmentId, postId])
+}
+
+model EligibilityException {
+  id            String   @id @default(cuid())
+  recruitmentId String
+  postId        String?
+  category      SocialCategory
+  conditionText String
+  relaxationYrs Int      @default(0)
+  clause        String
+}
+
+model NotificationVersion {
+  id                 String   @id @default(cuid())
+  recruitmentId      String
+  version            String
+  sourceUrl          String
+  normalizedText     String
+  diffSummary        String?
+  requiresManualReview Boolean @default(false)
+  effectiveDate      DateTime
+  createdAt          DateTime @default(now())
+
+  @@index([recruitmentId, version])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("STUDENT")
+  createdAt    DateTime @default(now())
+}
+
+model UserEducation {
+  id             String         @id @default(cuid())
+  userId         String
+  level          EducationLevel
+  degreeName     String
+  institution    String
+  completionDate DateTime
+  percentage     Float?
+
+  @@index([userId])
+}
+
+model Syllabus {
+  id            String            @id @default(cuid())
+  examinationId String
+  version       String
+  title         String
+  subjects      SyllabusSubject[]
+  createdAt     DateTime          @default(now())
+
+  @@index([examinationId])
+}
+
+model SyllabusSubject {
+  id         String          @id @default(cuid())
+  syllabusId String
+  syllabus   Syllabus        @relation(fields: [syllabusId], references: [id], onDelete: Cascade)
+  name       String
+  order      Int
+  topics     SyllabusTopic[]
+}
+
+model SyllabusTopic {
+  id        String          @id @default(cuid())
+  subjectId String
+  subject   SyllabusSubject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  unit      String
+  topic     String
+  subtopics String[]
+}
+
+model PreviousYearPaper {
+  id                 String             @id @default(cuid())
+  examinationId      String
+  year               Int
+  stage              String
+  shift              String?
+  language           String             @default("English / Hindi")
+  paperUrl           String
+  answerKeyUrl       String?
+  topicTags          String[]
+  difficulty         String?
+  verificationStatus VerificationStatus @default(ILLUSTRATIVE_DEMO)
+
+  @@index([examinationId, year])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  actorRole  String
+  action     String
+  entityType String
+  entityId   String
+  detail     String
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+}
+
+model AdminRole {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  roleName    String   // EDITOR | VERIFIER | SUPER_ADMIN
+  permissions String[]
+  assignedAt  DateTime @default(now())
+}
+
+model ExamCentre {
+  id            String   @id @default(cuid())
+  userId        String
+  recruitmentId String
+  centreName    String
+  city          String
+  address       String
+  reportingTime String
+  travelNotes   String?
+  instructions  String?
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, recruitmentId])
+}
+
+model FeePaymentRecord {
+  id            String   @id @default(cuid())
+  userId        String
+  recruitmentId String
+  amount        Int
+  paymentDate   DateTime
+  paymentStatus String   // PAID | PENDING | REFUNDED
+  referenceId   String?
+  createdAt     DateTime @default(now())
+
+  @@index([userId])
+}
