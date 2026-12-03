@@ -121,7 +121,7 @@ export default function DashboardPage() {
             tone: "bg-[#239B76]/12 text-[#239B76]",
           },
           {
-            href: "/applications",
+            href: "/my-jobs?tab=applied",
             label: "View Applications",
             sub: `${applications.length} tracked`,
             icon: ClipboardCheck,
@@ -286,7 +286,7 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-[#142B50]">Application Progress</h2>
             <Link
-              href="/applications"
+              href="/my-jobs?tab=applied"
               className="text-xs font-semibold text-[#7357D9] hover:underline"
             >
               Manage All →
@@ -295,7 +295,7 @@ export default function DashboardPage() {
 
           {applications.length === 0 ? (
             <p className="text-sm text-[#78849A] py-6 text-center">
-              No applications tracked yet. Add one from Jobs or Application Tracker.
+              No applications tracked yet. Add one from Jobs or My Jobs.
             </p>
           ) : (
             <div className="space-y-3">

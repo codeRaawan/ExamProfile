@@ -340,7 +340,7 @@ export function RecruitmentDetailClient({ slug }: { slug: string }) {
     }
     setTrackedFeedback(true);
     setTimeout(() => {
-      router.push("/applications");
+      router.push("/my-jobs?tab=applied");
     }, 500);
   };
 
@@ -379,11 +379,11 @@ export function RecruitmentDetailClient({ slug }: { slug: string }) {
           <ClayButton variant="primary" size="sm" onClick={handleTrackApplication}>
             {trackedFeedback ? (
               <>
-                <CheckCircle2 className="h-4 w-4" /> Opening Tracker...
+                <CheckCircle2 className="h-4 w-4" /> Opening My Jobs...
               </>
             ) : existingApp ? (
               <>
-                <ClipboardPlus className="h-4 w-4" /> View in Tracker
+                <ClipboardPlus className="h-4 w-4" /> View in My Jobs
               </>
             ) : (
               <>

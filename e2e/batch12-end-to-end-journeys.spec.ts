@@ -55,11 +55,17 @@ test.describe("Batch 12 — Complete Product End-to-End Journeys", () => {
     await page.goto("/eligibility");
     await expect(page.getByText(/Eligibility/i).first()).toBeVisible();
 
-    // Journey B: Bookmark & Track recruitment from detail page
+    // Journey B: Bookmark & Track recruitment from detail page -> consolidated My Jobs
     await page.goto("/jobs/ssc-cgl-2026");
     await page.getByRole("button", { name: /Save Job|Saved/i }).click();
-    await page.getByRole("button", { name: /Track Application|View in Tracker/i }).click();
-    await expect(page).toHaveURL(/\/applications/);
+    await page.getByRole("button", { name: /Track Application|View in My Jobs/i }).click();
+    await expect(page).toHaveURL(/\/my-jobs/);
+    await expect(page.getByRole("heading", { name: "My Jobs" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Applied/ })).toBeVisible();
+    await page.getByRole("button", { name: /^All/ }).click();
+    await expect(page.getByRole("heading", { name: /^Interested/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Watchlist/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Tracker", exact: true })).toHaveCount(0);
 
     // Sign out and log back in as returning candidate
     await page.getByRole("button", { name: /Sign Out/i }).click();

@@ -53,11 +53,12 @@ describe("Batch 12.1 — Account Access & Personalized Recruitment Notifications
     expect(verifyPassword(candPass!, cand!.passwordHash)).toBe(true);
   });
 
-  it("enforces explicit Interested OR Watchlist subscription lifecycle and deduplication", async () => {
-    expect(isSubscriptionActive({ isInterested: false, isWatchlisted: false })).toBe(false);
-    expect(isSubscriptionActive({ isInterested: true, isWatchlisted: false })).toBe(true);
-    expect(isSubscriptionActive({ isInterested: false, isWatchlisted: true })).toBe(true);
-    expect(isSubscriptionActive({ isInterested: true, isWatchlisted: true })).toBe(true);
+  it("enforces explicit Interested OR Watchlist OR Applied subscription lifecycle and deduplication", async () => {
+    expect(isSubscriptionActive({ isInterested: false, isWatchlisted: false, isApplied: false })).toBe(false);
+    expect(isSubscriptionActive({ isInterested: true, isWatchlisted: false, isApplied: false })).toBe(true);
+    expect(isSubscriptionActive({ isInterested: false, isWatchlisted: true, isApplied: false })).toBe(true);
+    expect(isSubscriptionActive({ isInterested: false, isWatchlisted: false, isApplied: true })).toBe(true);
+    expect(isSubscriptionActive({ isInterested: true, isWatchlisted: true, isApplied: true })).toBe(true);
 
     const prisma = getPrismaClient();
     const rec = await prisma.recruitment.findFirst({

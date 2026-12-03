@@ -64,10 +64,11 @@ export function isPreferenceEnabledForEvent(
 }
 
 export function isSubscriptionActive(params: {
-  isInterested: boolean;
-  isWatchlisted: boolean;
+  isInterested?: boolean;
+  isWatchlisted?: boolean;
+  isApplied?: boolean;
 }): boolean {
-  return Boolean(params.isInterested || params.isWatchlisted);
+  return Boolean(params.isInterested || params.isWatchlisted || params.isApplied);
 }
 
 type DbClient = Prisma.TransactionClient | ReturnType<typeof getPrismaClient>;

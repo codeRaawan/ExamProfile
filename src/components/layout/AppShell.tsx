@@ -33,7 +33,6 @@ const PRIMARY_NAV = [
   { href: "/jobs", label: "Explore Jobs", icon: Briefcase },
   { href: "/my-jobs", label: "My Jobs", icon: ClipboardCheck },
   { href: "/eligibility", label: "Eligibility", icon: Sparkles },
-  { href: "/applications", label: "Tracker", icon: ClipboardCheck },
   { href: "/calendar", label: "Calendar", icon: Calendar },
   { href: "/syllabus", label: "Syllabus & PYQs", icon: BookOpen },
   { href: "/intelligence", label: "Intelligence", icon: BarChart3 },
