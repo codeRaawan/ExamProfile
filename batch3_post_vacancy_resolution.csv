@@ -1,0 +1,4 @@
+scope,backlog_count,remediation_outcome,reason
+PDF-bound post-wise category breakups (BPSC 71st CCE, BSSC CGL-4, BSSC Inter-2, RRB JE, RRB NTPC, SSC CGL, SSC CHSL, UPPSC PCS, UPSC CDS-I 2027, UPSC CSE 2026),25,PENDING_MANUAL_RESEARCH,Category-wise post breakups reside inside official notification/vacancy PDFs (PDF extraction/OCR not permitted)
+Awaited 2026/2027 notifications (KVS PRT/TGT/PGT 2026, NTPC ET 2026, SSC MTS 2026, UPSC CSE 2027),6,NOT_PUBLISHED,Official 2026/2027 recruitment notifications have not yet been released
+Total C_PostVacancy items assessed,31,0 resolved / 25 PENDING_MANUAL_RESEARCH / 6 NOT_PUBLISHED,Preserved without guessing or double-counting

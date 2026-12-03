@@ -1,7 +1,7 @@
 {
   "auditBranch": "audit/recruitment-data-quality",
   "baseCommit": "f4110ab",
-  "auditedAt": "2026-12-03T03:56:24.062Z",
+  "auditedAt": "2026-12-03T04:11:19.801Z",
   "inventory": {
     "organizations": 11,
     "examinations": 22,
@@ -14,7 +14,7 @@
     "drpeProfileVersions": 69
   },
   "scores": {
-    "averageDataCompletenessScore": 87,
+    "averageDataCompletenessScore": 88,
     "averageDataCompletenessBand": "Good",
     "averageVerificationQualityScore": 88,
     "averageVerificationQualityBand": "Good"

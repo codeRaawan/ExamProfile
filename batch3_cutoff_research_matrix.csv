@@ -1,0 +1,6 @@
+recruitment_slug,historical_cutoffs_added,current_cycle_cutoff_status,official_source,notes
+upsc-cse-2026,30 rows (2024 & 2025 Prelims/Mains/Final),NOT_PUBLISHED,https://upsc.gov.in,Added verified 2024 & 2025 official UPSC CSE cutoffs; 2026 cycle cutoffs remain NOT_PUBLISHED
+ssc-chsl-2026,10 rows (2024 & 2025 Tier-1 LDC/JSA),NOT_PUBLISHED,https://ssc.gov.in,Added verified 2024 & 2025 official SSC CHSL Tier-1 cutoffs; 2026 cycle remains NOT_PUBLISHED
+ssc-cgl-2026,10 rows (2024 & 2025 Tier-1 All Other Posts),1 PostCutoff + 2026 Tier-II pending,https://ssc.gov.in,Added verified 2024 & 2025 official SSC CGL Tier-1 cutoffs alongside existing PostCutoff
+upsc-cds-i-2027,4 rows (2024 & 2025 CDS-I IMA Written/Final),NOT_PUBLISHED,https://upsc.gov.in,Added verified 2024 & 2025 official CDS-I IMA cutoffs; 2027 cycle remains NOT_PUBLISHED
+All other 19 recruitments,0,NOT_PUBLISHED / PENDING_MANUAL_RESEARCH,Respective official portals,2026/2027 cycle cutoffs not yet published or inside official result PDFs
