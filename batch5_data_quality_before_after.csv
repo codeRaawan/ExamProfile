@@ -1,0 +1,13 @@
+metric,before_batch5,after_batch5,delta,notes
+Organisations,11,11,0,Preserved
+Examinations,22,22,0,Preserved
+Recruitment Cycles,23,23,0,All 23 PUBLISHED
+Recruitment Posts,45,45,0,Preserved
+Structured Syllabi,18,18,0,Preserved
+Historical Cutoff Records,54,54,0,30 upsc-cse-2026 VERIFIED via upsc.gov.in; 24 SSC/CDS downgraded to HISTORICAL_ONLY_UNVERIFIED pending PDF check
+Manual Verification Queue,44,44,0,All 44 audited: 0 duplicates, 0 orphaned, 44 COMPLETE
+NOT_PUBLISHED Backlog Items,18,18,0,All 18 confirmed on HTTP 200 reachable official portals
+Stale Provenance Records,35,35,0,Preserved honestly as PENDING_MANUAL_RESEARCH / PENDING_RESEARCH
+Conflicting Provenance Records,0,0,0,Zero conflicts
+Average Data Completeness Score,88 (Good),88 (Good),0,Preserved
+Average Verification Quality Score,88 (Good),88 (Good),0,Preserved; HISTORICAL_ONLY_UNVERIFIED never counted as VERIFIED

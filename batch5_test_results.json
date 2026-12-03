@@ -1,0 +1,29 @@
+{
+  "branch": "remediation/batch-5-evidence-audit",
+  "baseCommit": "bfde806",
+  "backupFile": "examprofile_pre_batch5.sql (1,374,551 bytes)",
+  "checks": {
+    "prismaValidate": { "command": "npx prisma validate", "exitCode": 0 },
+    "typecheck": { "command": "npx tsc --noEmit", "exitCode": 0, "errors": 0 },
+    "lint": { "command": "npm run lint", "exitCode": 0, "errors": 0, "warnings": 6 },
+    "vitestSequential": {
+      "command": "npx vitest run --fileParallelism=false",
+      "exitCode": 0,
+      "testFilesTotal": 24,
+      "testFilesPassed": 24,
+      "testsTotal": 76,
+      "testsPassed": 76,
+      "durationSeconds": 61.07
+    },
+    "build": {
+      "command": "npm run build",
+      "exitCode": 0,
+      "nextjsVersion": "16.4.6",
+      "staticPagesGenerated": 90
+    },
+    "browserCheck": {
+      "status": "SKIPPED_CHROME_NOT_CONNECTED",
+      "reason": "Could not find DevToolsActivePort for Chrome during Batch 5 browser check"
+    }
+  }
+}

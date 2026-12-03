@@ -186,13 +186,14 @@ export default function AdminVerificationQueuePage() {
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <div className="relative">
-              <Search className="h-3.5 w-3.5 text-[#78849A] absolute left-2.5 top-2.5" />
+              <Search className="h-3.5 w-3.5 text-[#78849A] absolute left-3 top-2.5 pointer-events-none" />
               <input
                 type="text"
+                aria-label="Search verification queue"
                 placeholder="Search recruitment, post, field..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-8 pr-3 py-1.5 rounded-[10px] border border-[#E8EBF3] bg-[#F8F9FD]"
+                className="pl-9 pr-3 py-1.5 rounded-[10px] border border-[#E8EBF3] bg-[#F8F9FD]"
               />
             </div>
 

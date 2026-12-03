@@ -163,6 +163,13 @@ export async function submitManualVerification(
           409
         );
       }
+      if (existing.status === "PENDING_VERIFICATION") {
+        throw new DatabaseError(
+          "DB_UNSAFE_TARGET",
+          "Duplicate submission rejected: item is already submitted for review.",
+          409
+        );
+      }
 
       const payload: ManualSubmissionPayload = {
         submittedValue: params.submittedValue.trim(),
@@ -365,6 +372,19 @@ export async function reviewManualVerification(
         reviewedAt: now.toISOString(),
         reviewNotes: params.reviewNotes.trim(),
       };
+
+      // Claim transition atomically to guard against concurrent approvals
+      const claimed = await tx.researchBacklogItem.updateMany({
+        where: { id: params.backlogId, status: "PENDING_VERIFICATION" },
+        data: { status: "VERIFIED", lastResearchDate: now },
+      });
+      if (claimed.count === 0) {
+        throw new DatabaseError(
+          "DB_UNSAFE_TARGET",
+          "Concurrent approval rejected: item was already reviewed.",
+          409
+        );
+      }
 
       const updated = await tx.researchBacklogItem.update({
         where: { id: params.backlogId },
