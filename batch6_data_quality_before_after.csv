@@ -1,0 +1,11 @@
+metric,before_batch6,after_batch6,delta,notes
+Organisations,11,11,0,Preserved
+Examinations,22,22,0,Preserved
+Recruitment Cycles,23,23,0,All 23 PUBLISHED
+Recruitment Posts,45,45,0,Preserved
+Structured Syllabi,18,18,0,Preserved
+Verified Historical Cutoffs (UPSC CSE),30,30,0,Preserved unchanged
+Unverified Historical Cutoffs (SSC CGL/CHSL, CDS-I),24,24,0,Retained as PENDING_MANUAL_RESEARCH (no automated PDF parsing)
+Manual Verification Queue Items,44,44,0,Intact in /admin/verification-queue for human review
+Average Data Completeness Score,88 (Good),88 (Good),0,No artificial score inflation
+Average Verification Quality Score,88 (Good),88 (Good),0,Strict human-verification rule enforced

@@ -1,0 +1,4 @@
+scope,expected_count,observed_count,integrity_status,notes
+Previously Verified UPSC CSE Historical Cutoffs,30,30,PRESERVED_UNCHANGED,All 30 upsc.gov.in verified cutoffs intact
+"Unverified Historical Cutoffs (SSC CGL/CHSL, CDS-I)",24,24,PENDING_MANUAL_RESEARCH,Preserved honestly without automated PDF parsing
+Manual Verification Queue Backlog Items,44,44,INTACT_IN_QUEUE,Available in /admin/verification-queue for authorized human submission & approval

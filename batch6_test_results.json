@@ -1,0 +1,36 @@
+{
+  "branch": "remediation/batch-6-manual-research-completion",
+  "baseCommit": "b28a2a2",
+  "backupFile": "examprofile_pre_batch6.sql (1,390,021 bytes)",
+  "checks": {
+    "prismaValidate": { "command": "npx prisma validate", "exitCode": 0 },
+    "typecheck": { "command": "npx tsc --noEmit", "exitCode": 0, "errors": 0 },
+    "lint": { "command": "npm run lint", "exitCode": 0, "errors": 0, "warnings": 6 },
+    "vitestSequential": {
+      "command": "npx vitest run --fileParallelism=false",
+      "exitCode": 0,
+      "testFilesTotal": 24,
+      "testFilesPassed": 24,
+      "testsTotal": 76,
+      "testsPassed": 76,
+      "durationSeconds": 60.91
+    },
+    "build": {
+      "command": "npm run build",
+      "exitCode": 0,
+      "nextjsVersion": "16.4.6",
+      "staticPagesGenerated": 90
+    },
+    "liveHttpChecks": {
+      "adminVerificationQueue": 200,
+      "adminDashboard": 200,
+      "sscCgl2026": 200,
+      "sscGd2026": 200,
+      "manualQueueApiUnauth": 401
+    },
+    "interactiveBrowserCheck": {
+      "status": "BLOCKED_CHROME_DEVTOOLS_UNAVAILABLE",
+      "reason": "DevToolsActivePort missing and playwright not in project node_modules"
+    }
+  }
+}
