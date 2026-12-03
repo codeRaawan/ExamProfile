@@ -208,11 +208,6 @@ export function buildConfirmationQuestion(
             suggestedApplicationStatus: "APPLIED",
           },
           {
-            label: "Interested, will apply soon.",
-            value: "Interested, will apply soon.",
-            suggestedApplicationStatus: "INTERESTED",
-          },
-          {
             label: "Not applying.",
             value: "Not applying.",
             suggestedApplicationStatus: "NOT_APPLIED",
@@ -414,7 +409,7 @@ export function applyStudentConfirmation(params: {
       {
         id: `app-${Date.now()}`,
         recruitmentId: params.prompt.recruitmentId,
-        status: params.selectedOption.suggestedApplicationStatus ?? "INTERESTED",
+        status: params.selectedOption.suggestedApplicationStatus ?? "NOT_APPLIED",
         officialEventStatus: params.prompt.eventType,
         lastConfirmationAt: timestamp,
         pendingConfirmationEventId: null,

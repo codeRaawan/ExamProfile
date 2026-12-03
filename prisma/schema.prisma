@@ -55,7 +55,6 @@ enum EducationLevel {
 }
 
 enum ApplicationStatus {
-  INTERESTED
   NOT_APPLIED
   APPLIED
   ADMIT_CARD_RELEASED
@@ -644,7 +643,7 @@ model UserApplication {
   user                       UserProfile       @relation(fields: [userId], references: [id], onDelete: Cascade)
   recruitmentId              String
   recruitment                Recruitment       @relation(fields: [recruitmentId], references: [id], onDelete: Cascade)
-  status                     ApplicationStatus @default(INTERESTED)
+  status                     ApplicationStatus @default(APPLIED)
   officialEventStatus        String?
   lastConfirmationAt         DateTime?
   pendingConfirmationEventId String?
@@ -858,18 +857,6 @@ model UserReminder {
   createdAt     DateTime @default(now())
 
   @@index([userId, reminderDate])
-}
-
-model UserPostPreference {
-  id            String    @id @default(cuid())
-  userId        String
-  recruitmentId String
-  rankedPostIds String[]
-  status        String    @default("DRAFT")
-  confirmedAt   DateTime?
-  updatedAt     DateTime  @updatedAt
-
-  @@unique([userId, recruitmentId])
 }
 
 model TrackingTimeline {

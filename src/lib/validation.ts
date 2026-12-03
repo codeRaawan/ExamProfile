@@ -12,7 +12,6 @@ export const educationLevelSchema = z.enum([
 ]);
 
 export const applicationStatusSchema = z.enum([
-  "INTERESTED",
   "NOT_APPLIED",
   "APPLIED",
   "ADMIT_CARD_RELEASED",

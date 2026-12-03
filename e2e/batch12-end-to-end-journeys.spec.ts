@@ -65,9 +65,10 @@ test.describe("Batch 12 — Complete Product End-to-End Journeys", () => {
     await expect(page.getByRole("heading", { name: "My Jobs" })).toBeVisible();
     await expect(page.getByRole("heading", { name: /^Applied/ })).toBeVisible();
     await page.getByRole("button", { name: /^All/ }).click();
-    await expect(page.getByRole("heading", { name: /^Interested/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Interested/ })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: /^Watchlist/ })).toBeVisible();
     await expect(page.getByRole("link", { name: "Tracker", exact: true })).toHaveCount(0);
+    await expect(page.locator('a[href*="/my-jobs/preferences"]')).toHaveCount(0);
 
     // Sign out and log back in as returning candidate
     await page.getByRole("button", { name: /Sign Out/i }).click();

@@ -41,7 +41,6 @@ export function RecruitmentActionControls({
   const isApplied = applications.some(
     (a) =>
       a.recruitmentId === recruitment.id &&
-      a.status !== "INTERESTED" &&
       a.status !== "NOT_APPLIED"
   );
   const isWatchlisted = watchlist.some((w) => w.recruitmentId === recruitment.id);

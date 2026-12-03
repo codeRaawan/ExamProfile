@@ -319,7 +319,7 @@ describe("Stage 2 PostgreSQL & Prisma Database Foundation", () => {
         data: {
           userId: user.id,
           recruitmentId: rec.id,
-          status: "INTERESTED",
+          status: "APPLIED",
           isArchived: false,
         },
       })

@@ -2,7 +2,7 @@
 
 import React, { Suspense, use } from "react";
 import Link from "next/link";
-import { ArrowLeft, Clock, ListOrdered } from "lucide-react";
+import { ArrowLeft, Clock } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { ApplicationStatusBadge, ClayButton, ClayCard } from "@/components/ui/ClayPrimitives";
 import { PendingConfirmationsCard } from "@/components/monitoring/PendingConfirmationsCard";
@@ -61,11 +61,6 @@ function TrackingDetailContent({ id }: { id: string }) {
           <ArrowLeft className="h-4 w-4" /> Back to My Jobs
         </Link>
         <div className="flex items-center gap-2">
-          <Link href={`/my-jobs/preferences?rec=${rec.id}`}>
-            <ClayButton variant="secondary" size="sm">
-              <ListOrdered className="h-4 w-4 text-[#7357D9]" /> Post Preferences
-            </ClayButton>
-          </Link>
           <Link href={`/jobs/${rec.slug}`}>
             <ClayButton variant="primary" size="sm">Open Recruitment Profile</ClayButton>
           </Link>

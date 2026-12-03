@@ -146,7 +146,7 @@ export default function NotificationsPage() {
         body: JSON.stringify({ action: "UPDATE_PREFERENCES", preferences: next }),
       });
       if (res.ok) {
-        setNotice("Notification preferences saved. Your Watchlist & Interested records remain intact.");
+        setNotice("Notification preferences saved. Your Watchlist & Applied records remain intact.");
         setTimeout(() => setNotice(null), 3000);
       }
     } finally {
@@ -157,7 +157,7 @@ export default function NotificationsPage() {
   return (
     <AppShell
       title="Recruitment Notifications"
-      subtitle="Personalized updates only for recruitments you marked Interested or added to your Watchlist"
+      subtitle="Personalized updates only for recruitments you added to your Watchlist or Applied to"
     >
       {notice && (
         <div className="p-3.5 rounded-[14px] bg-[#179469]/10 text-[#179469] text-sm font-semibold flex items-center gap-2">
@@ -226,8 +226,8 @@ export default function NotificationsPage() {
                 No recruitment notifications yet
               </h2>
               <p className="text-xs sm:text-sm text-[#78849A] max-w-md mx-auto">
-                You will only receive notifications for recruitments you explicitly mark as
-                <strong> Interested</strong> or add to your <strong>Watchlist</strong>. Selecting
+                You will only receive notifications for recruitments you explicitly add to your
+                <strong> Watchlist</strong> or mark as <strong>Applied</strong>. Selecting
                 an exam in your profile will never auto-subscribe you.
               </p>
               <Link href="/jobs" className="inline-block">
@@ -319,7 +319,7 @@ export default function NotificationsPage() {
             <h2 className="text-sm font-bold text-[#142B50]">Notification Preferences</h2>
           </div>
           <p className="text-xs text-[#78849A]">
-            Control which update categories you receive for your Interested &amp; Watchlisted
+            Control which update categories you receive for your Watchlisted &amp; Applied
             recruitments. Disabling a category does not remove your Watchlist.
           </p>
 

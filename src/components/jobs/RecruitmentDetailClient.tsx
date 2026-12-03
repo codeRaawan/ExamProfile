@@ -328,7 +328,7 @@ export function RecruitmentDetailClient({ slug }: { slug: string }) {
       upsertApplication({
         id: `app-${Date.now()}`,
         recruitmentId: recruitment.id,
-        status: "INTERESTED",
+        status: "APPLIED",
         applicationNumber: "",
         registrationNumber: "",
         applicationDate: "",

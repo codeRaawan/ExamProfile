@@ -33,7 +33,6 @@ export type EducationLevel =
   | "PHD";
 
 export type ApplicationStatus =
-  | "INTERESTED"
   | "NOT_APPLIED"
   | "APPLIED"
   | "ADMIT_CARD_RELEASED"
@@ -680,16 +679,6 @@ export interface UserReminder {
   reminderDate: string; // YYYY-MM-DD
   note?: string;
   createdAt: string;
-}
-
-export interface UserPostPreference {
-  id: string;
-  userId: string;
-  recruitmentId: string;
-  rankedPostIds: string[];
-  status: "DRAFT" | "OFFICIALLY_SUBMITTED";
-  confirmedAt?: string | null;
-  updatedAt: string;
 }
 
 export interface TrackingTimelineEntry {

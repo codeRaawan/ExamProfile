@@ -157,7 +157,6 @@ export function EligibilityBadge({ status }: { status: EligibilityOutcome }) {
 
 export function ApplicationStatusBadge({ status }: { status: ApplicationStatus }) {
   const labels: Record<ApplicationStatus, { label: string; cls: string }> = {
-    INTERESTED: { label: "Interested", cls: "bg-[#F0ECFF] text-[#7357D9] border-[#7357D9]/25" },
     NOT_APPLIED: { label: "Not Applied", cls: "bg-[#F3F5FA] text-[#78849A] border-[#E8EBF3]" },
     APPLIED: { label: "Applied", cls: "bg-[#142B50]/10 text-[#142B50] border-[#142B50]/20" },
     ADMIT_CARD_RELEASED: {

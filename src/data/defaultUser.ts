@@ -37,18 +37,6 @@ export const DEFAULT_APPLICATIONS: UserApplication[] = [
     updatedAt: "2026-11-24T10:30:00Z",
   },
   {
-    id: "app-demo-2",
-    recruitmentId: "rec-bpsc-71-cce",
-    status: "INTERESTED",
-    applicationNumber: "",
-    registrationNumber: "",
-    applicationDate: "",
-    feePaid: 0,
-    notes: "Need to renew OBC NCL certificate before submitting.",
-    attachedDocIds: ["doc-6"],
-    updatedAt: "2026-11-28T15:00:00Z",
-  },
-  {
     id: "app-demo-3",
     recruitmentId: "rec-rrb-ntpc-2026",
     status: "EXAMINATION_SCHEDULED",

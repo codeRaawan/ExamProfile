@@ -8,7 +8,6 @@ const upsertApplicationSchema = z.object({
   recruitmentId: z.string().trim().min(1).max(100),
   status: z
     .enum([
-      "INTERESTED",
       "NOT_APPLIED",
       "APPLIED",
       "ADMIT_CARD_RELEASED",
@@ -18,7 +17,7 @@ const upsertApplicationSchema = z.object({
       "SELECTED",
       "REJECTED",
     ])
-    .default("INTERESTED"),
+    .default("APPLIED"),
   notes: z.string().max(1000).optional(),
   applicationNumber: z.string().max(100).optional(),
 });

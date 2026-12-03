@@ -57,11 +57,6 @@ export function PostComparisonAndList({ recruitment }: { recruitment: Recruitmen
               cutoff profile.
             </p>
           </div>
-          <Link href={`/my-jobs/preferences?rec=${recruitment.id}`}>
-            <ClayButton variant="secondary" size="sm">
-              Open Post Preference Manager →
-            </ClayButton>
-          </Link>
         </div>
 
         <div className="grid md:grid-cols-2 gap-4">

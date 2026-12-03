@@ -18,7 +18,7 @@ export function detectExamClashes(
 ): ExamClashAlert[] {
   const appliedIds = new Set(
     applications
-      .filter((a) => a.status !== "INTERESTED" && a.status !== "NOT_APPLIED")
+      .filter((a) => a.status !== "NOT_APPLIED")
       .map((a) => a.recruitmentId)
   );
 

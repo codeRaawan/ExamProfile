@@ -45,7 +45,6 @@ import {
   UserApplication,
   UserDocumentMetadata,
   UserNotification,
-  UserPostPreference,
   UserProfile,
   UserReminder,
   UserWatchlistItem,
@@ -84,10 +83,9 @@ interface ExamProfileContextValue {
   sourceCheckLogs: SourceCheckLog[];
   confirmationPrompts: StudentConfirmationPrompt[];
   confirmationResponses: StudentConfirmationResponse[];
-  // Watchlist, Reminders, Preferences, Timeline
+  // Watchlist, Reminders, Timeline
   watchlist: UserWatchlistItem[];
   reminders: UserReminder[];
-  postPreferences: UserPostPreference[];
   timelineEntries: TrackingTimelineEntry[];
   // Recruitment Studio CMS State
   cmsPosts: RecruitmentPost[];
@@ -128,8 +126,6 @@ interface ExamProfileContextValue {
     note?: string;
   }) => void;
   deleteReminder: (id: string) => void;
-  savePostPreferenceDraft: (recruitmentId: string, rankedPostIds: string[]) => void;
-  submitPostPreferences: (recruitmentId: string, rankedPostIds: string[]) => void;
   upsertApplication: (app: UserApplication) => void;
   deleteApplication: (applicationId: string) => void;
   addDocument: (doc: UserDocumentMetadata) => void;
@@ -224,7 +220,6 @@ export function ExamProfileProvider({ children }: { children: React.ReactNode })
       createdAt: "2026-11-30T09:00:00Z",
     },
   ]);
-  const [postPreferences, setPostPreferences] = useState<UserPostPreference[]>([]);
   const [timelineEntries, setTimelineEntries] = useState<TrackingTimelineEntry[]>([
     {
       id: "tl-demo-1",
@@ -316,11 +311,6 @@ export function ExamProfileProvider({ children }: { children: React.ReactNode })
         null
       );
       if (savedReminders) setReminders(savedReminders);
-      const savedPrefs = readFromStorage<UserPostPreference[] | null>(
-        STORAGE_KEYS.POST_PREFERENCES,
-        null
-      );
-      if (savedPrefs) setPostPreferences(savedPrefs);
       const savedTimeline = readFromStorage<TrackingTimelineEntry[] | null>(
         STORAGE_KEYS.TRACKING_TIMELINE,
         null
@@ -711,7 +701,7 @@ export function ExamProfileProvider({ children }: { children: React.ReactNode })
     notes?: string;
   }): { created: boolean; duplicate: boolean; application: UserApplication } => {
     const existing = applications.find(
-      (a) => a.recruitmentId === input.recruitmentId && a.status !== "INTERESTED" && a.status !== "NOT_APPLIED"
+      (a) => a.recruitmentId === input.recruitmentId && a.status !== "NOT_APPLIED"
     );
     if (existing) {
       return { created: false, duplicate: true, application: existing };
@@ -737,7 +727,7 @@ export function ExamProfileProvider({ children }: { children: React.ReactNode })
 
     upsertApplication(newApp);
 
-    // Ensure Interested/Watchlist never mixes with Applied
+    // Ensure Watchlist never mixes with Applied
     setWatchlist((prev) => {
       const next = prev.filter((w) => w.recruitmentId !== input.recruitmentId);
       writeToStorage(STORAGE_KEYS.WATCHLIST, next);
@@ -814,66 +804,6 @@ export function ExamProfileProvider({ children }: { children: React.ReactNode })
     setReminders((prev) => {
       const next = prev.filter((r) => r.id !== id);
       writeToStorage(STORAGE_KEYS.REMINDERS, next);
-      return next;
-    });
-  };
-
-  const savePostPreferenceDraft = (recruitmentId: string, rankedPostIds: string[]) => {
-    const now = new Date().toISOString();
-    setPostPreferences((prev) => {
-      const exists = prev.some((p) => p.recruitmentId === recruitmentId);
-      const next = exists
-        ? prev.map((p) =>
-            p.recruitmentId === recruitmentId
-              ? { ...p, rankedPostIds, status: "DRAFT" as const, updatedAt: now }
-              : p
-          )
-        : [
-            {
-              id: `pref-${Date.now()}`,
-              userId: profile.id,
-              recruitmentId,
-              rankedPostIds,
-              status: "DRAFT" as const,
-              confirmedAt: null,
-              updatedAt: now,
-            },
-            ...prev,
-          ];
-      writeToStorage(STORAGE_KEYS.POST_PREFERENCES, next);
-      return next;
-    });
-  };
-
-  const submitPostPreferences = (recruitmentId: string, rankedPostIds: string[]) => {
-    const now = new Date().toISOString();
-    setPostPreferences((prev) => {
-      const exists = prev.some((p) => p.recruitmentId === recruitmentId);
-      const next = exists
-        ? prev.map((p) =>
-            p.recruitmentId === recruitmentId
-              ? {
-                  ...p,
-                  rankedPostIds,
-                  status: "OFFICIALLY_SUBMITTED" as const,
-                  confirmedAt: now,
-                  updatedAt: now,
-                }
-              : p
-          )
-        : [
-            {
-              id: `pref-${Date.now()}`,
-              userId: profile.id,
-              recruitmentId,
-              rankedPostIds,
-              status: "OFFICIALLY_SUBMITTED" as const,
-              confirmedAt: now,
-              updatedAt: now,
-            },
-            ...prev,
-          ];
-      writeToStorage(STORAGE_KEYS.POST_PREFERENCES, next);
       return next;
     });
   };
@@ -1113,7 +1043,6 @@ export function ExamProfileProvider({ children }: { children: React.ReactNode })
         confirmationResponses,
         watchlist,
         reminders,
-        postPreferences,
         timelineEntries,
         cmsPosts,
         cmsImportHistory,
@@ -1132,8 +1061,6 @@ export function ExamProfileProvider({ children }: { children: React.ReactNode })
         removeFromWatchlist,
         addReminder,
         deleteReminder,
-        savePostPreferenceDraft,
-        submitPostPreferences,
         upsertApplication,
         deleteApplication,
         addDocument,

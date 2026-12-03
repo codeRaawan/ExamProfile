@@ -53,12 +53,11 @@ describe("Batch 12.1 — Account Access & Personalized Recruitment Notifications
     expect(verifyPassword(candPass!, cand!.passwordHash)).toBe(true);
   });
 
-  it("enforces explicit Interested OR Watchlist OR Applied subscription lifecycle and deduplication", async () => {
-    expect(isSubscriptionActive({ isInterested: false, isWatchlisted: false, isApplied: false })).toBe(false);
-    expect(isSubscriptionActive({ isInterested: true, isWatchlisted: false, isApplied: false })).toBe(true);
-    expect(isSubscriptionActive({ isInterested: false, isWatchlisted: true, isApplied: false })).toBe(true);
-    expect(isSubscriptionActive({ isInterested: false, isWatchlisted: false, isApplied: true })).toBe(true);
-    expect(isSubscriptionActive({ isInterested: true, isWatchlisted: true, isApplied: true })).toBe(true);
+  it("enforces explicit Watchlist OR Applied subscription lifecycle and deduplication", async () => {
+    expect(isSubscriptionActive({ isWatchlisted: false, isApplied: false })).toBe(false);
+    expect(isSubscriptionActive({ isWatchlisted: true, isApplied: false })).toBe(true);
+    expect(isSubscriptionActive({ isWatchlisted: false, isApplied: true })).toBe(true);
+    expect(isSubscriptionActive({ isWatchlisted: true, isApplied: true })).toBe(true);
 
     const prisma = getPrismaClient();
     const rec = await prisma.recruitment.findFirst({
@@ -108,9 +107,9 @@ describe("Batch 12.1 — Account Access & Personalized Recruitment Notifications
       expect(subs.some((s) => s.userId === userA.id)).toBe(false);
       expect(subs.some((s) => s.userId === userB.id)).toBe(false);
 
-      // User A marks Interested AND adds to Watchlist -> only 1 effective subscription
+      // User A applies AND adds to Watchlist -> only 1 effective subscription
       await prisma.userApplication.create({
-        data: { userId: userA.profile!.id, recruitmentId: rec!.id, status: "INTERESTED" },
+        data: { userId: userA.profile!.id, recruitmentId: rec!.id, status: "APPLIED" },
       });
       await prisma.bookmark.create({
         data: { userId: userA.profile!.id, recruitmentId: rec!.id },
@@ -181,14 +180,14 @@ describe("Batch 12.1 — Account Access & Personalized Recruitment Notifications
       expect(dupRes.created).toBe(false);
       expect(dupRes.reason).toBe("DUPLICATE_EVENT");
 
-      // Removing Bookmark while keeping Interested retains subscription
+      // Removing Bookmark while keeping Applied retains subscription
       await prisma.bookmark.deleteMany({
         where: { userId: userA.profile!.id, recruitmentId: rec!.id },
       });
       subs = await getSubscribedCandidatesForRecruitment(rec!.id);
       expect(subs.some((s) => s.userId === userA.id)).toBe(true);
 
-      // Removing Interested too -> inactive subscription, but historical notification preserved!
+      // Removing Applied too -> inactive subscription, but historical notification preserved!
       await prisma.userApplication.deleteMany({
         where: { userId: userA.profile!.id, recruitmentId: rec!.id },
       });

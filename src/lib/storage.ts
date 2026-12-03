@@ -13,7 +13,6 @@ export const STORAGE_KEYS = {
   CONFIRMATION_RESPONSES: "examprofile_confirmation_responses_v1",
   WATCHLIST: "examprofile_user_watchlist_v1",
   REMINDERS: "examprofile_user_reminders_v1",
-  POST_PREFERENCES: "examprofile_user_post_preferences_v1",
   TRACKING_TIMELINE: "examprofile_tracking_timeline_v1",
   CMS_POSTS: "examprofile_cms_posts_v1",
   CMS_IMPORT_HISTORY: "examprofile_cms_import_history_v1",

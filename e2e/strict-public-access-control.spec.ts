@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { loginAsDevCandidate } from "./helpers/auth";
 
 function readDevCreds() {
   const p = path.join(process.cwd(), ".env.local");
@@ -94,5 +95,24 @@ test.describe("Strict Public Access Control & Admin Login Isolation", () => {
     await page.getByLabel("Password").fill(creds.DEV_ADMIN_PASSWORD);
     await page.getByRole("button", { name: /Sign In to Admin/i }).click();
     await expect(page).toHaveURL(/\/admin/, { timeout: 15000 });
+  });
+
+  test("Interested and Post Preference features are completely removed", async ({ page }) => {
+    await loginAsDevCandidate(page);
+
+    await page.goto("/my-jobs");
+    await expect(page.getByRole("heading", { name: "My Jobs" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Watchlist/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Applied/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Interested/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Interested/ })).toHaveCount(0);
+    await expect(page.locator('a[href*="/my-jobs/preferences"]')).toHaveCount(0);
+
+    await page.goto("/jobs/ssc-cgl-2026");
+    await expect(page.locator('a[href*="/my-jobs/preferences"]')).toHaveCount(0);
+
+    await page.goto("/my-jobs/preferences");
+    await expect(page.getByText("Tracked application record not found.").first()).toBeVisible();
+    await expect(page.getByText(/Post Preference/i)).toHaveCount(0);
   });
 });

@@ -64,11 +64,10 @@ export function isPreferenceEnabledForEvent(
 }
 
 export function isSubscriptionActive(params: {
-  isInterested?: boolean;
   isWatchlisted?: boolean;
   isApplied?: boolean;
 }): boolean {
-  return Boolean(params.isInterested || params.isWatchlisted || params.isApplied);
+  return Boolean(params.isWatchlisted || params.isApplied);
 }
 
 type DbClient = Prisma.TransactionClient | ReturnType<typeof getPrismaClient>;
@@ -92,7 +91,7 @@ export async function getSubscribedCandidatesForRecruitment(
       },
     }),
     client.userApplication.findMany({
-      where: { recruitmentId, isArchived: false },
+      where: { recruitmentId, isArchived: false, status: { not: "NOT_APPLIED" } },
       select: {
         user: {
           select: {

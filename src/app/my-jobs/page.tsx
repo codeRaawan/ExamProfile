@@ -10,10 +10,8 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Edit3,
-  ListOrdered,
   Plus,
   Search,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -34,7 +32,6 @@ import { applicationFormSchema } from "@/lib/validation";
 import { ApplicationStatus, UserApplication } from "@/types/examprofile";
 
 const STATUS_OPTIONS: Array<{ value: ApplicationStatus; label: string }> = [
-  { value: "INTERESTED", label: "Interested" },
   { value: "NOT_APPLIED", label: "Not Applied" },
   { value: "APPLIED", label: "Applied" },
   { value: "ADMIT_CARD_RELEASED", label: "Admit Card Released" },
@@ -45,12 +42,11 @@ const STATUS_OPTIONS: Array<{ value: ApplicationStatus; label: string }> = [
   { value: "REJECTED", label: "Rejected" },
 ];
 
-type MyJobsTab = "all" | "applied" | "interested" | "watchlist";
+type MyJobsTab = "all" | "applied" | "watchlist";
 
 function getMilestonesForApplication(app: UserApplication) {
   const statusRank: Record<ApplicationStatus, number> = {
     NOT_APPLIED: 0,
-    INTERESTED: 0,
     APPLIED: 1,
     ADMIT_CARD_RELEASED: 2,
     EXAMINATION_SCHEDULED: 3,
@@ -112,7 +108,7 @@ function MyJobsContent() {
   const searchParams = useSearchParams();
   const initialTabParam = searchParams.get("tab") as MyJobsTab | null;
   const [sectionTab, setSectionTab] = useState<MyJobsTab>(
-    initialTabParam && ["all", "applied", "interested", "watchlist"].includes(initialTabParam)
+    initialTabParam && ["all", "applied", "watchlist"].includes(initialTabParam)
       ? initialTabParam
       : "all"
   );
@@ -139,7 +135,7 @@ function MyJobsContent() {
   const appliedList = useMemo(() => {
     const q = search.trim().toLowerCase();
     return applications
-      .filter((a) => a.status !== "INTERESTED" && a.status !== "NOT_APPLIED")
+      .filter((a) => a.status !== "NOT_APPLIED")
       .filter((a) => {
         if (statusFilter !== "ALL" && a.status !== statusFilter) return false;
         if (q) {
@@ -152,15 +148,6 @@ function MyJobsContent() {
         return true;
       });
   }, [applications, statusFilter, search, recMap]);
-
-  const interestedList = useMemo(
-    () =>
-      applications
-        .filter((a) => a.status === "INTERESTED" || a.status === "NOT_APPLIED")
-        .map((app) => ({ app, rec: recMap.get(app.recruitmentId) }))
-        .filter((x) => Boolean(x.rec)),
-    [applications, recMap]
-  );
 
   const watchlistRecs = useMemo(
     () =>
@@ -223,7 +210,7 @@ function MyJobsContent() {
   return (
     <AppShell
       title="My Jobs"
-      subtitle="Unified workspace for Interested, Watchlist, and Applied recruitment tracking"
+      subtitle="Unified workspace for Watchlist and Applied recruitment tracking"
     >
       <PendingConfirmationsCard compact />
 
@@ -232,8 +219,7 @@ function MyJobsContent() {
         <div className="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-[16px] border border-[#E8EBF3]">
           {(
             [
-              ["all", `All (${appliedList.length + interestedList.length + watchlistRecs.length})`],
-              ["interested", `Interested (${interestedList.length})`],
+              ["all", `All (${appliedList.length + watchlistRecs.length})`],
               ["watchlist", `Watchlist (${watchlistRecs.length})`],
               ["applied", `Applied (${appliedList.length})`],
             ] as const
@@ -254,12 +240,6 @@ function MyJobsContent() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/my-jobs/preferences">
-            <ClayButton variant="secondary" size="sm">
-              <ListOrdered className="h-4 w-4 text-[#7357D9]" />
-              Post Preferences
-            </ClayButton>
-          </Link>
           <ClayButton variant="primary" size="sm" onClick={openAddModal}>
             <Plus className="h-4 w-4" />
             Add Application
@@ -297,7 +277,7 @@ function MyJobsContent() {
               >
                 <option value="ALL">All Statuses</option>
                 {STATUS_OPTIONS.filter(
-                  (o) => o.value !== "INTERESTED" && o.value !== "NOT_APPLIED"
+                  (o) => o.value !== "NOT_APPLIED"
                 ).map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
@@ -312,7 +292,7 @@ function MyJobsContent() {
               <p className="text-sm font-bold text-[#142B50]">No submitted applications yet</p>
               <p className="text-xs text-[#78849A]">
                 Click &ldquo;Add Application&rdquo; or &ldquo;Mark as Applied&rdquo; on any
-                Interested or Watchlisted recruitment to track milestones.
+                Watchlisted recruitment to track milestones.
               </p>
               <Link href="/jobs" className="inline-block pt-2">
                 <ClayButton variant="primary" size="sm">
@@ -445,79 +425,7 @@ function MyJobsContent() {
         </section>
       )}
 
-      {/* SECTION 2: INTERESTED */}
-      {(sectionTab === "all" || sectionTab === "interested") && (
-        <section aria-labelledby="interested-heading" className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-[#7357D9]" />
-            <h2 id="interested-heading" className="text-xl font-bold text-[#142B50]">
-              Interested ({interestedList.length})
-            </h2>
-          </div>
-
-          {interestedList.length === 0 ? (
-            <ClayCard className="p-6 text-center space-y-2">
-              <p className="text-sm font-bold text-[#142B50]">No Interested recruitments yet</p>
-              <p className="text-xs text-[#78849A]">
-                Mark any recruitment as Interested to track it here and receive personalized updates.
-              </p>
-            </ClayCard>
-          ) : (
-            <div className="grid md:grid-cols-2 gap-4">
-              {interestedList.map(({ app, rec }) => {
-                if (!rec) return null;
-                const evalRes = evaluateEligibility(profile, rec);
-                return (
-                  <ClayCard key={app.id} className="space-y-3 flex flex-col justify-between">
-                    <div className="space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <Link
-                          href={`/jobs/${rec.slug}`}
-                          className="text-base font-bold text-[#142B50] hover:text-[#7357D9] truncate"
-                        >
-                          {rec.title}
-                        </Link>
-                        <EligibilityBadge status={evalRes.overallStatus} />
-                      </div>
-                      <p className="text-xs text-[#78849A]">
-                        Deadline: {rec.applicationEnd} · {app.notes || "Marked Interested"}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E8EBF3]">
-                      <button
-                        type="button"
-                        onClick={() => deleteApplication(app.id)}
-                        className="text-xs font-semibold text-[#DB5262] hover:underline cursor-pointer"
-                      >
-                        Remove Interested
-                      </button>
-                      <div className="flex items-center gap-2">
-                        <ClayButton
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => openEditModal(app)}
-                        >
-                          Edit
-                        </ClayButton>
-                        <ClayButton
-                          variant="primary"
-                          size="sm"
-                          onClick={() => markAsApplied({ recruitmentId: rec.id })}
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Mark Applied
-                        </ClayButton>
-                      </div>
-                    </div>
-                  </ClayCard>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* SECTION 3: WATCHLIST */}
+      {/* SECTION 2: WATCHLIST */}
       {(sectionTab === "all" || sectionTab === "watchlist") && (
         <section aria-labelledby="watchlist-heading" className="space-y-4">
           <div className="flex items-center gap-2">
