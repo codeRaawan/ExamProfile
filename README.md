@@ -59,3 +59,8 @@ ExamProfile is an interactive full-stack prototype built with Next.js (App Route
 
 ## Batch 11 Verification Summary
 - **Integration & Infrastructure Audit:** 51 API route files inventoried; PostgreSQL atomic row lock + 5-min stale-lock recovery verified for `POST /api/monitoring/cron`; isolated `pg_dump`/`psql` restoration verified (`examprofile_restore_test`); `31/31` Vitest (`94/94` tests) and `10/10` Playwright E2E passing.
+
+## Batch 11.5 — Public Landing Page, Auth Routing & Candidate Master Profile
+- Added public landing page at `/` for unauthenticated visitors and removed demo login / Demo Admin Mode UI.
+- Enforced auth-aware routing (`/` -> `/dashboard` or `/admin` when authenticated; protected candidate routes -> `/login?next=<safePath>`).
+- Extended PostgreSQL schema with normalized Candidate Master Profile tables (`UserQualification`, `UserWorkExperience`, `UserPhysicalProfile`, `UserDefenceProfile`, `UserLanguageSkill`), completeness engine (`src/lib/profileCompleteness.ts`), 9-step `/profile` editor, and deterministic eligibility integration (`src/lib/eligibilityEngine.ts`).

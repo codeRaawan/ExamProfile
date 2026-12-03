@@ -74,23 +74,8 @@ export default function SettingsPage() {
         <ClayCard className="space-y-4">
           <div className="flex items-center gap-2">
             <Shield className="h-5 w-5 text-[#7357D9]" />
-            <h2 className="text-lg font-bold text-[#142B50]">Prototype & Admin Mode</h2>
+            <h2 className="text-lg font-bold text-[#142B50]">Workspace &amp; Local Cache</h2>
           </div>
-
-          <label className="flex items-center justify-between p-3.5 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3] cursor-pointer">
-            <div>
-              <p className="text-sm font-bold text-[#142B50]">Enable Demo Admin Mode</p>
-              <p className="text-xs text-[#78849A]">
-                Allows CRUD operations in /admin/* (not production authentication).
-              </p>
-            </div>
-            <input
-              type="checkbox"
-              checked={settings.demoAdminMode}
-              onChange={(e) => updateSettings({ demoAdminMode: e.target.checked })}
-              className="h-4 w-4 accent-[#7357D9]"
-            />
-          </label>
 
           <div className="p-4 rounded-[16px] bg-[#DB5262]/8 border border-[#DB5262]/20 space-y-3">
             <p className="text-sm font-bold text-[#142B50]">Reset Local Prototype Data</p>

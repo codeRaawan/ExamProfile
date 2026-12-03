@@ -21,3 +21,6 @@
 - **Backup & Recovery:** `VERIFIED` (isolated `examprofile_restore_test` restoration passed)
 - **Monitoring Runner:** `READY` (atomic DB lock + stale recovery verified)
 - **Redis / Cron Scheduler / Production Secrets:** `BLOCKED` (awaiting hosting infrastructure provisioning)
+
+## Batch 11.5 Readiness Status
+- Public landing page, auth-aware routing, Candidate Master Profile (10 sections), and deterministic eligibility integration verified via `tsc`, `eslint`, `next build`, 32 Vitest suites (99 tests), and 13 Playwright E2E tests.

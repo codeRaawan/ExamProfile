@@ -566,12 +566,73 @@ model UserProfile {
   notificationPreferences     Json?
   completionPercentage        Int                    @default(0)
   isPwbd                      Boolean                @default(false)
+
+  // Section 1: Identity & Contact Details
+  fatherName                  String?
+  motherName                  String?
+  mobileNumber                String?
+  alternatePhone              String?
+  communicationDistrict       String?
+  communicationPinCode        String?
+  permanentState              String?
+  permanentDistrict           String?
+  permanentPinCode            String?
+  maritalStatus               String?
+  domicileCertificateAvailable Boolean               @default(false)
+  domicileIssueYear           Int?
+
+  // Section 2: Reservation, Category & Special Quotas
+  subCategory                 String?
+  isEws                       Boolean                @default(false)
+  ewsCertificateValidYear     Int?
+  obcNonCreamyLayer           Boolean                @default(false)
+  casteCertificateState       String?
+  casteCertificateIssueYear   Int?
+  minorityStatus              String?
+  pwbdType                    String?
+  pwbdPercentage              Int?
+  pwbdScribeRequired          Boolean                @default(false)
+  isExServiceman              Boolean                @default(false)
+  isCentralGovtEmployee       Boolean                @default(false)
+  isStateGovtEmployee         Boolean                @default(false)
+  govtEmployeeYears           Int?
+  isWidowDivorcedWoman        Boolean                @default(false)
+  isSportsQuota               Boolean                @default(false)
+  sportsQuotaLevel            String?
+
+  // Section 4 summary: Technical & Exam Skills
+  typingEnglishWpm            Int?
+  typingHindiWpm              Int?
+  shorthandSpeedWpm           Int?
+  hasCccCertificate           Boolean                @default(false)
+  qualifiedExams              String[]
+
+  // Section 5 summary: Experience
+  totalExperienceMonths       Int                    @default(0)
+
+  // Section 9: Exam Preferences & Target Goals
+  preferredPosts              String[]
+  preferredDepartments        String[]
+  targetExamYear              Int?
+  minPayLevel                 Int?
+  willingToRelocate           Boolean                @default(true)
+
+  // Section 10 & Completeness Metadata
+  documentReadiness           Json?
+  sectionCompleteness         Json?
+
   createdAt                   DateTime               @default(now())
   updatedAt                   DateTime               @updatedAt
   applications                UserApplication[]
   documents                   UserDocumentMetadata[]
   notifications               UserNotification[]
   bookmarks                   Bookmark[]
+  educations                  UserEducation[]
+  qualifications              UserQualification[]
+  workExperiences             UserWorkExperience[]
+  languageSkills              UserLanguageSkill[]
+  physicalProfile             UserPhysicalProfile?
+  defenceProfile              UserDefenceProfile?
 }
 
 model UserApplication {
@@ -1034,13 +1095,109 @@ model DrpeSystemSettings {
 }
 
 model UserEducation {
-  id             String         @id @default(cuid())
-  userId         String
-  level          EducationLevel
-  degreeName     String
-  institution    String
-  completionDate DateTime
-  percentage     Float?
+  id                String         @id @default(cuid())
+  userId            String
+  profile           UserProfile    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level             EducationLevel
+  degreeName        String
+  stream            String?
+  institution       String
+  boardOrUniversity String?
+  modeOfStudy       String?        @default("REGULAR")
+  status            String         @default("COMPLETED")
+  passingYear       Int?
+  completionDate    DateTime?
+  percentage        Float?
+  cgpa              Float?
+  subjects          String[]
+  isHighest         Boolean        @default(false)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @default(now()) @updatedAt
+
+  @@index([userId])
+}
+
+model UserQualification {
+  id                  String      @id @default(cuid())
+  userId              String
+  profile             UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type                String
+  title               String
+  issuingBody         String?
+  streamOrTrade       String?
+  status              String      @default("COMPLETED")
+  completionDate      DateTime?
+  scoreOrGrade        String?
+  validityDate        DateTime?
+  typingLanguage      String?
+  typingSpeedWpm      Int?
+  computerProficiency String?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @default(now()) @updatedAt
+
+  @@index([userId])
+}
+
+model UserWorkExperience {
+  id                    String      @id @default(cuid())
+  userId                String
+  profile               UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationName      String
+  sector                String      @default("PRIVATE")
+  designation           String
+  startDate             DateTime
+  endDate               DateTime?
+  isCurrent             Boolean     @default(false)
+  totalMonths           Int         @default(0)
+  payLevelOrGrade       String?
+  isRelevantGovtService Boolean     @default(false)
+  description           String?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @default(now()) @updatedAt
+
+  @@index([userId])
+}
+
+model UserPhysicalProfile {
+  id                        String      @id @default(cuid())
+  userId                    String      @unique
+  profile                   UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  heightCm                  Float?
+  weightKg                  Float?
+  chestUnexpandedCm         Float?
+  chestExpandedCm           Float?
+  visionLeft                String?
+  visionRight               String?
+  colorVisionNormal         Boolean?
+  flatFootOrKnockKneeIssue  Boolean     @default(false)
+  medicalFitnessDeclaration Boolean     @default(false)
+  updatedAt                 DateTime    @updatedAt
+}
+
+model UserDefenceProfile {
+  id                  String      @id @default(cuid())
+  userId              String      @unique
+  profile             UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceBranch       String?
+  rankAtDischarge     String?
+  serviceYears        Int?
+  dischargeDate       DateTime?
+  hasNccCertificate   Boolean     @default(false)
+  nccCertificateGrade String?
+  hasNssCertificate   Boolean     @default(false)
+  updatedAt           DateTime    @updatedAt
+}
+
+model UserLanguageSkill {
+  id               String      @id @default(cuid())
+  userId           String
+  profile          UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  language         String
+  canRead          Boolean     @default(true)
+  canWrite         Boolean     @default(true)
+  canSpeak         Boolean     @default(true)
+  studiedUpToClass String?
+  isMotherTongue   Boolean     @default(false)
 
   @@index([userId])
 }

@@ -52,6 +52,7 @@ import {
   VerificationStatus,
 } from "@/types/examprofile";
 import { clearUserStorage, readFromStorage, STORAGE_KEYS, writeToStorage } from "@/lib/storage";
+import { mapApiProfileToUserProfile } from "@/lib/profileMapper";
 import {
   applyStudentConfirmation,
   computeEventFingerprint,
@@ -327,6 +328,21 @@ export function ExamProfileProvider({ children }: { children: React.ReactNode })
       if (savedTimeline) setTimelineEntries(savedTimeline);
       setHydrated(true);
     });
+
+    let active = true;
+    fetch("/api/profile", { credentials: "same-origin" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.profile) {
+          setProfile(mapApiProfileToUserProfile(data.profile));
+        }
+      })
+      .catch(() => {
+        // Ignore when unauthenticated
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Hydrate live catalog from PostgreSQL APIs so all consumers see authoritative DB data

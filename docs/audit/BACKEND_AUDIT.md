@@ -15,3 +15,7 @@
 ## Batch 11 Append — Monitoring Lock & Backup Restoration Verification
 - Upgraded `POST /api/monitoring/cron` to use an atomic PostgreSQL row-level lock (`MonitoredOfficialSource.updateMany`) with 5-minute stale-lock recovery and bounded retry (`src/test/batch11MonitoringAndIntegration.test.ts`).
 - Verified backup restoration (`examprofile_pre_batch11.sql`, `2,944,134` bytes) into isolated `examprofile_restore_test` (`exit 0`, all 13 core table counts verified).
+
+## Batch 11.5 Update
+- Added additive migration `20261203153000_batch11_5_candidate_master_profile` extending `UserProfile` and `UserEducation` and adding `UserQualification`, `UserWorkExperience`, `UserPhysicalProfile`, `UserDefenceProfile`, and `UserLanguageSkill`.
+- Updated `/api/profile` (`GET`, `PATCH`, `PUT`) with transactional child-record synchronization and deterministic `computeMasterProfileCompleteness`.

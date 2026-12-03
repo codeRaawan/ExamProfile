@@ -1,0 +1,25 @@
+{
+  "batch": "11.5",
+  "branch": "feature/batch-11-5-landing-routing-profile",
+  "date": "2026-12-03",
+  "checks": {
+    "prismaValidate": { "status": "PASSED", "migrationsFound": 7 },
+    "prismaMigrateStatus": { "status": "PASSED", "upToDate": true },
+    "typecheck": { "command": "npx tsc --noEmit", "status": "PASSED", "errors": 0 },
+    "lint": { "command": "npm run lint", "status": "PASSED", "errors": 0, "warnings": 2 },
+    "build": { "command": "npm run build", "status": "PASSED" },
+    "vitest": {
+      "command": "npx vitest run --fileParallelism=false",
+      "status": "PASSED",
+      "filesPassed": 32,
+      "testsPassed": 99,
+      "testsFailed": 0
+    },
+    "playwright": {
+      "command": "npx playwright test",
+      "status": "PASSED",
+      "testsPassed": 13,
+      "testsFailed": 0
+    }
+  }
+}

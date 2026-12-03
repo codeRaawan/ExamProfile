@@ -15,3 +15,8 @@
 - Verified full `/register` -> `httpOnly` cookie -> `/admin` RBAC block -> logout -> `/login` E2E flow in Chromium (`e2e/batch11-auth-and-rbac-e2e.spec.ts`).
 - Verified zero tokens/passwords in `localStorage` or `sessionStorage`.
 - Redis remains `BLOCKED` (awaiting infrastructure); `RateLimitProvider` fail-closed behavior verified.
+
+## Batch 11.5 Update
+- Removed Demo Admin Mode toggle from `/settings` and all demo login credentials from public pages.
+- Added `src/middleware.ts`, `CandidateAuthGate`, and `isSafeRedirectPath()` open-redirect validation for `/login?next=...`.
+- Enforced `Cache-Control: no-store, no-cache, must-revalidate, private` on protected routes and `/api/profile`.

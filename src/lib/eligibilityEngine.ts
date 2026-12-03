@@ -1,8 +1,10 @@
 import {
   EducationLevel,
+  EligibilityClassification,
   EligibilityEvaluationResult,
   EligibilityOutcome,
   EligibilityRule,
+  MissingProfileFieldHint,
   Recruitment,
   RuleEvaluationItem,
   SocialCategory,
@@ -104,16 +106,50 @@ export function evaluateEligibility(
   }
 
   const items: RuleEvaluationItem[] = [];
-  const { years: relaxationYears, label: relaxationLabel } = getCategoryRelaxationYears(
-    profile.category,
+  const missingFields: MissingProfileFieldHint[] = [];
+
+  // Central vs State category relaxation: State exams restrict category relaxation to domicile holders
+  const isStateExam =
+    recruitment.category === "BIHAR_STATE" ||
+    recruitment.category === "OTHER_STATE_PSC" ||
+    recruitment.category === "BPSC";
+  const effectiveCategoryForRelaxation: SocialCategory =
+    isStateExam &&
+    rule.domicileState &&
+    profile.domicileState &&
+    profile.domicileState.trim().toLowerCase() !== rule.domicileState.trim().toLowerCase()
+      ? "UR"
+      : profile.category;
+
+  const { years: baseRelaxationYears, label: baseRelaxationLabel } = getCategoryRelaxationYears(
+    effectiveCategoryForRelaxation,
     profile.isPwbd,
     rule
   );
+
+  // Ex-Serviceman relaxation (typically service years + 3 yrs for Group B/C central posts)
+  const esmServiceYears = profile.defenceProfile?.serviceYears ?? 0;
+  const esmExtraYears = profile.isExServiceman ? Math.min(15, esmServiceYears + 3) : 0;
+  const relaxationYears = Math.max(baseRelaxationYears, baseRelaxationYears + (esmExtraYears > 0 ? 3 : 0));
+  const relaxationLabel =
+    effectiveCategoryForRelaxation !== profile.category
+      ? `Treated as UR (Outside ${rule.domicileState} domicile)`
+      : profile.isExServiceman
+      ? `${baseRelaxationLabel} + ESM`
+      : baseRelaxationLabel;
+
   const effectiveMaxAge = rule.maxAge + relaxationYears;
 
   // 1. Age Rule
   const ageOnRef = calculateAgeOnDate(profile.dateOfBirth, rule.ageReferenceDate);
   if (ageOnRef === null) {
+    missingFields.push({
+      field: "dateOfBirth",
+      label: "Date of Birth",
+      section: "Identity & Contact",
+      stepId: "identity",
+      href: "/profile?step=identity",
+    });
     items.push({
       ruleName: "Age Limit",
       userValue: "Not provided",
@@ -151,13 +187,20 @@ export function evaluateEligibility(
     });
   }
 
-  // 2. Educational Qualification
-  const userEduRank = EDUCATION_RANK[profile.highestQualification];
+  // 2. Educational Qualification (consider both scalar highestQualification and normalized educations)
+  const eduLevels: EducationLevel[] = [profile.highestQualification];
+  for (const e of profile.educations ?? []) {
+    if (e.level) eduLevels.push(e.level);
+  }
+  const effectiveHighestEdu = eduLevels.reduce((best, cur) =>
+    EDUCATION_RANK[cur] > EDUCATION_RANK[best] ? cur : best
+  );
+  const userEduRank = EDUCATION_RANK[effectiveHighestEdu];
   const reqEduRank = EDUCATION_RANK[rule.requiredEducation];
   if (userEduRank < reqEduRank) {
     items.push({
       ruleName: "Educational Qualification",
-      userValue: EDUCATION_LABELS[profile.highestQualification],
+      userValue: EDUCATION_LABELS[effectiveHighestEdu],
       requiredCondition: `${EDUCATION_LABELS[rule.requiredEducation]} or higher`,
       status: "INELIGIBLE",
       reason: `Requires at least ${EDUCATION_LABELS[rule.requiredEducation]}.`,
@@ -166,7 +209,7 @@ export function evaluateEligibility(
   } else {
     items.push({
       ruleName: "Educational Qualification",
-      userValue: EDUCATION_LABELS[profile.highestQualification],
+      userValue: EDUCATION_LABELS[effectiveHighestEdu],
       requiredCondition: `${EDUCATION_LABELS[rule.requiredEducation]} or higher`,
       status: "ELIGIBLE",
       reason: `Meets minimum qualification (${EDUCATION_LABELS[rule.requiredEducation]}).`,
@@ -174,8 +217,35 @@ export function evaluateEligibility(
     });
   }
 
-  // 3. Qualification Completion Deadline
-  if (!profile.qualificationCompletionDate) {
+  // 3. Qualification Completion Deadline (handles PURSUING / RESULT_AWAITED conditionally)
+  const isPursuing =
+    profile.educationStatus === "PURSUING" ||
+    profile.educationStatus === "RESULT_AWAITED" ||
+    Boolean(
+      profile.educations?.some(
+        (e) =>
+          e.level === effectiveHighestEdu &&
+          (e.status === "PURSUING" || e.status === "RESULT_AWAITED")
+      )
+    );
+
+  if (!profile.qualificationCompletionDate && isPursuing) {
+    items.push({
+      ruleName: "Qualification Completion Date",
+      userValue: "Pursuing / Result Awaited",
+      requiredCondition: `On or before ${rule.qualificationDeadline}`,
+      status: "POTENTIALLY_ELIGIBLE",
+      reason: `Currently pursuing qualification; final result must be declared on or before ${rule.qualificationDeadline}.`,
+      sourceReference: rule.sourceReference,
+    });
+  } else if (!profile.qualificationCompletionDate) {
+    missingFields.push({
+      field: "qualificationCompletionDate",
+      label: "Qualification Completion Date",
+      section: "Education History",
+      stepId: "education",
+      href: "/profile?step=education",
+    });
     items.push({
       ruleName: "Qualification Completion Date",
       userValue: "Not provided",
@@ -189,8 +259,10 @@ export function evaluateEligibility(
       ruleName: "Qualification Completion Date",
       userValue: profile.qualificationCompletionDate,
       requiredCondition: `On or before ${rule.qualificationDeadline}`,
-      status: "INELIGIBLE",
-      reason: `Completed after the cutoff date (${rule.qualificationDeadline}).`,
+      status: isPursuing ? "POTENTIALLY_ELIGIBLE" : "INELIGIBLE",
+      reason: isPursuing
+        ? `Expected completion (${profile.qualificationCompletionDate}) is after ${rule.qualificationDeadline}; verify final-year appearing clause.`
+        : `Completed after the cutoff date (${rule.qualificationDeadline}).`,
       sourceReference: rule.sourceReference,
     });
   } else {
@@ -205,6 +277,15 @@ export function evaluateEligibility(
   }
 
   // 4. Nationality
+  if (!profile.nationality) {
+    missingFields.push({
+      field: "nationality",
+      label: "Nationality",
+      section: "Identity & Contact",
+      stepId: "identity",
+      href: "/profile?step=identity",
+    });
+  }
   const natMatch =
     profile.nationality.trim().toLowerCase() === rule.nationalityRequired.trim().toLowerCase();
   items.push({
@@ -226,6 +307,15 @@ export function evaluateEligibility(
 
   // 5. Domicile (only if required by rule)
   if (rule.domicileState) {
+    if (!profile.domicileState) {
+      missingFields.push({
+        field: "domicileState",
+        label: "Domicile State",
+        section: "Identity & Contact",
+        stepId: "identity",
+        href: "/profile?step=identity",
+      });
+    }
     const domMatch =
       profile.domicileState.trim().toLowerCase() === rule.domicileState.trim().toLowerCase();
     items.push({
@@ -246,6 +336,15 @@ export function evaluateEligibility(
 
   // 6. Gender (only if required by rule)
   if (rule.genderRequired && rule.genderRequired !== "Any") {
+    if (!profile.gender) {
+      missingFields.push({
+        field: "gender",
+        label: "Gender",
+        section: "Identity & Contact",
+        stepId: "identity",
+        href: "/profile?step=identity",
+      });
+    }
     const genderMatch = profile.gender === rule.genderRequired;
     items.push({
       ruleName: "Gender Condition",
@@ -263,28 +362,75 @@ export function evaluateEligibility(
     });
   }
 
-  // 7. Physical / Custom Conditions (cannot be auto-verified from basic profile alone)
+  // 7. Physical Standards (PST/PET)
   if (rule.physicalStandards) {
+    const heightCm = profile.physicalProfile?.heightCm ?? profile.heightCm ?? null;
+    if (!heightCm) {
+      missingFields.push({
+        field: "physicalProfile.heightCm",
+        label: "Height (cm)",
+        section: "Physical Standards",
+        stepId: "physical",
+        href: "/profile?step=physical",
+      });
+    }
     items.push({
       ruleName: "Physical Standards (PST/PET)",
-      userValue: "Self-verification required",
+      userValue: heightCm ? `Height: ${heightCm} cm` : "Self-verification required",
       requiredCondition: rule.physicalStandards,
       status: "POTENTIALLY_ELIGIBLE",
-      reason: "Core criteria checked; physical standards must be met during PST/PET.",
+      reason: heightCm
+        ? `Recorded height (${heightCm} cm); full PST/PET standards verified during physical test.`
+        : "Core criteria checked; physical standards must be met during PST/PET.",
       sourceReference: rule.sourceReference,
     });
   }
 
-  if (rule.customConditions.length > 0 && (rule.physicalStandards || rule.customConditions.some((c) => /CTET|GATE|Unmarried|language|ITI/i.test(c)))) {
+  // 8. Special / Skill / Certificate Conditions (CCC, Typing, CTET, GATE, etc.)
+  const customJoined = rule.customConditions.join(" ");
+  if (
+    rule.customConditions.length > 0 &&
+    (rule.physicalStandards ||
+      /CTET|GATE|Unmarried|language|ITI|CCC|typing|WPM/i.test(customJoined))
+  ) {
+    const allQuals = [
+      ...profile.additionalQualifications,
+      ...(profile.qualifiedExams ?? []),
+      ...(profile.hasCccCertificate ? ["CCC Certificate"] : []),
+      ...(profile.typingEnglishWpm ? [`English Typing ${profile.typingEnglishWpm} WPM`] : []),
+      ...(profile.typingHindiWpm ? [`Hindi Typing ${profile.typingHindiWpm} WPM`] : []),
+    ];
+
+    const needsCcc = /\bCCC\b/i.test(customJoined);
+    const needsCtet = /\bCTET\b/i.test(customJoined);
+    const needsGate = /\bGATE\b/i.test(customJoined);
+    const hasCcc =
+      Boolean(profile.hasCccCertificate) ||
+      allQuals.some((q) => /CCC/i.test(q));
+    const hasCtet = allQuals.some((q) => /CTET/i.test(q));
+    const hasGate = allQuals.some((q) => /GATE/i.test(q));
+
+    let specialStatus: EligibilityOutcome = "POTENTIALLY_ELIGIBLE";
+    let specialReason =
+      "Verify post-specific certifications (e.g., CTET, GATE, trade, or language) in official notification.";
+
+    if (needsCcc && hasCcc) {
+      specialStatus = "ELIGIBLE";
+      specialReason = "CCC computer certificate requirement satisfied from Candidate Master Profile.";
+    } else if (needsCtet && hasCtet) {
+      specialStatus = "ELIGIBLE";
+      specialReason = "CTET qualification recorded in Candidate Master Profile.";
+    } else if (needsGate && hasGate) {
+      specialStatus = "ELIGIBLE";
+      specialReason = "GATE qualification recorded in Candidate Master Profile.";
+    }
+
     items.push({
       ruleName: "Special / Post-Specific Conditions",
-      userValue:
-        profile.additionalQualifications.length > 0
-          ? profile.additionalQualifications.join(", ")
-          : "None listed",
-      requiredCondition: rule.customConditions.join(" "),
-      status: "POTENTIALLY_ELIGIBLE",
-      reason: "Verify post-specific certifications (e.g., CTET, GATE, trade, or language) in official notification.",
+      userValue: allQuals.length > 0 ? allQuals.join(", ") : "None listed",
+      requiredCondition: customJoined,
+      status: specialStatus,
+      reason: specialReason,
       sourceReference: rule.sourceReference,
     });
   }
@@ -299,13 +445,29 @@ export function evaluateEligibility(
     overallStatus = "POTENTIALLY_ELIGIBLE";
   }
 
+  const unverifiedRuleWarning = recruitment.verificationStatus !== "VERIFIED";
+  let classification: EligibilityClassification = "ELIGIBLE";
+  if (overallStatus === "INELIGIBLE") {
+    classification = "NOT_ELIGIBLE";
+  } else if (overallStatus === "INSUFFICIENT_INFORMATION") {
+    classification = "INSUFFICIENT_INFORMATION";
+  } else if (unverifiedRuleWarning) {
+    classification = "PENDING_VERIFICATION";
+  } else if (overallStatus === "POTENTIALLY_ELIGIBLE") {
+    classification = "CONDITIONALLY_ELIGIBLE";
+  }
+
   return {
     recruitmentId: recruitment.id,
     recruitmentTitle: recruitment.title,
     ruleVersion: rule.version,
     overallStatus,
+    classification,
+    verificationStatus: recruitment.verificationStatus,
+    unverifiedRuleWarning,
     computedAgeOnRefDate: ageOnRef,
     effectiveMaxAge,
     items,
+    missingFields,
   };
 }

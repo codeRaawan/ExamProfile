@@ -1,14 +1,32 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Lock, LogIn, Mail } from "lucide-react";
 import { AuthCardShell } from "@/components/auth/AuthCardShell";
 import { ClayButton } from "@/components/ui/ClayPrimitives";
+import { isSafeRedirectPath } from "@/lib/routing";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { credentials: "same-origin" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.user) return;
+        const role = data.user.role;
+        router.replace(role === "ADMIN" || role === "SUPER_ADMIN" ? "/admin" : "/dashboard");
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [router]);
+  const safeNext = isSafeRedirectPath(searchParams.get("next"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +47,9 @@ export default function LoginPage() {
         setError(data.error ?? "Unable to sign in.");
         return;
       }
-      if (data.user?.role === "ADMIN" || data.user?.role === "SUPER_ADMIN") {
+      if (safeNext) {
+        router.push(safeNext);
+      } else if (data.user?.role === "ADMIN" || data.user?.role === "SUPER_ADMIN") {
         router.push("/admin");
       } else {
         router.push("/dashboard");
@@ -108,5 +128,13 @@ export default function LoginPage() {
         </ClayButton>
       </form>
     </AuthCardShell>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
   );
 }

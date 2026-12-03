@@ -1,6 +1,9 @@
 import React from "react";
 import Image from "next/image";
-import { cn } from "@/components/ui/ClayPrimitives";
+
+function cn(...classes: Array<string | undefined | null | false>) {
+  return classes.filter(Boolean).join(" ");
+}
 
 export function ExamProfileLogo({
   size = "md",

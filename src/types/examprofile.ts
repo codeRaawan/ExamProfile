@@ -49,6 +49,13 @@ export type EligibilityOutcome =
   | "POTENTIALLY_ELIGIBLE"
   | "INSUFFICIENT_INFORMATION";
 
+export type EligibilityClassification =
+  | "ELIGIBLE"
+  | "NOT_ELIGIBLE"
+  | "CONDITIONALLY_ELIGIBLE"
+  | "INSUFFICIENT_INFORMATION"
+  | "PENDING_VERIFICATION";
+
 export interface Organization {
   id: string;
   slug: string;
@@ -233,22 +240,166 @@ export interface Recruitment {
   additionalInfo?: string;
 }
 
+export type DocumentReadinessStatus = "AVAILABLE" | "MISSING" | "EXPIRED" | "NOT_APPLICABLE";
+
+export interface UserEducationRecord {
+  id?: string;
+  level: EducationLevel;
+  degreeName: string;
+  stream?: string | null;
+  institution: string;
+  boardOrUniversity?: string | null;
+  modeOfStudy?: string | null;
+  status: string; // COMPLETED | PURSUING | RESULT_AWAITED
+  passingYear?: number | null;
+  completionDate?: string | null;
+  percentage?: number | null;
+  cgpa?: number | null;
+  subjects?: string[];
+  isHighest?: boolean;
+}
+
+export interface UserQualificationRecord {
+  id?: string;
+  type: string; // DEGREE | DIPLOMA | ITI | CERTIFICATION | EXAM_QUALIFIED | SKILL
+  title: string;
+  issuingBody?: string | null;
+  streamOrTrade?: string | null;
+  status: string;
+  completionDate?: string | null;
+  scoreOrGrade?: string | null;
+  validityDate?: string | null;
+  typingLanguage?: string | null;
+  typingSpeedWpm?: number | null;
+  computerProficiency?: string | null;
+}
+
+export interface UserWorkExperienceRecord {
+  id?: string;
+  organizationName: string;
+  sector: string; // CENTRAL_GOVT | STATE_GOVT | PSU | PRIVATE | SELF_EMPLOYED | TEACHING | RESEARCH | DEFENCE
+  designation: string;
+  startDate: string;
+  endDate?: string | null;
+  isCurrent: boolean;
+  totalMonths: number;
+  payLevelOrGrade?: string | null;
+  isRelevantGovtService: boolean;
+  description?: string | null;
+}
+
+export interface UserPhysicalProfileRecord {
+  heightCm?: number | null;
+  weightKg?: number | null;
+  chestUnexpandedCm?: number | null;
+  chestExpandedCm?: number | null;
+  visionLeft?: string | null;
+  visionRight?: string | null;
+  colorVisionNormal?: boolean | null;
+  flatFootOrKnockKneeIssue?: boolean;
+  medicalFitnessDeclaration?: boolean;
+}
+
+export interface UserDefenceProfileRecord {
+  serviceBranch?: string | null;
+  rankAtDischarge?: string | null;
+  serviceYears?: number | null;
+  dischargeDate?: string | null;
+  hasNccCertificate?: boolean;
+  nccCertificateGrade?: string | null;
+  hasNssCertificate?: boolean;
+}
+
+export interface UserLanguageSkillRecord {
+  id?: string;
+  language: string;
+  canRead: boolean;
+  canWrite: boolean;
+  canSpeak: boolean;
+  studiedUpToClass?: string | null;
+  isMotherTongue?: boolean;
+}
+
 export interface UserProfile {
   id: string;
   fullName: string;
+  displayName?: string | null;
   email: string;
   dateOfBirth: string; // YYYY-MM-DD or ""
   category: SocialCategory;
   gender: "Male" | "Female" | "Other" | "";
+  state?: string | null;
   domicileState: string;
   nationality: string;
   highestQualification: EducationLevel;
+  degree?: string | null;
+  specialization?: string | null;
+  university?: string | null;
+  educationStatus?: string | null;
+  passingYear?: number | null;
   qualificationCompletionDate: string; // YYYY-MM-DD or ""
   additionalQualifications: string[];
   preferredExams: RecruitmentCategory[];
   preferredStates: string[];
+  preferredLanguage?: string;
+  timezone?: string;
+  completionPercentage?: number;
   isPwbd: boolean;
-  // Contextual attributes (collected only when a selected recruitment/post requires them)
+  // Section 1: Identity & Contact
+  fatherName?: string | null;
+  motherName?: string | null;
+  mobileNumber?: string | null;
+  alternatePhone?: string | null;
+  communicationDistrict?: string | null;
+  communicationPinCode?: string | null;
+  permanentState?: string | null;
+  permanentDistrict?: string | null;
+  permanentPinCode?: string | null;
+  maritalStatus?: string | null;
+  domicileCertificateAvailable?: boolean;
+  domicileIssueYear?: number | null;
+  // Section 2: Reservation & Quotas
+  subCategory?: string | null;
+  isEws?: boolean;
+  ewsCertificateValidYear?: number | null;
+  obcNonCreamyLayer?: boolean;
+  casteCertificateState?: string | null;
+  casteCertificateIssueYear?: number | null;
+  minorityStatus?: string | null;
+  pwbdType?: string | null;
+  pwbdPercentage?: number | null;
+  pwbdScribeRequired?: boolean;
+  isExServiceman?: boolean;
+  isCentralGovtEmployee?: boolean;
+  isStateGovtEmployee?: boolean;
+  govtEmployeeYears?: number | null;
+  isWidowDivorcedWoman?: boolean;
+  isSportsQuota?: boolean;
+  sportsQuotaLevel?: string | null;
+  // Section 4 summary
+  typingEnglishWpm?: number | null;
+  typingHindiWpm?: number | null;
+  shorthandSpeedWpm?: number | null;
+  hasCccCertificate?: boolean;
+  qualifiedExams?: string[];
+  // Section 5 summary
+  totalExperienceMonths?: number;
+  // Section 9: Preferences
+  preferredPosts?: string[];
+  preferredDepartments?: string[];
+  targetExamYear?: number | null;
+  minPayLevel?: number | null;
+  willingToRelocate?: boolean;
+  // Section 10: Document Readiness
+  documentReadiness?: Record<string, DocumentReadinessStatus> | null;
+  // Normalized child records
+  educations?: UserEducationRecord[];
+  qualifications?: UserQualificationRecord[];
+  workExperiences?: UserWorkExperienceRecord[];
+  languageSkills?: UserLanguageSkillRecord[];
+  physicalProfile?: UserPhysicalProfileRecord | null;
+  defenceProfile?: UserDefenceProfileRecord | null;
+  // Contextual attributes (legacy compatibility)
   heightCm?: number | null;
   experienceYears?: number | null;
   categoryCertificateDate?: string;
@@ -313,14 +464,26 @@ export interface RuleEvaluationItem {
   sourceReference: string;
 }
 
+export interface MissingProfileFieldHint {
+  field: string;
+  label: string;
+  section: string;
+  stepId: string;
+  href: string;
+}
+
 export interface EligibilityEvaluationResult {
   recruitmentId: string;
   recruitmentTitle: string;
   ruleVersion: string;
   overallStatus: EligibilityOutcome;
+  classification?: EligibilityClassification;
+  verificationStatus?: VerificationStatus;
+  unverifiedRuleWarning?: boolean;
   computedAgeOnRefDate: number | null;
   effectiveMaxAge: number;
   items: RuleEvaluationItem[];
+  missingFields?: MissingProfileFieldHint[];
 }
 
 export interface AppSettings {

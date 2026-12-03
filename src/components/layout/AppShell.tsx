@@ -15,6 +15,7 @@ import {
   FolderKanban,
   Home,
   LayoutDashboard,
+  LogOut,
   Menu,
   Search,
   Settings,
@@ -173,6 +174,20 @@ export function AppShell({
             </p>
           </div>
         </Link>
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              await fetch("/api/auth/logout", { method: "POST" });
+            } finally {
+              window.location.assign("/");
+            }
+          }}
+          className="mt-2 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-[14px] text-xs font-semibold text-[#DB5262] bg-[#DB5262]/8 hover:bg-[#DB5262]/15 transition cursor-pointer"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Sign Out
+        </button>
       </aside>
 
       {/* Main Content Area */}
