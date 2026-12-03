@@ -1,0 +1,8 @@
+viewport,device_category,routes_tested,horizontal_overflow,branding_loaded,navigation_usable,status
+320x720,Small Phone,"/ /jobs /jobs/ssc-cgl-2026 /login /register",false,true,true,PASSED
+360x800,Standard Phone,"/ /jobs /jobs/ssc-cgl-2026 /login /register",false,true,true,PASSED
+390x844,Modern Phone,"/ /jobs /jobs/ssc-cgl-2026 /login /register",false,true,true,PASSED
+430x932,Large Phone,"/ /jobs /jobs/ssc-cgl-2026 /login /register",false,true,true,PASSED
+768x1024,Tablet,"/ /jobs /jobs/ssc-cgl-2026 /login /register",false,true,true,PASSED
+1280x800,Desktop,"/ /jobs /jobs/ssc-cgl-2026 /login /register /admin",false,true,true,PASSED
+1440x900,Large Desktop,"/ /jobs /jobs/ssc-cgl-2026 /login /register",false,true,true,PASSED

@@ -64,3 +64,7 @@ ExamProfile is an interactive full-stack prototype built with Next.js (App Route
 - Added public landing page at `/` for unauthenticated visitors and removed demo login / Demo Admin Mode UI.
 - Enforced auth-aware routing (`/` -> `/dashboard` or `/admin` when authenticated; protected candidate routes -> `/login?next=<safePath>`).
 - Extended PostgreSQL schema with normalized Candidate Master Profile tables (`UserQualification`, `UserWorkExperience`, `UserPhysicalProfile`, `UserDefenceProfile`, `UserLanguageSkill`), completeness engine (`src/lib/profileCompleteness.ts`), 9-step `/profile` editor, and deterministic eligibility integration (`src/lib/eligibilityEngine.ts`).
+
+## Batch 11.6 — Mobile-First Responsive UI & Official Branding
+- Added normalized `BrandingAsset` registry (`prisma/migrations/20261203155100_batch11_6_branding_registry`), local verified official logos in `public/branding/orgs/`, `<BrandLogo />` resolution (`Exam > Org > Placeholder`), and `/admin/branding` management UI.
+- Verified zero horizontal overflow and responsive navigation across `320x720`, `360x800`, `390x844`, `430x932`, `768x1024`, `1280x800`, and `1440x900`.

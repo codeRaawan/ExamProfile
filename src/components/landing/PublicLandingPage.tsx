@@ -96,12 +96,13 @@ const TRANSPARENCY_TIERS = [
 
 export function PublicLandingPage() {
   return (
-    <div className="min-h-screen bg-[#EAEEF9] text-[#17243A] flex flex-col">
+    <div className="min-h-screen bg-[#EAEEF9] text-[#17243A] flex flex-col overflow-x-hidden">
       {/* Top Public Header */}
       <header className="sticky top-0 z-20 bg-[#EAEEF9]/90 backdrop-blur-md border-b border-[#E8EBF3]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <Link href="/" aria-label="ExamProfile Home">
-            <ExamProfileLogo size="sm" />
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <Link href="/" aria-label="ExamProfile Home" className="shrink-0">
+            <ExamProfileLogo size="sm" className="hidden min-[380px]:inline-flex" />
+            <ExamProfileLogo size="sm" showText={false} className="min-[380px]:hidden" />
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-[#78849A]">
             <Link href="/jobs" className="hover:text-[#142B50]">Explore Jobs</Link>
@@ -109,12 +110,17 @@ export function PublicLandingPage() {
             <Link href="/calendar" className="hover:text-[#142B50]">Exam Calendar</Link>
             <Link href="/about" className="hover:text-[#142B50]">About</Link>
           </nav>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <Link href="/login">
-              <ClayButton variant="secondary" size="sm">Login</ClayButton>
+              <ClayButton variant="secondary" size="sm" className="min-h-[40px]">
+                Login
+              </ClayButton>
             </Link>
             <Link href="/register">
-              <ClayButton variant="primary" size="sm">Create Free Account</ClayButton>
+              <ClayButton variant="primary" size="sm" className="min-h-[40px] whitespace-nowrap">
+                <span className="hidden sm:inline">Create Free Account</span>
+                <span className="sm:hidden">Sign Up</span>
+              </ClayButton>
             </Link>
           </div>
         </div>
@@ -124,7 +130,7 @@ export function PublicLandingPage() {
         {/* Hero Section */}
         <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-6 space-y-5">
+            <div className="lg:col-span-6 min-w-0 space-y-5">
               <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E8EBF3] text-xs font-bold text-[#7357D9]">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Indian Government Jobs Intelligence Platform
@@ -155,7 +161,7 @@ export function PublicLandingPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-6 min-w-0">
               <ClayCard className="p-5 sm:p-6 bg-white space-y-4">
                 <div className="flex items-center justify-between border-b border-[#E8EBF3] pb-3">
                   <div>

@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BrandLogo } from "@/components/branding/BrandLogo";
 import { DrpeSectionTree } from "@/features/recruitment-profile/components/DynamicProfileRenderer";
 import { renderDrpeIcon } from "@/features/recruitment-profile/components/registry";
 import type {
@@ -395,15 +396,29 @@ export function RecruitmentDetailClient({ slug }: { slug: string }) {
 
       {/* Hero Summary Card */}
       <ClayCard className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <RecruitmentStatusBadge status={recruitment.status} />
-            <EligibilityBadge status={evalResult.overallStatus} />
-            <VerificationBadge status={recruitment.verificationStatus} />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <BrandLogo
+              organizationId={org?.id ?? recruitment.organizationId}
+              organizationShortName={org?.shortName ?? recruitment.category}
+              organizationName={org?.name}
+              organizationLogoUrl={org?.logoUrl}
+              examinationShortName={exam?.shortName}
+              examinationName={exam?.name}
+              size="lg"
+              showVerifiedBadge
+            />
+            <div className="min-w-0 space-y-1">
+              <p className="text-xs font-semibold text-[#78849A] truncate">
+                {org?.name ?? recruitment.category} · {exam?.shortName} ({recruitment.year})
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <RecruitmentStatusBadge status={recruitment.status} />
+                <EligibilityBadge status={evalResult.overallStatus} />
+                <VerificationBadge status={recruitment.verificationStatus} />
+              </div>
+            </div>
           </div>
-          <span className="text-xs font-mono text-[#78849A]">
-            Exam: {exam?.shortName} ({recruitment.year})
-          </span>
         </div>
 
         <p className="text-sm text-[#17243A] leading-relaxed">
@@ -451,6 +466,25 @@ export function RecruitmentDetailClient({ slug }: { slug: string }) {
       </ClayCard>
 
       {/* Unified DRPE + Relational Tab Bar */}
+      <div className="sm:hidden">
+        <label htmlFor="mobile-tab-selector" className="sr-only">
+          Select recruitment section
+        </label>
+        <select
+          id="mobile-tab-selector"
+          value={activeTab?.id ?? ""}
+          onChange={(e) => setActiveTabId(e.target.value)}
+          className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[14px] bg-white border border-[#E8EBF3] text-sm font-bold text-[#142B50]"
+        >
+          {unifiedTabs.map((tab) => (
+            <option key={tab.id} value={tab.id}>
+              {tab.title}
+              {tab.badge ? ` (${tab.badge})` : ""}
+            </option>
+          ))}
+        </select>
+      </div>
+
       <div
         role="tablist"
         aria-label="Recruitment Details Sections"

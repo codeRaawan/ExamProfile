@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -78,6 +78,33 @@ export function AppShell({
   const [notifOpen, setNotifOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { credentials: "same-origin" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.user?.role) {
+          setIsAdmin(data.user.role === "ADMIN" || data.user.role === "SUPER_ADMIN");
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMoreOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [moreOpen]);
+
+  const visibleSecondaryNav = SECONDARY_NAV.filter((item) => item.href !== "/admin" || isAdmin);
 
   const visibleNotifications = notifications.filter((n) => !n.dismissed);
   const unreadCount = visibleNotifications.filter((n) => !n.read).length;
@@ -131,7 +158,7 @@ export function AppShell({
             <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[#78849A] mb-2">
               Account & Control
             </p>
-            {SECONDARY_NAV.map((item) => {
+            {visibleSecondaryNav.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
               return (
@@ -247,7 +274,7 @@ export function AppShell({
                 </button>
 
                 {notifOpen && (
-                  <div className="absolute right-0 mt-2 w-80 sm:w-96 clay-card p-4 z-50">
+                  <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-96 clay-card p-4 z-50">
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-sm font-bold text-[#142B50]">Notifications</span>
                       <button
@@ -329,7 +356,7 @@ export function AppShell({
       {/* Mobile Floating Clay Bottom Dock (iPhone-first) */}
       <nav
         aria-label="Mobile Navigation"
-        className="lg:hidden fixed bottom-3 inset-x-3 z-30 clay-card px-2 py-2 flex items-center justify-around"
+        className="lg:hidden fixed bottom-3 inset-x-3 z-30 clay-card px-1.5 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center justify-around"
       >
         {MOBILE_BOTTOM_NAV.map((item) => {
           const Icon = item.icon;
@@ -339,7 +366,7 @@ export function AppShell({
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center gap-1 px-3 py-1.5 rounded-[14px] text-[11px] font-medium transition",
+                "flex flex-col items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-2 py-1.5 rounded-[14px] text-[11px] font-medium transition",
                 active ? "text-[#7357D9] bg-[#F0ECFF]" : "text-[#78849A]"
               )}
             >
@@ -351,7 +378,9 @@ export function AppShell({
         <button
           type="button"
           onClick={() => setMoreOpen(true)}
-          className="flex flex-col items-center gap-1 px-3 py-1.5 rounded-[14px] text-[11px] font-medium text-[#78849A] cursor-pointer"
+          aria-expanded={moreOpen}
+          aria-controls="mobile-more-drawer"
+          className="flex flex-col items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-2 py-1.5 rounded-[14px] text-[11px] font-medium text-[#78849A] cursor-pointer"
         >
           <Menu className="h-5 w-5" />
           <span>More</span>
@@ -360,35 +389,65 @@ export function AppShell({
 
       {/* Mobile More Drawer */}
       {moreOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 bg-[#0C1C35]/40 backdrop-blur-xs flex items-end">
-          <div className="w-full bg-white rounded-t-[26px] p-6 space-y-4 shadow-2xl">
+        <div
+          id="mobile-more-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile Navigation Menu"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMoreOpen(false);
+          }}
+          className="lg:hidden fixed inset-0 z-50 bg-[#0C1C35]/40 backdrop-blur-xs flex items-end"
+        >
+          <div className="w-full max-h-[82vh] overflow-y-auto bg-white rounded-t-[26px] p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <span className="text-base font-bold text-[#142B50]">All ExamProfile Tools</span>
               <button
                 type="button"
                 onClick={() => setMoreOpen(false)}
-                className="h-9 w-9 rounded-full bg-[#F3F5FA] flex items-center justify-center cursor-pointer"
+                className="h-11 w-11 rounded-full bg-[#F3F5FA] flex items-center justify-center cursor-pointer"
                 aria-label="Close menu"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              {[...PRIMARY_NAV.slice(4), ...SECONDARY_NAV].map((item) => {
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5">
+              {[...PRIMARY_NAV.slice(4), ...visibleSecondaryNav].map((item) => {
                 const Icon = item.icon;
+                const active = isActive(item.href);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setMoreOpen(false)}
-                    className="flex items-center gap-2.5 p-3 rounded-[16px] bg-[#F3F5FA] text-sm font-semibold text-[#142B50]"
+                    className={cn(
+                      "flex items-center gap-2.5 min-h-[44px] p-3 rounded-[16px] text-sm font-semibold transition",
+                      active
+                        ? "clay-inset-violet text-[#7357D9]"
+                        : "bg-[#F3F5FA] text-[#142B50]"
+                    )}
                   >
-                    <Icon className="h-4 w-4 text-[#7357D9]" />
-                    {item.label}
+                    <Icon className="h-4 w-4 text-[#7357D9] shrink-0" />
+                    <span className="truncate">{item.label}</span>
                   </Link>
                 );
               })}
             </div>
+            <button
+              type="button"
+              onClick={async () => {
+                setMoreOpen(false);
+                try {
+                  await fetch("/api/auth/logout", { method: "POST" });
+                } finally {
+                  window.location.assign("/");
+                }
+              }}
+              className="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-[14px] text-sm font-semibold text-[#DB5262] bg-[#DB5262]/10 cursor-pointer"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign Out
+            </button>
           </div>
         </div>
       )}

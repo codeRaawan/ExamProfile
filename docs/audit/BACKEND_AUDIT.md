@@ -19,3 +19,7 @@
 ## Batch 11.5 Update
 - Added additive migration `20261203153000_batch11_5_candidate_master_profile` extending `UserProfile` and `UserEducation` and adding `UserQualification`, `UserWorkExperience`, `UserPhysicalProfile`, `UserDefenceProfile`, and `UserLanguageSkill`.
 - Updated `/api/profile` (`GET`, `PATCH`, `PUT`) with transactional child-record synchronization and deterministic `computeMasterProfileCompleteness`.
+
+## Batch 11.6 Update
+- Added `BrandingAsset` model (`organizationId` / `examinationId` unique FKs) and seeded 11 branding records (`10` `VERIFIED_OFFICIAL`, `1` `SOURCE_UNAVAILABLE` for KVS).
+- Added `GET/PATCH /api/admin/branding` and `POST /api/admin/branding/upload` with `AuditLog` tracking.

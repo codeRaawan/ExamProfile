@@ -24,3 +24,6 @@
 
 ## Batch 11.5 Readiness Status
 - Public landing page, auth-aware routing, Candidate Master Profile (10 sections), and deterministic eligibility integration verified via `tsc`, `eslint`, `next build`, 32 Vitest suites (99 tests), and 13 Playwright E2E tests.
+
+## Batch 11.6 Readiness Status
+- Mobile responsiveness verified across all 7 viewport tiers (`320x720` to `1440x900`) and official organisation/examination branding registry verified (`33/33` Vitest suites, `22/22` Playwright E2E tests).

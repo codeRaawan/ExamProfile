@@ -1,0 +1,32 @@
+{
+  "batch": "11.6",
+  "branch": "feature/batch-11-6-mobile-and-branding",
+  "date": "2026-12-03",
+  "checks": {
+    "typecheck": { "command": "npx tsc --noEmit", "status": "PASSED", "errors": 0 },
+    "lint": { "command": "npm run lint", "status": "PASSED", "errors": 0, "warnings": 3 },
+    "build": { "command": "npm run build", "status": "PASSED" },
+    "vitest": {
+      "command": "npx vitest run --fileParallelism=false",
+      "status": "PASSED",
+      "filesPassed": 33,
+      "testsPassed": 104,
+      "testsFailed": 0
+    },
+    "playwright": {
+      "command": "npx playwright test",
+      "status": "PASSED",
+      "testsPassed": 22,
+      "testsFailed": 0,
+      "viewportsTested": [
+        "320x720",
+        "360x800",
+        "390x844",
+        "430x932",
+        "768x1024",
+        "1280x800",
+        "1440x900"
+      ]
+    }
+  }
+}

@@ -22,6 +22,7 @@ import {
   VerificationBadge,
 } from "@/components/ui/ClayPrimitives";
 import { useExamProfile } from "@/context/ExamProfileContext";
+import { BrandLogo } from "@/components/branding/BrandLogo";
 import { evaluateEligibility } from "@/lib/eligibilityEngine";
 import { calculateProfileCompletion, getRemainingDays } from "@/lib/jobFilters";
 import { getDeterministicRecommendations } from "@/lib/recommendationEngine";
@@ -239,16 +240,24 @@ export default function DashboardPage() {
                 key={rec.id}
                 className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3]"
               >
-                <div className="min-w-0">
-                  <Link
-                    href={`/jobs/${rec.slug}`}
-                    className="text-sm font-bold text-[#142B50] hover:text-[#7357D9] transition block truncate"
-                  >
-                    {rec.title}
-                  </Link>
-                  <p className="text-xs text-[#78849A]">
-                    Last Date: {rec.applicationEnd} · {orgMap.get(rec.organizationId)?.shortName}
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <BrandLogo
+                    organizationId={rec.organizationId}
+                    organizationShortName={orgMap.get(rec.organizationId)?.shortName ?? rec.category}
+                    organizationName={orgMap.get(rec.organizationId)?.name}
+                    size="sm"
+                  />
+                  <div className="min-w-0">
+                    <Link
+                      href={`/jobs/${rec.slug}`}
+                      className="text-sm font-bold text-[#142B50] hover:text-[#7357D9] transition block truncate"
+                    >
+                      {rec.title}
+                    </Link>
+                    <p className="text-xs text-[#78849A]">
+                      Last Date: {rec.applicationEnd} · {orgMap.get(rec.organizationId)?.shortName}
+                    </p>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <span
@@ -297,13 +306,27 @@ export default function DashboardPage() {
                     key={app.id}
                     className="p-3.5 rounded-[16px] bg-[#F8F9FD] border border-[#E8EBF3] flex items-center justify-between gap-3"
                   >
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#142B50] truncate">
-                        {rec?.title ?? app.recruitmentId}
-                      </p>
-                      <p className="text-xs text-[#78849A] truncate">
-                        {app.applicationNumber ? `App #: ${app.applicationNumber}` : "Draft / Saved"}
-                      </p>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <BrandLogo
+                        organizationId={rec?.organizationId}
+                        organizationShortName={
+                          (rec ? orgMap.get(rec.organizationId)?.shortName : undefined) ??
+                          rec?.category ??
+                          "EP"
+                        }
+                        organizationName={
+                          rec ? orgMap.get(rec.organizationId)?.name : undefined
+                        }
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-[#142B50] truncate">
+                          {rec?.title ?? app.recruitmentId}
+                        </p>
+                        <p className="text-xs text-[#78849A] truncate">
+                          {app.applicationNumber ? `App #: ${app.applicationNumber}` : "Draft / Saved"}
+                        </p>
+                      </div>
                     </div>
                     <ApplicationStatusBadge status={app.status} />
                   </div>

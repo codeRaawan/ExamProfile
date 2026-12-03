@@ -22,6 +22,7 @@ import {
   VerificationBadge,
 } from "@/components/ui/ClayPrimitives";
 import { useExamProfile } from "@/context/ExamProfileContext";
+import { BrandLogo } from "@/components/branding/BrandLogo";
 import { EDUCATION_LABELS, evaluateEligibility } from "@/lib/eligibilityEngine";
 import {
   DEFAULT_JOB_FILTERS,
@@ -294,7 +295,7 @@ function JobsDiscoveryContent() {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="Sort recruitments"
               value={filters.sortBy}
@@ -304,7 +305,7 @@ function JobsDiscoveryContent() {
                   sortBy: e.target.value as JobFilterState["sortBy"],
                 }))
               }
-              className="px-4 py-3 text-sm font-medium bg-[#F8F9FD] border border-[#E8EBF3] rounded-[16px]"
+              className="flex-1 min-w-0 px-3.5 py-3 text-sm font-medium bg-[#F8F9FD] border border-[#E8EBF3] rounded-[16px]"
             >
               <option value="DEADLINE_ASC">Sort: Closest Deadline</option>
               <option value="VACANCIES_DESC">Sort: Highest Vacancies</option>
@@ -382,7 +383,7 @@ function JobsDiscoveryContent() {
           </ClayCard>
         </aside>
 
-        <div className="lg:col-span-9 space-y-4">
+        <div className="lg:col-span-9 min-w-0 space-y-4">
           <div className="flex items-center justify-between text-xs sm:text-sm text-[#78849A]">
             <span>
               Showing <strong className="text-[#142B50]">{paginatedJobs.length}</strong> of{" "}
@@ -410,18 +411,24 @@ function JobsDiscoveryContent() {
                   const reqEdu = rec.eligibilityRules[0]?.requiredEducation;
 
                   return (
-                    <ClayCard key={rec.id} className="flex flex-col justify-between gap-4">
+                    <ClayCard key={rec.id} className="flex flex-col justify-between gap-4 min-w-0">
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="h-11 w-11 clay-icon-tile bg-[#142B50] text-white flex items-center justify-center text-xs font-bold shrink-0">
-                              {org?.shortName ?? rec.category}
-                            </div>
+                            <BrandLogo
+                              organizationId={org?.id ?? rec.organizationId}
+                              organizationShortName={org?.shortName ?? rec.category}
+                              organizationName={org?.name}
+                              organizationLogoUrl={org?.logoUrl}
+                              examinationShortName={rec.title}
+                              size="md"
+                              showVerifiedBadge
+                            />
                             <div className="min-w-0">
                               <p className="text-xs font-semibold text-[#78849A] truncate">
                                 {org?.name}
                               </p>
-                              <p className="text-[11px] font-mono text-[#78849A]">
+                              <p className="text-[11px] font-mono text-[#78849A] truncate">
                                 {rec.advtNumber}
                               </p>
                             </div>

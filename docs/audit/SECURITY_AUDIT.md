@@ -20,3 +20,7 @@
 - Removed Demo Admin Mode toggle from `/settings` and all demo login credentials from public pages.
 - Added `src/middleware.ts`, `CandidateAuthGate`, and `isSafeRedirectPath()` open-redirect validation for `/login?next=...`.
 - Enforced `Cache-Control: no-store, no-cache, must-revalidate, private` on protected routes and `/api/profile`.
+
+## Batch 11.6 Update
+- `/api/admin/branding` and `/api/admin/branding/upload` enforce `requireAdmin()` RBAC, SSRF-safe URL validation (`isSafeBrandingAssetPathOrUrl`), magic-byte verification, and SVG script rejection.
+- `AppShell` hides `/admin` navigation from non-admin users in both desktop sidebar and mobile More Drawer.

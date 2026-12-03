@@ -200,6 +200,7 @@ model Organization {
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
   examinations       Examination[]
+  brandingAsset      BrandingAsset?
 
   @@index([isActive])
   @@index([isArchived])
@@ -238,6 +239,7 @@ model Examination {
   recruitments             Recruitment[]
   syllabi                  Syllabus[]
   previousYearPapers       PreviousYearPaper[]
+  brandingAsset            BrandingAsset?
   createdAt                DateTime            @default(now())
   updatedAt                DateTime            @updatedAt
 
@@ -1379,4 +1381,42 @@ model VerificationRecord {
   @@index([entityType, entityId])
   @@index([verificationStatus])
   @@index([verifiedAt])
+}
+
+enum BrandingVerificationStatus {
+  VERIFIED_OFFICIAL
+  PENDING_VERIFICATION
+  SOURCE_UNAVAILABLE
+  REJECTED
+}
+
+enum BrandingLogoType {
+  ORGANISATION_LOGO
+  EXAMINATION_LOGO
+  OFFICIAL_EMBLEM
+  PLACEHOLDER
+}
+
+model BrandingAsset {
+  id                 String                     @id @default(cuid())
+  organizationId     String?                    @unique
+  organization       Organization?              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  examinationId      String?                    @unique
+  examination        Examination?               @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+  logoType           BrandingLogoType           @default(ORGANISATION_LOGO)
+  assetPath          String?
+  sourceUrl          String?
+  verificationStatus BrandingVerificationStatus @default(PENDING_VERIFICATION)
+  lastVerifiedAt     DateTime?
+  altText            String
+  width              Int?
+  height             Int?
+  mimeType           String?
+  attribution        String?
+  isActive           Boolean                    @default(true)
+  updatedBy          String?
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+
+  @@index([verificationStatus, isActive])
 }
