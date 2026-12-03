@@ -175,7 +175,7 @@ export function ApplicationStatusBadge({ status }: { status: ApplicationStatus }
     SELECTED: { label: "Selected", cls: "bg-[#239B76]/15 text-[#239B76] border-[#239B76]/30" },
     REJECTED: { label: "Rejected", cls: "bg-[#DB5262]/15 text-[#DB5262] border-[#DB5262]/30" },
   };
-  const item = labels[status];
+  const item = labels[status] ?? labels.APPLIED;
   return (
     <span
       className={cn(

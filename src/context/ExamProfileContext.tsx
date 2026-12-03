@@ -268,7 +268,17 @@ export function ExamProfileProvider({ children }: { children: React.ReactNode })
         setCatalog(savedCatalog);
       }
       setProfile(readFromStorage(STORAGE_KEYS.USER_PROFILE, DEFAULT_USER_PROFILE));
-      setApplications(readFromStorage(STORAGE_KEYS.APPLICATIONS, DEFAULT_APPLICATIONS));
+      const storedApps = readFromStorage<UserApplication[]>(
+        STORAGE_KEYS.APPLICATIONS,
+        DEFAULT_APPLICATIONS
+      );
+      const cleanedApps = storedApps.filter(
+        (app) => (app.status as string) !== "INTERESTED"
+      );
+      if (cleanedApps.length !== storedApps.length) {
+        writeToStorage(STORAGE_KEYS.APPLICATIONS, cleanedApps);
+      }
+      setApplications(cleanedApps);
       setDocuments(readFromStorage(STORAGE_KEYS.DOCUMENTS, DEFAULT_DOCUMENTS));
       setNotifications(readFromStorage(STORAGE_KEYS.NOTIFICATIONS, DEFAULT_NOTIFICATIONS));
       setBookmarks(readFromStorage(STORAGE_KEYS.BOOKMARKS, DEFAULT_BOOKMARKS));
