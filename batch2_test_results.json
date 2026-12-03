@@ -1,0 +1,24 @@
+{
+  "branch": "remediation/batch-2-official-data-enrichment",
+  "baseCommit": "86c251d",
+  "backupFile": "examprofile_pre_batch2.sql (1,330,642 bytes)",
+  "checks": {
+    "typecheck": { "command": "npx tsc --noEmit", "exitCode": 0, "errors": 0 },
+    "lint": { "command": "npm run lint", "exitCode": 0, "errors": 0, "warnings": 6 },
+    "vitestSequential": {
+      "command": "npx vitest run --fileParallelism=false",
+      "exitCode": 0,
+      "testFilesTotal": 22,
+      "testFilesPassed": 22,
+      "testsTotal": 71,
+      "testsPassed": 71,
+      "durationSeconds": 53.48
+    },
+    "build": {
+      "command": "npm run build",
+      "exitCode": 0,
+      "nextjsVersion": "16.4.6",
+      "staticPagesGenerated": 88
+    }
+  }
+}

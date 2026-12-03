@@ -1,0 +1,7 @@
+metric,before_batch2,after_batch2,delta,notes
+Structured Syllabi,9,18,+9,18 of 23 recruitments now have structured PostgreSQL syllabi
+Open Research Backlog Items,71,62,-9,9 J_Syllabus items verified and resolved
+Stale Provenance Records,35,35,0,Remaining 35 are PDF-bound/awaited PENDING_RESEARCH vacancy breakups
+Conflicting Facts,0,0,0,Zero multi-source conflicts
+Average Data Completeness Score,84 (Needs improvement),87 (Good),+3,Moved portfolio average into Good band
+Average Verification Quality Score,88 (Good),88 (Good),0,Preserved strict verification integrity

@@ -1,18 +1,18 @@
 organisation,examination,recruitment_slug,notification_title,year,status,total_posts,drpe_status,drpe_versions,source_count,provenance_count,pending_research_count,verification_status
-CSBC,Bihar Police Constable,bihar-police-constable-2026,CSBC Bihar Police Constable 2026 (Special Branch & Operator),2026,ACTIVE,2,PUBLISHED,3,1,9,2,VERIFIED
+CSBC,Bihar Police Constable,bihar-police-constable-2026,CSBC Bihar Police Constable 2026 (Special Branch & Operator),2026,ACTIVE,2,PUBLISHED,3,1,9,1,VERIFIED
 BPSC,BPSC CCE,bpsc-71st-cce-2026,BPSC 71st Integrated CCE 2026,2026,RESULT_ANNOUNCED,2,PUBLISHED,3,1,9,3,VERIFIED
-BPSC,BPSC TRE,bpsc-tre-4-teacher-2026,BPSC TRE 4.0 School Teacher 2026,2026,ACTIVE,4,PUBLISHED,3,1,15,2,VERIFIED
+BPSC,BPSC TRE,bpsc-tre-4-teacher-2026,BPSC TRE 4.0 School Teacher 2026,2026,ACTIVE,4,PUBLISHED,3,1,15,1,VERIFIED
 BSSC,BSSC Inter Level,bssc-2nd-inter-level-2026,BSSC 2nd Inter Level Combined Competitive 2026,2026,CLOSED,2,PUBLISHED,3,1,9,4,VERIFIED
-BSSC,BSSC CGL,bssc-4th-cgl-2026,BSSC 4th Graduate Level (CGL-4) 2026,2026,ACTIVE,2,PUBLISHED,3,1,9,4,VERIFIED
-IBPS,IBPS Clerk,ibps-clerk-xv-2026,IBPS Clerk / CSA 2026 (CRP CSA-XVI),2026,ACTIVE,1,PUBLISHED,3,1,6,2,VERIFIED
+BSSC,BSSC CGL,bssc-4th-cgl-2026,BSSC 4th Graduate Level (CGL-4) 2026,2026,ACTIVE,2,PUBLISHED,3,1,9,3,VERIFIED
+IBPS,IBPS Clerk,ibps-clerk-xv-2026,IBPS Clerk / CSA 2026 (CRP CSA-XVI),2026,ACTIVE,1,PUBLISHED,3,1,6,1,VERIFIED
 IBPS,IBPS PO,ibps-po-xv-2026,IBPS PO / MT 2026 (CRP PO/MT-XVI),2026,ACTIVE,1,PUBLISHED,3,1,6,1,VERIFIED
 KVS,KVS Teaching,kvs-prt-tgt-pgt-2026,"KVS PRT, TGT & PGT Recruitment 2026",2026,UPCOMING,2,PUBLISHED,3,1,9,5,VERIFIED
 NTPC,NTPC ET,ntpc-executive-trainee-2026,NTPC Engineering Executive Trainee (EET) 2026 via GATE,2026,ACTIVE,1,PUBLISHED,3,1,6,4,VERIFIED
-RRB,RRB ALP,rrb-alp-2026,RRB Assistant Loco Pilot (ALP) 2026 (CEN 01/2026),2026,ACTIVE,1,PUBLISHED,3,1,6,2,VERIFIED
-RRB,RRB JE,rrb-je-2026,"RRB Junior Engineer (JE), DMS & CMA 2026 (CEN 04/2026)",2026,ACTIVE,2,PUBLISHED,3,1,9,4,VERIFIED
+RRB,RRB ALP,rrb-alp-2026,RRB Assistant Loco Pilot (ALP) 2026 (CEN 01/2026),2026,ACTIVE,1,PUBLISHED,3,1,6,1,VERIFIED
+RRB,RRB JE,rrb-je-2026,"RRB Junior Engineer (JE), DMS & CMA 2026 (CEN 04/2026)",2026,ACTIVE,2,PUBLISHED,3,1,9,3,VERIFIED
 RRB,RRB NTPC,rrb-ntpc-graduate-2026,RRB NTPC 2026 (Graduate CEN 06/2026 & UG CEN 07/2026),2026,ACTIVE,3,PUBLISHED,3,1,12,4,VERIFIED
-SBI,SBI Clerk,sbi-junior-associate-2026,SBI Junior Associate (Customer Support & Sales) 2026,2026,ACTIVE,1,PUBLISHED,3,1,6,2,VERIFIED
-SBI,SBI PO,sbi-po-2026,SBI Probationary Officer (PO) 2026,2026,ACTIVE,1,PUBLISHED,3,1,6,2,VERIFIED
+SBI,SBI Clerk,sbi-junior-associate-2026,SBI Junior Associate (Customer Support & Sales) 2026,2026,ACTIVE,1,PUBLISHED,3,1,6,1,VERIFIED
+SBI,SBI PO,sbi-po-2026,SBI Probationary Officer (PO) 2026,2026,ACTIVE,1,PUBLISHED,3,1,6,1,VERIFIED
 SSC,SSC CGL,ssc-cgl-2026,SSC Combined Graduate Level Examination (CGL) 2026,2026,RESULT_ANNOUNCED,7,PUBLISHED,1,2,24,7,VERIFIED
 SSC,SSC CHSL,ssc-chsl-2026,SSC Combined Higher Secondary Level (CHSL) 2026,2026,ACTIVE,2,PUBLISHED,5,1,9,3,VERIFIED
 SSC,SSC GD,ssc-gd-constable-2026,"SSC GD Constable (CAPFs, SSF & Assam Rifles) 2026",2026,ACTIVE,1,PUBLISHED,3,1,6,1,VERIFIED
@@ -21,4 +21,4 @@ UPPSC,UPPSC PCS,uppsc-pcs-2026,UPPSC Combined State / Upper Subordinate (PCS) 20
 UPSC,UPSC CDS,upsc-cds-i-2027,UPSC Combined Defence Services (CDS I) 2027,2027,ACTIVE,2,PUBLISHED,3,1,9,3,VERIFIED
 UPSC,UPSC CSE,upsc-cse-2026,UPSC Civil Services Examination (CSE) 2026,2026,CLOSED,2,PUBLISHED,3,1,9,2,VERIFIED
 UPSC,UPSC CSE,upsc-cse-2027,UPSC Civil Services Examination (CSE) 2027,2027,UPCOMING,1,PUBLISHED,3,1,6,4,VERIFIED
-UPSC,UPSC EPFO,upsc-epfo-eo-ao-2026,UPSC EPFO Recruitment 2026 (APFC Advt. 52/2026 & EO/AO Status),2026,ACTIVE,1,PUBLISHED,3,1,6,2,VERIFIED
+UPSC,UPSC EPFO,upsc-epfo-eo-ao-2026,UPSC EPFO Recruitment 2026 (APFC Advt. 52/2026 & EO/AO Status),2026,ACTIVE,1,PUBLISHED,3,1,6,1,VERIFIED

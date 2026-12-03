@@ -1,0 +1,8 @@
+batch,category,items_assessed,resolved_verified,remaining_pending,notes
+Batch 1,J_Syllabus (Banking & UPSC EPFO),4,4,0,Added verified syllabi for ibps-clerk-xv-2026, sbi-junior-associate-2026, sbi-po-2026, upsc-epfo-eo-ao-2026
+Batch 2,J_Syllabus (Railways & Bihar State),5,5,0,Added verified syllabi for rrb-alp-2026, rrb-je-2026, bihar-police-constable-2026, bpsc-tre-4-teacher-2026, bssc-4th-cgl-2026
+Batch 2b,J_Syllabus (PDF-only / Awaited 2026-2027),5,0,5,bssc-2nd-inter-level-2026 (PDF), kvs-prt-tgt-pgt-2026 (awaited), ntpc-executive-trainee-2026 (awaited), ssc-mts-2026 (awaited), upsc-cse-2027 (Jan 2027)
+Batch 3,C_Vacancies (Awaited 2026-2027),4,0,4,kvs-prt-tgt-pgt-2026, ntpc-executive-trainee-2026, ssc-mts-2026, upsc-cse-2027 remain NOT_PUBLISHED
+Batches 4-6,C_PostVacancy (Post-wise PDF breakups),31,0,31,Category-wise post breakups reside inside official PDFs or awaited 2026/2027 notices (no PDF parsing permitted)
+Batches 7-8,I_Cutoffs (Stage/Post Cutoffs),22,0,22,2026/2027 cycle cutoffs not yet published or inside official result PDFs
+Total,All 71 Batch-2 Open Items,71,9,62,9 resolved with verified official sources; 62 preserved as PENDING_RESEARCH / NOT_PUBLISHED

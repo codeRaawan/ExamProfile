@@ -1,17 +1,22 @@
 backlog_id,organisation,examination,recruitment_slug,post_id,information_category,field_identifier,reason_for_research,research_priority,current_status,suggested_official_source_location
+cmx6i9k360000zgfsehvyty64,BPSC,BPSC TRE,bpsc-tre-4-teacher-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,VERIFIED,https://bpsc.bih.nic.in
+cmx6i9k3j0005zgfspxefp05t,BSSC,BSSC CGL,bssc-4th-cgl-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,VERIFIED,https://bssc.bihar.gov.in
+cmx6i9k3o0007zgfs5mub44ts,CSBC,Bihar Police Constable,bihar-police-constable-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,VERIFIED,https://csbc.bihar.gov.in
+cmx6i9k3s0009zgfsg256ooxt,IBPS,IBPS Clerk,ibps-clerk-xv-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,VERIFIED,https://www.ibps.in
+cmx6i9k4b000izgfs6lc9anfo,RRB,RRB JE,rrb-je-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,VERIFIED,https://www.rrbcdg.gov.in
+cmx6i9k4g000lzgfsp2o5ar5l,RRB,RRB ALP,rrb-alp-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,VERIFIED,https://www.rrbcdg.gov.in
+cmx6i9k4k000nzgfs4ouhhlwz,SBI,SBI Clerk,sbi-junior-associate-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,VERIFIED,https://sbi.co.in/careers
+cmx6i9k4p000pzgfsy5fk8mgh,SBI,SBI PO,sbi-po-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,VERIFIED,https://sbi.co.in/careers
 cmx6i9k4x000uzgfs76rvt76z,SSC,SSC GD,ssc-gd-constable-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,VERIFIED,https://ssc.gov.in
 cmx6i9k5c0011zgfs9umhx69l,UPSC,UPSC CDS,upsc-cds-i-2027,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,VERIFIED,https://upsc.gov.in
 cmx6i9k5f0013zgfs6e3yovxq,UPSC,UPSC CDS,upsc-cds-i-2027,,C_Vacancies,,Official 2026/2027 vacancy count not yet announced,P3,VERIFIED,https://upsc.gov.in
-cmx6i9k360000zgfsehvyty64,BPSC,BPSC TRE,bpsc-tre-4-teacher-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://bpsc.bih.nic.in
+cmx6i9k5k0015zgfsmg4zzbii,UPSC,UPSC EPFO,upsc-epfo-eo-ao-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,VERIFIED,https://upsc.gov.in
 cmx6i9k3a0001zgfsshpdczhz,BPSC,BPSC TRE,bpsc-tre-4-teacher-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://bpsc.bih.nic.in
 cmx6i9k3c0002zgfs1pxfecle,BPSC,BPSC CCE,bpsc-71st-cce-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://bpsc.bih.nic.in
 cmx6i9k3e0003zgfsgymuzfkq,BSSC,BSSC Inter Level,bssc-2nd-inter-level-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://bssc.bihar.gov.in
 cmx6i9k3h0004zgfsx1bxgq4h,BSSC,BSSC Inter Level,bssc-2nd-inter-level-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://bssc.bihar.gov.in
-cmx6i9k3j0005zgfspxefp05t,BSSC,BSSC CGL,bssc-4th-cgl-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://bssc.bihar.gov.in
 cmx6i9k3l0006zgfsx37fnyti,BSSC,BSSC CGL,bssc-4th-cgl-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://bssc.bihar.gov.in
-cmx6i9k3o0007zgfs5mub44ts,CSBC,Bihar Police Constable,bihar-police-constable-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://csbc.bihar.gov.in
 cmx6i9k3q0008zgfsgf0467fq,CSBC,Bihar Police Constable,bihar-police-constable-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://csbc.bihar.gov.in
-cmx6i9k3s0009zgfsg256ooxt,IBPS,IBPS Clerk,ibps-clerk-xv-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://www.ibps.in
 cmx6i9k3u000azgfshk35d4wd,IBPS,IBPS Clerk,ibps-clerk-xv-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://www.ibps.in
 cmx6i9k3w000bzgfsoer7es0c,IBPS,IBPS PO,ibps-po-xv-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://www.ibps.in
 cmx6i9k3y000czgfsp2gdvmhi,KVS,KVS Teaching,kvs-prt-tgt-pgt-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://kvsangathan.nic.in
@@ -20,14 +25,10 @@ cmx6i9k41000ezgfsosi9xoq7,KVS,KVS Teaching,kvs-prt-tgt-pgt-2026,,C_Vacancies,,Of
 cmx6i9k45000fzgfsjgezf3j5,NTPC,NTPC ET,ntpc-executive-trainee-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://careers.ntpc.co.in
 cmx6i9k47000gzgfsbwidv4ll,NTPC,NTPC ET,ntpc-executive-trainee-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://careers.ntpc.co.in
 cmx6i9k49000hzgfs9zwni3kq,NTPC,NTPC ET,ntpc-executive-trainee-2026,,C_Vacancies,,Official 2026/2027 vacancy count not yet announced,P3,PENDING_RESEARCH,https://careers.ntpc.co.in
-cmx6i9k4b000izgfs6lc9anfo,RRB,RRB JE,rrb-je-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://www.rrbcdg.gov.in
 cmx6i9k4c000jzgfshj5ql3z7,RRB,RRB JE,rrb-je-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://www.rrbcdg.gov.in
 cmx6i9k4e000kzgfsuaaxtobp,RRB,RRB NTPC,rrb-ntpc-graduate-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://www.rrbcdg.gov.in
-cmx6i9k4g000lzgfsp2o5ar5l,RRB,RRB ALP,rrb-alp-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://www.rrbcdg.gov.in
 cmx6i9k4i000mzgfs9f86jcdm,RRB,RRB ALP,rrb-alp-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://www.rrbcdg.gov.in
-cmx6i9k4k000nzgfs4ouhhlwz,SBI,SBI Clerk,sbi-junior-associate-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://sbi.co.in/careers
 cmx6i9k4m000ozgfs6njix838,SBI,SBI Clerk,sbi-junior-associate-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://sbi.co.in/careers
-cmx6i9k4p000pzgfsy5fk8mgh,SBI,SBI PO,sbi-po-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://sbi.co.in/careers
 cmx6i9k4q000qzgfsvcxassse,SBI,SBI PO,sbi-po-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://sbi.co.in/careers
 cmx6i9k4s000rzgfsuom2ysnb,SSC,SSC MTS,ssc-mts-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://ssc.gov.in
 cmx6i9k4u000szgfsrykwfb0u,SSC,SSC MTS,ssc-mts-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://ssc.gov.in
@@ -40,7 +41,6 @@ cmx6i9k58000zzgfstqs9mrab,UPSC,UPSC CSE,upsc-cse-2027,,I_Cutoffs,,Official stage
 cmx6i9k5a0010zgfsdx5cl95y,UPSC,UPSC CSE,upsc-cse-2027,,C_Vacancies,,Official 2026/2027 vacancy count not yet announced,P3,PENDING_RESEARCH,https://upsc.gov.in
 cmx6i9k5e0012zgfsa5b8ffmf,UPSC,UPSC CDS,upsc-cds-i-2027,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://upsc.gov.in
 cmx6i9k5i0014zgfsgw89izrc,UPSC,UPSC CSE,upsc-cse-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://upsc.gov.in
-cmx6i9k5k0015zgfsmg4zzbii,UPSC,UPSC EPFO,upsc-epfo-eo-ao-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://upsc.gov.in
 cmx6i9k5m0016zgfsa7q3pm6c,UPSC,UPSC EPFO,upsc-epfo-eo-ao-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://upsc.gov.in
 cmx6i9k5o0017zgfsttap9988,BPSC,BPSC CCE,bpsc-71st-cce-2026,post-bpsc-dsp,C_PostVacancy,,Pending post-wise category break-up from official PDF,P2,PENDING_RESEARCH,https://bpsc.bih.nic.in
 cmx6i9k5r0018zgfsphsvsxe3,BPSC,BPSC CCE,bpsc-71st-cce-2026,post-bpsc-sdm,C_PostVacancy,,Pending post-wise category break-up from official PDF,P2,PENDING_RESEARCH,https://bpsc.bih.nic.in
