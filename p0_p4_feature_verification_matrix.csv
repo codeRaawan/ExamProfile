@@ -1,0 +1,9 @@
+phase,feature_area,verification_method,observed_evidence,status
+P0,Monitoring API Security (/api/monitoring/check),Code inspection + monitoringAuth.test.ts,requireAdmin() enforced; unauthenticated returns 401,VERIFIED
+P1,PostgreSQL Source of Truth & Zero Static @/data Imports,rg scan + p1DataArchitecture.test.ts,0 static @/data imports in src/app & src/components; 23 cycles in PostgreSQL,VERIFIED
+P1,Recruitment-Syllabus Relationships,Prisma query + /api/v1/syllabi,7 syllabi linked to examinations and recruitments,VERIFIED
+P2,Recruitment Data Completeness,PostgreSQL audit + p2DataIntegrity.test.ts,23 recruitments; 45 posts with 45 PostSalary/PostVacancy/PostEligibilityRule; 0 demo sources/cutoffs,VERIFIED
+P3,Official Source & Field Provenance Infrastructure,PostgreSQL audit + p3SourceProvenance.test.ts,24 OfficialSource; 204 FieldProvenance; 204 FieldProvenanceHistory; 74 ResearchBacklogItem,VERIFIED
+P4,Admin CMS Consolidation & Recruitment Studio,PostgreSQL + p4AdminCms.test.ts + Browser check,968 AuditLog entries; /api/admin/recruitments/[id] CRUD + RBAC; /admin handles 401 gracefully,VERIFIED
+UI Restoration,Unified DRPE + Relational Recruitment Tabs,Browser + recruitmentDetail.test.tsx,All 10 standard tabs + custom DRPE tabs (Typing & CPT / PET-PST / Selection & Medical) render together,VERIFIED
+Salary Calculator,Post-Aware Deterministic Salary Calculator,Browser + uiRegressionRestoration.test.tsx,Post selector + City Class X/Y/Z + DA schedule recalculation + unavailable-pay notice verified,VERIFIED

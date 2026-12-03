@@ -1,0 +1,15 @@
+milestone,expected_branch,expected_commit,commit_exists,actual_branch,ancestor_of_integration_head,status
+Stage 1,main,7e2f803,YES,main,YES,INTEGRATED
+Stage 2,stage-2/database-foundation,ada72e8,YES,stage-2/database-foundation,YES,INTEGRATED
+Stage 3,stage-3/auth-rbac-user-foundation,a57081c,YES,stage-3/auth-rbac-user-foundation,YES,INTEGRATED
+Stage 4,stage-4-organisation-examination-management,02e7f6e,YES,stage-4-organisation-examination-management,YES,INTEGRATED
+DRPE,feature/dynamic-recruitment-profile-engine,51c049c,YES,feature/dynamic-recruitment-profile-engine,YES,INTEGRATED
+DRPE Admin,feature/dynamic-recruitment-profile-engine,9498005,YES,feature/dynamic-recruitment-profile-engine,YES,INTEGRATED
+P0/P1,remediation/p0-p1-security-data-architecture,5166778,YES,remediation/p0-p1-security-data-architecture,YES,INTEGRATED
+P0/P1 Report,remediation/p0-p1-security-data-architecture,f0d1016,YES,remediation/p0-p1-security-data-architecture,YES,INTEGRATED
+P2,remediation/p2-recruitment-data-completeness,53d75ed,YES,remediation/p2-recruitment-data-completeness,YES,INTEGRATED
+P3,remediation/p3-source-verification-provenance,35ee2fb,YES,remediation/p3-source-verification-provenance,YES,INTEGRATED
+P3 Report,remediation/p3-source-verification-provenance,49a6664,YES,remediation/p3-source-verification-provenance,YES,INTEGRATED
+P4,remediation/p4-admin-cms-studio,d22b4ad,YES,remediation/p4-admin-cms-studio,YES,INTEGRATED
+P4 Report,remediation/p4-admin-cms-studio,9815ba3,YES,remediation/p4-admin-cms-studio,YES,INTEGRATED
+UI Restoration,fix/ui-regression-profile-salary-restoration,ba6321a,YES,fix/ui-regression-profile-salary-restoration,YES,INTEGRATED
