@@ -155,7 +155,11 @@ export async function consumePasswordResetToken(
     });
     await tx.user.update({
       where: { id: record.userId },
-      data: { passwordHash: nextPasswordHash },
+      data: {
+        passwordHash: nextPasswordHash,
+        failedLoginCount: 0,
+        lockedUntil: null,
+      },
     });
     // Revoke all active sessions on password reset
     await tx.userSession.updateMany({
