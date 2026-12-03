@@ -24,3 +24,7 @@
 ## Batch 11.6 Update
 - `/api/admin/branding` and `/api/admin/branding/upload` enforce `requireAdmin()` RBAC, SSRF-safe URL validation (`isSafeBrandingAssetPathOrUrl`), magic-byte verification, and SVG script rejection.
 - `AppShell` hides `/admin` navigation from non-admin users in both desktop sidebar and mobile More Drawer.
+
+## Batch 12 Security Audit Summary
+- Verified session cookie security, open-redirect protection, server-side RBAC on `/api/admin/*`, candidate ownership isolation on `/api/profile`, and zero exposed demo credentials.
+- Documented Redis distributed rate-limiting and production secret provisioning as mandatory pre-deploy configuration items.
