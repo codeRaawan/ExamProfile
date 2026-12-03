@@ -31,7 +31,7 @@ import {
   Users,
 } from "lucide-react";
 import { ClayCard, VerificationBadge } from "@/components/ui/ClayPrimitives";
-import { DrpeComponent, SupportedLucideIcon } from "../schemas/drpeSchema";
+import { DrpeComponent, isSafeUrl, SupportedLucideIcon } from "../schemas/drpeSchema";
 
 export const DRPE_ICON_MAP: Record<SupportedLucideIcon, React.ComponentType<{ className?: string }>> = {
   "file-text": FileText,
@@ -245,7 +245,7 @@ function PostListRenderer({
                 {post.vacancies !== undefined && (
                   <span className="font-bold text-[#239B76]">Vacancies: {String(post.vacancies)}</span>
                 )}
-                {post.href && (
+                {post.href && isSafeUrl(post.href) && (
                   <Link href={post.href} className="font-bold text-[#7357D9] hover:underline">
                     View Post →
                   </Link>
@@ -362,11 +362,11 @@ function NoticeRenderer({ component }: { component: Extract<DrpeComponent, { typ
         <span>{component.title}</span>
       </div>
       <p className="text-xs leading-relaxed">{component.message}</p>
-      {component.sourceUrl && (
+      {component.sourceUrl && isSafeUrl(component.sourceUrl) && (
         <a
           href={component.sourceUrl}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7357D9] hover:underline"
         >
           Official Reference <ExternalLink className="h-3 w-3" />
@@ -401,14 +401,16 @@ function DocumentListRenderer({
               </div>
               <div className="flex items-center gap-2">
                 {doc.verificationStatus && <VerificationBadge status={doc.verificationStatus} />}
-                <a
-                  href={doc.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#7357D9] hover:underline"
-                >
-                  Open <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+                {isSafeUrl(doc.url) && (
+                  <a
+                    href={doc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#7357D9] hover:underline"
+                  >
+                    Open <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
               </div>
             </div>
           ))}

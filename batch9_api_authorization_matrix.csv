@@ -1,0 +1,23 @@
+endpoint,methods,auth_guard,rbac_or_scope_check,validation,status
+/api/admin/drpe/profiles/[recruitmentId],GET,requireAdmin,RECRUITMENT_READ or RECRUITMENT_MANAGE (org/exam scoped),Prisma lookup,PASS
+/api/admin/drpe/profiles/[recruitmentId],PUT,requireAdmin,RECRUITMENT_MANAGE (org/exam scoped),Zod + validateDrpeDocument + optimistic concurrency,PASS
+/api/admin/drpe/profiles/[recruitmentId],POST,requireAdmin,VERIFICATION_APPROVE / PUBLISH_RECRUITMENT / RECRUITMENT_MANAGE (org/exam scoped),Zod workflowSchema,PASS
+/api/admin/drpe/import,POST,requireAdmin,IMPORT_MANAGE or RECRUITMENT_MANAGE (org/exam scoped),validateDrpeDocument + applyDrpeImport,PASS
+/api/admin/drpe/overview,GET,requireAdmin,Admin role check,Read-only overview,PASS
+/api/admin/drpe/settings,GET/PUT,requireAdmin / requireSuperAdmin,Admin / Super Admin role check,Zod settings schema,PASS
+/api/admin/manual-queue,GET/POST,requireAdmin,RECRUITMENT_READ / RECRUITMENT_MANAGE / VERIFICATION_APPROVE (org/exam scoped),Zod + duplicate/concurrent guards,PASS
+/api/admin/organisations,GET/POST,requireAdmin,ORGANISATION_READ / ORGANISATION_MANAGE,Zod + URL validation,PASS
+/api/admin/organisations/[id],GET/PATCH,requireAdmin,ORGANISATION_READ / ORGANISATION_MANAGE (org scoped),Zod + AuditLog,PASS
+/api/admin/organisations/[id]/archive,POST,requireAdmin,canManageOrganisation (org scoped),Restrict guards,PASS
+/api/admin/organisations/[id]/reactivate,POST,requireAdmin,canManageOrganisation (org scoped),State check,PASS
+/api/admin/examinations,GET/POST,requireAdmin,EXAMINATION_MANAGE / ORGANISATION_MANAGE (org scoped),Zod validation,PASS
+/api/admin/examinations/[id],GET/PATCH,requireAdmin,EXAMINATION_READ / EXAMINATION_MANAGE (org/exam scoped),Zod validation,PASS
+/api/admin/examinations/[id]/archive,POST,requireAdmin,EXAMINATION_MANAGE (org/exam scoped),Restrict guards,PASS
+/api/admin/examinations/[id]/reactivate,POST,requireAdmin,EXAMINATION_MANAGE (org/exam scoped),State check,PASS
+/api/admin/recruitments,GET/POST,requireAdmin,RECRUITMENT_MANAGE (org/exam scoped),Zod validation,PASS
+/api/admin/recruitments/[id],GET/PATCH/DELETE,requireAdmin,RECRUITMENT_MANAGE / ORGANISATION_MANAGE (org/exam scoped),Zod + AuditLog,PASS
+/api/admin/sources,GET/POST,requireAdmin,canManageOrganisation,Zod + URL validation,PASS
+/api/admin/monitoring,GET/POST,requireAdmin,Admin role check,Zod validation,PASS
+/api/admin/users,GET/PATCH,requireSuperAdmin,SUPER_ADMIN only,Zod + AuditLog,PASS
+/api/monitoring/check,POST,requireAdmin,Admin role check,Protected monitoring trigger,PASS
+/api/auth/*,POST,Public / requireAuthenticatedUser,Rate-limited (login/register/reset/forgot/verify-email),Zod + SHA-256 hashed tokens,PASS
