@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { ExamProfileLogo } from "@/components/ui/ExamProfileLogo";
 import {
   Activity,
   BarChart3,
@@ -103,22 +103,11 @@ export function AdminShell({
   const sidebarContent = (
     <div className="flex flex-col h-full justify-between p-4 gap-4">
       <div className="space-y-5 min-h-0 flex-1 flex flex-col">
-        <Link href="/admin" className="flex items-center gap-2.5 px-2 shrink-0">
-          <Image
-            src="/examprofile-logo.png"
-            alt="ExamProfile Logo"
-            width={36}
-            height={36}
-            className="rounded-xl shadow-sm"
-          />
-          <div className="min-w-0">
-            <p className="text-base font-extrabold tracking-tight text-[#142B50] leading-tight">
-              Exam<span className="text-[#7357D9]">Profile</span>
-            </p>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#7357D9]">
-              Admin Console
-            </p>
-          </div>
+        <Link href="/admin" className="px-2 shrink-0 space-y-1">
+          <ExamProfileLogo size="md" />
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#7357D9] px-1">
+            Admin Console
+          </p>
         </Link>
 
         <div className="space-y-1 overflow-y-auto pr-1 flex-1">
@@ -186,17 +175,8 @@ export function AdminShell({
       {/* Mobile Header */}
       <header className="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E8EBF3] px-4 py-3 flex items-center justify-between gap-3">
         <Link href="/admin" className="flex items-center gap-2 min-w-0">
-          <Image
-            src="/examprofile-logo.png"
-            alt="ExamProfile Logo"
-            width={30}
-            height={30}
-            className="rounded-lg"
-          />
-          <span className="text-sm font-extrabold text-[#142B50] truncate">
-            Exam<span className="text-[#7357D9]">Profile</span>{" "}
-            <span className="text-xs font-bold text-[#7357D9]">Admin</span>
-          </span>
+          <ExamProfileLogo size="sm" />
+          <span className="text-xs font-bold text-[#7357D9]">Admin</span>
         </Link>
         <button
           type="button"
