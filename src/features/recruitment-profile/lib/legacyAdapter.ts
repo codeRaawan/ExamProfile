@@ -117,7 +117,7 @@ export function buildDrpeFromLegacyRecruitment(
                     { key: "ews", label: "EWS", align: "right", format: "number" },
                     { key: "total", label: "Total", align: "right", format: "number" },
                   ],
-                  rows: recruitment.vacancies.map((v) => ({
+                  rows: (recruitment.vacancies ?? []).map((v) => ({
                     postName: v.postName,
                     department: v.department,
                     ur: v.ur,
@@ -150,11 +150,20 @@ export function buildDrpeFromLegacyRecruitment(
               components: [
                 {
                   type: "accordion",
-                  items: recruitment.eligibilityRules.map((rule) => ({
-                    heading: `${rule.postName ?? "General Cadre"} (Age ${rule.minAge}–${rule.maxAge})`,
-                    body: `Required Education: ${rule.requiredEducation}. Cutoff Date: ${rule.ageReferenceDate}. Relaxations: OBC +${rule.relaxationObc}y, SC/ST +${rule.relaxationScSt}y, PwBD +${rule.relaxationPwbd}y. ${rule.customConditions.join(" ")}`,
-                    defaultOpen: true,
-                  })),
+                  items:
+                    (recruitment.eligibilityRules ?? []).length > 0
+                      ? (recruitment.eligibilityRules ?? []).map((rule) => ({
+                          heading: `${rule.postName ?? "General Cadre"} (Age ${rule.minAge}–${rule.maxAge})`,
+                          body: `Required Education: ${rule.requiredEducation}. Cutoff Date: ${rule.ageReferenceDate}. Relaxations: OBC +${rule.relaxationObc}y, SC/ST +${rule.relaxationScSt}y, PwBD +${rule.relaxationPwbd}y. ${(rule.customConditions ?? []).join(" ")}`,
+                          defaultOpen: true,
+                        }))
+                      : [
+                          {
+                            heading: "Eligibility Rules Pending",
+                            body: "No eligibility rules configured yet.",
+                            defaultOpen: true,
+                          },
+                        ],
                   visible: true,
                 },
               ],
@@ -185,7 +194,7 @@ export function buildDrpeFromLegacyRecruitment(
                     { key: "duration", label: "Duration", align: "left", format: "text" },
                     { key: "totalMarks", label: "Marks", align: "right", format: "number" },
                   ],
-                  rows: recruitment.stages.map((s) => ({
+                  rows: (recruitment.stages ?? []).map((s) => ({
                     order: s.order,
                     name: s.name,
                     mode: s.mode,
@@ -223,7 +232,7 @@ export function buildDrpeFromLegacyRecruitment(
                     { key: "maxMarks", label: "Max Marks", align: "right", format: "number" },
                   ],
                   rows: [
-                    ...recruitment.cutoffs.map((c) => ({
+                    ...(recruitment.cutoffs ?? []).map((c) => ({
                       year: c.year,
                       stage: c.stage,
                       category: c.category,
@@ -261,11 +270,20 @@ export function buildDrpeFromLegacyRecruitment(
               components: [
                 {
                   type: "timeline",
-                  events: recruitment.dates.map((d) => ({
-                    label: d.label,
-                    dateText: d.date,
-                    status: d.isTentative ? "tentative" : "upcoming",
-                  })),
+                  events:
+                    (recruitment.dates ?? []).length > 0
+                      ? (recruitment.dates ?? []).map((d) => ({
+                          label: d.label,
+                          dateText: d.date,
+                          status: d.isTentative ? "tentative" : "upcoming",
+                        }))
+                      : [
+                          {
+                            label: "Application Deadline",
+                            dateText: recruitment.applicationEnd || "TBD",
+                            status: "upcoming",
+                          },
+                        ],
                   visible: true,
                 },
               ],
@@ -289,7 +307,7 @@ export function buildDrpeFromLegacyRecruitment(
               components: [
                 {
                   type: "document_list",
-                  documents: recruitment.sources.map((s) => ({
+                  documents: (recruitment.sources ?? []).map((s) => ({
                     title: s.title,
                     docType: s.sourceType,
                     url: s.url,
@@ -308,7 +326,7 @@ export function buildDrpeFromLegacyRecruitment(
       advtNumber: recruitment.advtNumber,
       isDemoData: recruitment.isDemoData,
     },
-    sources: recruitment.sources.map((s) => ({
+    sources: (recruitment.sources ?? []).map((s) => ({
       id: s.id,
       title: s.title,
       url: s.url,

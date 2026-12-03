@@ -1,0 +1,61 @@
+{
+  "feature": "Visual Custom Tab Editor",
+  "branch": "feature/studio-visual-custom-tab-editor",
+  "baseBranch": "integration/examprofile-p0-p7-release-candidate",
+  "baseCommit": "03e9eb6",
+  "status": "COMPLETE",
+  "checks": {
+    "prismaValidate": {
+      "command": "npx prisma validate",
+      "exitCode": 0,
+      "status": "PASSED"
+    },
+    "prismaMigrateStatus": {
+      "command": "npx prisma migrate status",
+      "exitCode": 0,
+      "migrationsFound": 6,
+      "status": "PASSED"
+    },
+    "typecheck": {
+      "command": "npx tsc --noEmit",
+      "exitCode": 0,
+      "status": "PASSED"
+    },
+    "lint": {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "errors": 0,
+      "warnings": 6,
+      "status": "PASSED"
+    },
+    "vitest": {
+      "command": "npx vitest run --fileParallelism=false",
+      "exitCode": 0,
+      "testFilesPassed": 25,
+      "testFilesTotal": 25,
+      "testsPassed": 80,
+      "testsTotal": 80,
+      "durationSeconds": 76.86,
+      "newTests": "src/test/visualCustomTabEditor.test.ts (4 tests)",
+      "status": "PASSED"
+    },
+    "playwright": {
+      "command": "npx playwright test",
+      "exitCode": 0,
+      "workers": 1,
+      "testsPassed": 7,
+      "testsTotal": 7,
+      "durationSeconds": 37.5,
+      "newSpec": "e2e/visual-custom-tab-editor.spec.ts",
+      "viewports": ["1280x800", "1440x900", "390x844", "360x800"],
+      "status": "PASSED"
+    },
+    "productionBuild": {
+      "command": "npm run build",
+      "exitCode": 0,
+      "nextjsVersion": "16.4.6 (Turbopack)",
+      "staticPagesGenerated": 90,
+      "status": "PASSED"
+    }
+  }
+}

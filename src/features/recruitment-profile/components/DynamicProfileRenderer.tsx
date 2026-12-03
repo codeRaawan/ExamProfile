@@ -85,10 +85,14 @@ export function DynamicProfileRenderer({
   document,
   previewMode = false,
   initialTabId,
+  activeTabId,
+  onTabChange,
 }: {
   document: DrpeProfileDocument;
   previewMode?: boolean;
   initialTabId?: string;
+  activeTabId?: string;
+  onTabChange?: (tabId: string) => void;
 }) {
   const tabs = useMemo(
     () =>
@@ -102,7 +106,8 @@ export function DynamicProfileRenderer({
     initialTabId ?? tabs[0]?.id ?? ""
   );
 
-  const activeTab = tabs.find((t) => t.id === selectedTabId) ?? tabs[0];
+  const effectiveTabId = activeTabId ?? selectedTabId;
+  const activeTab = tabs.find((t) => t.id === effectiveTabId) ?? tabs[0];
 
   if (tabs.length === 0) {
     return (
@@ -135,7 +140,10 @@ export function DynamicProfileRenderer({
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setSelectedTabId(tab.id)}
+              onClick={() => {
+                setSelectedTabId(tab.id);
+                onTabChange?.(tab.id);
+              }}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[14px] text-xs font-bold whitespace-nowrap transition ${
                 active
                   ? "bg-[#7357D9] text-white shadow-sm"

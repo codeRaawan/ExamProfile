@@ -1,0 +1,11 @@
+area,capability,test_method,result,evidence,notes
+Tab Management,Create custom tab with unique ID/slug/section,Vitest + Playwright,PASS,src/test/visualCustomTabEditor.test.ts; e2e/visual-custom-tab-editor.spec.ts,Unique IDs & slugs generated
+Tab Management,Rename tab; edit slug; duplicate/invalid slug validation; reorder; hide/show; duplicate; delete with confirmation,Vitest + Playwright,PASS,visualTabEditor.ts; DrpeProfileBuilder.tsx,Protected against deleting last tab
+Section Management,Add; rename; reorder; duplicate; delete with confirmation; component count & empty state,Vitest + Playwright,PASS,visualTabEditor.ts; DrpeProfileBuilder.tsx,Unique section IDs preserved
+Component Management,Add; select; edit; reorder; duplicate; delete across all 13 APPROVED_COMPONENT_TYPES,Vitest + Playwright,PASS,DrpePropertiesEditor.tsx; drpeSchema.ts,Dedicated forms per component schema
+Table Editor,Add/rename/delete columns; add/edit/move/delete rows; cell editing,Vitest + Playwright,PASS,visualTabEditor.ts; DrpePropertiesEditor.tsx,Schema-validated table structure
+JSON Synchronization,Bidirectional Visual <-> Canonical JSON sync & invalid JSON resilience,Vitest + Playwright,PASS,DrpeProfileBuilder.tsx; e2e/visual-custom-tab-editor.spec.ts,lastValidDoc preserved on invalid JSON
+Live Preview,Controlled tab sync with DynamicProfileRenderer & unsaved draft badge,Playwright,PASS,DynamicProfileRenderer.tsx; DrpeProfileBuilder.tsx,Same renderer as public profile
+Persistence & Versioning,Save Draft; Version History (v1); Publish; Reload persistence; RBAC & org isolation,Vitest + Playwright,PASS,/api/admin/drpe/profiles/[recruitmentId],Existing DRPE versioning & RBAC reused
+Import Compatibility,custom_tab template & UPDATE_TAB Target Tab ID compatibility,Vitest,PASS,src/test/visualCustomTabEditor.test.ts,Unrelated tabs remain untouched
+Responsive & Stability,1280x800; 1440x900; 390x844; 360x800 zero horizontal overflow & zero HTTP 500,Playwright,PASS,e2e/visual-custom-tab-editor.spec.ts,7/7 Playwright E2E tests passed
