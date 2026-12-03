@@ -8,7 +8,7 @@ import { UserProfile } from "@/types/examprofile";
 export async function GET(req: NextRequest) {
   const limited = withRateLimit(req);
   if (limited) return limited;
-  const auth = requireApiUser(req);
+  const auth = await requireApiUser(req);
   if (auth instanceof NextResponse) return auth;
 
   const prisma = getPrismaClient();

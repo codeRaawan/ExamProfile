@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionFromCookies } from "@/lib/auth/session";
 import { checkRateLimit, verifySessionToken } from "@/lib/security";
 
 export function withRateLimit(req: NextRequest, limit = 120) {
@@ -13,7 +14,13 @@ export function withRateLimit(req: NextRequest, limit = 120) {
   return null;
 }
 
-export function requireApiUser(req: NextRequest): { userId: string } | NextResponse {
+/**
+ * Validates user identity strictly from a signed Bearer token or server-side HTTP-only session cookie.
+ * Never trusts client-controlled identity headers.
+ */
+export async function requireApiUser(
+  req: NextRequest
+): Promise<{ userId: string } | NextResponse> {
   const auth = req.headers.get("authorization");
   if (auth?.startsWith("Bearer ")) {
     const token = auth.slice(7).trim();
@@ -23,13 +30,14 @@ export function requireApiUser(req: NextRequest): { userId: string } | NextRespo
     }
     return NextResponse.json({ error: "Invalid or expired bearer token" }, { status: 401 });
   }
-  // Prototype demo user header fallback when running local demo
-  const demoUser = req.headers.get("x-examprofile-demo-user");
-  if (demoUser && process.env.NEXT_PUBLIC_PROTOTYPE_MODE !== "false") {
-    return { userId: demoUser };
+
+  const sessionUser = await getSessionFromCookies().catch(() => null);
+  if (sessionUser) {
+    return { userId: sessionUser.id };
   }
+
   return NextResponse.json(
-    { error: "Authentication required (Bearer token missing)" },
+    { error: "Authentication required" },
     { status: 401 }
   );
 }

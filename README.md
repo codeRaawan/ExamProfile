@@ -51,7 +51,7 @@ ExamProfile is an interactive full-stack prototype built with Next.js (App Route
 
 ## Known Limitations & Production-Readiness Gaps
 
-- **Persistence:** User profile, applications, bookmarks, document metadata, and admin edits persist in browser `localStorage` rather than a live PostgreSQL database.
-- **Authentication:** `/admin/*` uses a toggleable Demo Admin Mode instead of production authentication/RBAC (e.g., Auth.js / JWT).
-- **Document Storage:** Actual file binaries are not persisted in `localStorage` for privacy; production requires encrypted object storage (S3/R2) with signed URLs.
-- **Data Ingestion:** Production requires scheduled scrapers/editorial verification workflows for official government portals.
+- **Distributed Rate Limiting (Requires Infrastructure):** Rate limiting uses a provider-neutral interface (`src/lib/rateLimit.ts`) backed by an in-memory single-instance store by default; horizontal multi-replica deployments require configuring a distributed adapter (e.g., Redis).
+- **Scheduled Monitoring Trigger (Awaiting External Scheduler):** `POST /api/monitoring/cron` implements an authenticated, concurrency-locked background monitoring runner (`MONITORING_CRON_SECRET`), and requires an external scheduler/cron service in production.
+- **Document Storage:** Actual uploaded file binaries are not persisted in PostgreSQL; production requires encrypted object storage (S3/R2) with signed URLs.
+- **Pending Manual Research:** `44` PDF-bound manual verification queue items and `24` `HISTORICAL_ONLY_UNVERIFIED` historical cutoffs still require human inspection of official government PDFs.

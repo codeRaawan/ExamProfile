@@ -1,9 +1,16 @@
-# ExamProfile — Production Readiness Checklist
+# ExamProfile — Production Readiness Roadmap
 
-- [ ] **Database:** PostgreSQL provisioned; `prisma migrate deploy` and `prisma db seed` executed.
-- [ ] **Auth & RBAC:** `/login` and `/register` active; `x-examprofile-demo-user` disabled; `Demo Admin Mode` replaced by server `AdminRole` checks.
-- [ ] **Secrets:** `AUTH_SECRET` and `DATABASE_URL` required at startup (fail-closed if missing).
-- [ ] **Rate Limiting:** Redis-backed rate limiter replacing in-memory `RATE_LIMIT_BUCKETS`.
-- [ ] **Monitoring Worker:** Background scheduler running `MonitoredOfficialSource` checks on `15m`/`1h`/`6h`/`24h` intervals.
-- [ ] **Backups & Retention:** Automated daily `pg_dump` backups + user data export/deletion endpoints tested.
-- [x] **TypeScript, Lint & Build:** `npx tsc --noEmit` (0 errors), `npm run lint` (0 errors), `npm run build` (55 routes), `npm test` (38/38 passed).
+**Branch:** `remediation/batch-10-seo-production-readiness`
+
+## Implemented & Verified
+- Server-side `/admin/*` session + `AdminRole` gate (`src/app/admin/layout.tsx`) and `/api/admin/*` RBAC.
+- Removal of `x-examprofile-demo-user` bypass (`src/lib/apiHelpers.ts`).
+- Fail-closed `AUTH_SECRET` validation (`src/lib/env.ts`, `src/lib/security.ts`).
+- PostgreSQL persistence for `/api/v1/me/applications`, `/api/v1/me/watchlist`, `/api/v1/me/confirmations`, and `prisma/seed.ts`.
+- Authenticated background monitoring runner (`POST /api/monitoring/cron`).
+- SEO (`src/app/robots.ts`, `src/app/sitemap.ts`, `generateMetadata()`, safe JSON-LD) and security headers (`next.config.ts`).
+
+## Awaiting Production Infrastructure / Owner Approval
+- Production PostgreSQL (`?sslmode=require`), HTTPS/TLS termination, `AUTH_SECRET` (>= 32 chars), `MONITORING_CRON_SECRET` (>= 16 chars), and external cron trigger.
+- Distributed `RateLimitProvider` adapter (e.g., Redis) if deploying multi-replica instances.
+- Human PDF verification for `44` manual research queue items and `24` unverified historical cutoffs.

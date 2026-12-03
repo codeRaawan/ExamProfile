@@ -1,13 +1,12 @@
-# ExamProfile — Backend Audit
+# ExamProfile — Backend Audit Status
 
-## Route Handlers Inspected (`src/app/api/`)
-- **16 Route Handlers** total:
-  - `POST /api/monitoring/check` (`src/app/api/monitoring/check/route.ts`) — Real HTTP `GET` check against official domains with 8s timeout; returns `FAILED` transparently on error.
-  - 10 Public Catalog `GET` routes under `/api/v1/` — Serve static `src/data/*` arrays with sliding-window rate limiting (`withRateLimit`).
-  - 5 User `me` routes under `/api/v1/me/*` — Protected by `requireApiUser()` (`Bearer` token or prototype `x-examprofile-demo-user` header).
+**Branch:** `remediation/batch-10-seo-production-readiness`  
+**Status:** `REMEDIATED WITH INFRASTRUCTURE LIMITATIONS`
 
-## Findings
-1. **No Live Database Access:** None of the `/api/v1/*` routes query PostgreSQL yet; `POST /api/v1/me/applications`, `/watchlist`, and `/confirmations` validate payloads with Zod and return synthetic `201` responses without persisting to a server DB.
-2. **No Server-Side Admin APIs:** Admin CRUD and CMS imports execute client-side in `ExamProfileContext.tsx` (`localStorage`) rather than transactional `/api/v1/admin/*` endpoints.
-3. **No Background Worker:** Monitoring checks are triggered on-demand from `/admin/monitoring`; no cron/queue runner exists yet.
-4. **Domain Logic Quality:** Pure TypeScript engines (`eligibilityEngine.ts`, `multiLevelEligibility.ts`, `salaryCalculator.ts`, `clashDetector.ts`, `changeDetector.ts`, `recommendationEngine.ts`, `monitoringEngine.ts`, `cms/*`) are cleanly decoupled from React and 100% unit-testable.
+| Finding | Original Problem & Root Cause | Fix Implemented | Classification |
+| --- | --- | --- | --- |
+| 4. PostgreSQL Integration (`CRITICAL`) | `/api/v1/me/applications` lacked `POST`; `/api/v1/me/confirmations` returned synthetic response without DB write. | Connected `/api/v1/me/applications`, `/api/v1/me/confirmations`, and `/api/v1/me/watchlist` to PostgreSQL via Prisma transactions, Zod validation, and ownership checks. | Fully implemented and tested |
+| 5. Login & Registration (`MISSING`) | Auth pages/routes needed full verification. | Verified `/login`, `/register`, `/api/auth/*`, PBKDF2 hashing, HTTP-only cookies, duplicate email protection, and session expiration/rotation. | Fully implemented and tested |
+| 7. User Data in `localStorage` (`MEDIUM`) | Authoritative user state needed PostgreSQL backing. | Authoritative user applications, watchlists, confirmations, and profile data persist in PostgreSQL; only non-sensitive UI preferences remain in `localStorage`. | Fully implemented and tested |
+| 8. Background Monitoring (`MISSING`) | Only manual `/api/monitoring/check` existed. | Implemented `POST /api/monitoring/cron` (`MONITORING_CRON_SECRET`, concurrency locks, bounded batch, `SourceCheckLog` + `MonitoredOfficialSource` updates). | Implemented but awaiting infrastructure |
+| 9. Code Hygiene & Images (`MINOR`) | Unused `RecruitmentStatusBadge`, `_omit`, and `<img>` elements. | Removed unused imports/variables and migrated `<img>` to `next/image` (`0` img warnings). | Fully implemented and tested |

@@ -391,7 +391,11 @@ export function ExamProfileProvider({ children }: { children: React.ReactNode })
     setDocuments((prev) => {
       const next = [doc, ...prev];
       // Strip temporary previewUrl before persisting to localStorage
-      const serializable = next.map(({ previewUrl: _omit, ...rest }) => rest);
+      const serializable = next.map((d) => {
+        const copy = { ...d };
+        delete copy.previewUrl;
+        return copy;
+      });
       writeToStorage(STORAGE_KEYS.DOCUMENTS, serializable);
       return next;
     });
@@ -400,7 +404,11 @@ export function ExamProfileProvider({ children }: { children: React.ReactNode })
   const deleteDocument = (docId: string) => {
     setDocuments((prev) => {
       const next = prev.filter((d) => d.id !== docId);
-      const serializable = next.map(({ previewUrl: _omit, ...rest }) => rest);
+      const serializable = next.map((d) => {
+        const copy = { ...d };
+        delete copy.previewUrl;
+        return copy;
+      });
       writeToStorage(STORAGE_KEYS.DOCUMENTS, serializable);
       return next;
     });

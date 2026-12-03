@@ -19,7 +19,6 @@ import {
   ClayButton,
   ClayCard,
   EligibilityBadge,
-  RecruitmentStatusBadge,
   VerificationBadge,
 } from "@/components/ui/ClayPrimitives";
 import { useExamProfile } from "@/context/ExamProfileContext";

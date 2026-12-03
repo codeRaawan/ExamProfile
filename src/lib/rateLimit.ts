@@ -59,7 +59,7 @@ export class InMemoryRateLimitProvider implements RateLimitProvider {
 export class UnconfiguredDistributedRateLimitProvider implements RateLimitProvider {
   readonly backendName = "distributed" as const;
 
-  consume(_key: string, _limit: number, _windowMs: number): RateLimitResult {
+  consume(): RateLimitResult {
     return {
       allowed: false,
       remaining: 0,

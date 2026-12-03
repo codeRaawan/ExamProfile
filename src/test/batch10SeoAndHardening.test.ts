@@ -54,7 +54,7 @@ describe("Batch 10 — SEO, Env Validation, Security Headers & Rate Limiting", (
     expect(r3.remaining).toBe(0);
 
     const dist = new UnconfiguredDistributedRateLimitProvider();
-    const failClosed = dist.consume("ip:1", 10, 60_000);
+    const failClosed = dist.consume();
     expect(failClosed.allowed).toBe(false);
     expect(failClosed.error).toContain("not configured");
   });
