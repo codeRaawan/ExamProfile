@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import { cn } from "@/components/ui/ClayPrimitives";
 
 export function ExamProfileLogo({
@@ -30,9 +31,11 @@ export function ExamProfileLogo({
           imgSize
         )}
       >
-        <img
+        <Image
           src="/logo.jpg"
           alt="ExamProfile Logo"
+          width={56}
+          height={56}
           className="h-full w-full object-cover rounded-[12px]"
         />
       </div>

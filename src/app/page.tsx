@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -115,9 +116,13 @@ export default function LandingPage() {
           {/* Hero Mascot Animation */}
           <div className="lg:col-span-6 flex justify-center">
             <ClayCard className="p-4 sm:p-6 max-w-md w-full flex items-center justify-center bg-white">
-              <img
+              <Image
                 src="/hero-chibi.gif"
                 alt="ExamProfile Chibi Graduate Thumbs-Up Animation"
+                width={480}
+                height={480}
+                unoptimized
+                priority
                 className="w-full h-auto rounded-[24px] object-contain"
               />
             </ClayCard>

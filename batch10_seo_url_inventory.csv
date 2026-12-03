@@ -1,0 +1,13 @@
+route_pattern,indexable,robots_directive,sitemap_included,canonical_metadata,notes
+/,Yes,allow,Yes,layout.tsx,Public landing & recruitment discovery
+/jobs,Yes,allow,Yes,layout.tsx,Public recruitment catalog
+/jobs/[slug],Yes (published non-archived),allow,Yes (PostgreSQL batched query),generateMetadata() + BreadcrumbList + conditional JobPosting,Noindex if missing or unpublished
+/jobs/[slug]/posts/[postSlug],Yes (published parent),allow,Yes (PostgreSQL batched query),Inherited /jobs/[slug] context,Post-level public profile
+/calendar,Yes,allow,Yes,layout.tsx,Public exam calendar
+/eligibility,Yes,allow,Yes,layout.tsx,Public eligibility checker
+/syllabus,Yes,allow,Yes,layout.tsx,Public syllabus explorer
+/intelligence,Yes,allow,Yes,layout.tsx,Public recruitment intelligence
+/admin/*,No,disallow (/admin /admin/),No,admin/layout.tsx (noindex nofollow),Protected admin CMS & Studio
+/api/*,No,disallow (/api/),No,N/A,API endpoints excluded from search
+/login;/register;/forgot-password;/reset-password;/verify-email,No,disallow,No,layout.tsx,Auth flows excluded
+/profile;/settings/*;/applications;/documents;/my-jobs/*;/dashboard;/workspace,No,disallow,No,layout.tsx,User-specific private routes excluded

@@ -1,30 +1,16 @@
 import crypto from "crypto";
-
-const RATE_LIMIT_BUCKETS = new Map<string, { count: number; resetAt: number }>();
+import { DEV_FALLBACK_AUTH_SECRET } from "./env";
+import { getRateLimitProvider, type RateLimitResult } from "./rateLimit";
 
 /**
- * Sliding/fixed window in-memory rate limiter for API routes.
+ * Provider-neutral rate limiter (defaults to in-memory single-instance store).
  */
 export function checkRateLimit(
   key: string,
   limit = 60,
   windowMs = 60_000
-): { allowed: boolean; remaining: number; resetAt: number } {
-  const now = Date.now();
-  const bucket = RATE_LIMIT_BUCKETS.get(key);
-
-  if (!bucket || now > bucket.resetAt) {
-    const next = { count: 1, resetAt: now + windowMs };
-    RATE_LIMIT_BUCKETS.set(key, next);
-    return { allowed: true, remaining: limit - 1, resetAt: next.resetAt };
-  }
-
-  if (bucket.count >= limit) {
-    return { allowed: false, remaining: 0, resetAt: bucket.resetAt };
-  }
-
-  bucket.count += 1;
-  return { allowed: true, remaining: limit - bucket.count, resetAt: bucket.resetAt };
+): RateLimitResult {
+  return getRateLimitProvider().consume(key, limit, windowMs);
 }
 
 /**
@@ -44,7 +30,14 @@ export function verifyPassword(password: string, storedHash: string): boolean {
 }
 
 function getSigningSecret(): string {
-  return process.env.AUTH_SECRET || "examprofile-prototype-dev-secret-change-in-prod";
+  const secret = process.env.AUTH_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    if (!secret || secret === DEV_FALLBACK_AUTH_SECRET || secret.length < 32) {
+      throw new Error("AUTH_SECRET must be configured with a strong secret in production.");
+    }
+    return secret;
+  }
+  return secret || DEV_FALLBACK_AUTH_SECRET;
 }
 
 /**

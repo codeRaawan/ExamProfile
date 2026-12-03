@@ -1,0 +1,6 @@
+category,previous_count,current_count,added,resolved,remaining,transition_reason
+PENDING_MANUAL_RESEARCH,44,44,0,0,44,Preserved — requires human PDF inspection (no PDF extraction/OCR authorized)
+NOT_PUBLISHED,18,18,0,0,18,Preserved — official documents not yet published
+HISTORICAL_ONLY_UNVERIFIED,24,24,0,0,24,Preserved — awaiting official historical PDF confirmation
+VERIFIED_HISTORICAL_UPSC_CSE,30,30,0,0,30,Preserved — verified UPSC CSE 2024 & 2025 cutoffs intact
+TOTAL_OPEN_BACKLOG,62,62,0,0,62,Exact match with Batch 9 baseline (62 PENDING_RESEARCH + 12 VERIFIED)

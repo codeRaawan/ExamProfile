@@ -65,6 +65,12 @@ export async function findRecruitmentBySlug(slug: string) {
       dates: { orderBy: { date: "asc" } },
       cutoffs: true,
       sources: true,
+      profileConfig: {
+        select: {
+          workflowStatus: true,
+          publishedConfig: true,
+        },
+      },
     },
   });
 }
