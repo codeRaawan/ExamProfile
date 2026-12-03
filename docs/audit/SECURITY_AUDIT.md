@@ -28,3 +28,7 @@
 ## Batch 12 Security Audit Summary
 - Verified session cookie security, open-redirect protection, server-side RBAC on `/api/admin/*`, candidate ownership isolation on `/api/profile`, and zero exposed demo credentials.
 - Documented Redis distributed rate-limiting and production secret provisioning as mandatory pre-deploy configuration items.
+
+## Batch 12.1 Update
+- `scripts/provision-dev-accounts.ts` blocks execution in `NODE_ENV === "production"` and never commits plaintext credentials.
+- `/api/v1/me/notifications` and `/api/v1/me/notifications/[id]` enforce session-derived `userId` ownership and `no-store` caching.

@@ -72,3 +72,7 @@ ExamProfile is an interactive full-stack prototype built with Next.js (App Route
 ## Batch 12 — Final Product Audit & Deployment Readiness
 - Completed full end-to-end verification across public journeys, candidate master profile, deterministic eligibility, admin/DRPE studio, branding, SEO, and isolated PostgreSQL backup/restore (`33/33` Vitest files, `24/24` Playwright E2E tests).
 - Verdict: `RELEASE CANDIDATE — APPLICATION VERIFIED, INFRASTRUCTURE BLOCKED` (pending Redis, external cron, and production secrets).
+
+## Batch 12.1 — Account Access & Personalized Notifications
+- Added `npm run db:provision-dev` (`scripts/provision-dev-accounts.ts`) for development-only Admin (`admin.dev@examprofile.in`) and Demo Candidate (`demo.candidate@examprofile.in`) provisioning stored in `.env.local`.
+- Implemented personalized recruitment notifications (`RecruitmentNotificationEvent`, `CandidateNotification`, `/notifications`, `/api/v1/me/notifications`) triggered strictly by explicit `Interested` or `Watchlist` subscriptions.

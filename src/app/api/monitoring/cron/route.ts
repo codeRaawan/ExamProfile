@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getPrismaClient } from "@/lib/db/prisma";
 import { isOfficialGovernmentUrl } from "@/lib/monitoringEngine";
+import { generateSubscribedDeadlineReminders } from "@/lib/notifications/personalizedNotifications";
 
 const MAX_SOURCES_PER_RUN = 10;
 const STALE_LOCK_MS = 5 * 60_000;
@@ -154,9 +155,12 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  const reminderStats = await generateSubscribedDeadlineReminders();
+
   return NextResponse.json({
     executedAt: new Date().toISOString(),
     checkedCount: results.length,
+    reminders: reminderStats,
     results,
   });
 }

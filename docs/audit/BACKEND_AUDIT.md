@@ -27,3 +27,7 @@
 ## Batch 12 Audit Summary
 - Verified `11` organisations, `22` examinations, `23` recruitments, `45` posts, `33` vacancies, `54` cutoffs, `18` syllabi, `24` official sources, and `11` branding assets in PostgreSQL.
 - Verified isolated `pg_dump` -> `psql -v ON_ERROR_STOP=1` restore on `examprofile_restore_test`.
+
+## Batch 12.1 Update
+- Added `NotificationEventType`, `RecruitmentNotificationEvent`, and `CandidateNotification` (`20261203181200_batch12_1_personalized_notifications`).
+- Wired `detectAndPublishRecruitmentChanges()` into `PATCH /api/admin/recruitments/[id]` and `generateSubscribedDeadlineReminders()` into `POST /api/monitoring/cron`.

@@ -32,3 +32,6 @@
 - **Status:** `RELEASE CANDIDATE — APPLICATION VERIFIED, INFRASTRUCTURE BLOCKED`
 - **Verified Passing:** `npm test` (`33/33` files, `104/104` tests), `npx tsc --noEmit`, `npm run lint`, `npm run build`, `npx playwright test` (`24/24` tests), isolated DB restore.
 - **Remaining Blockers Before Production Go-Live:** Redis provisioning for distributed rate limiting, external cron configuration for `/api/monitoring/cron`, and production secrets (`AUTH_SESSION_SECRET`, `MONITORING_CRON_SECRET`, managed `DATABASE_URL`).
+
+## Batch 12.1 Status
+- Account access and personalized notifications verified (`34/34` Vitest suites, `27/27` Playwright E2E tests). External cron scheduling remains pending production hosting configuration.

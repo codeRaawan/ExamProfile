@@ -3,6 +3,7 @@ import { z } from "zod";
 import { hasPermission, requireAdmin } from "@/lib/auth";
 import { handleApiError } from "@/lib/apiError";
 import { getPrismaClient, withDatabaseTransaction } from "@/lib/db/prisma";
+import { detectAndPublishRecruitmentChanges } from "@/lib/notifications/personalizedNotifications";
 import {
   getAdminRecruitmentWorkspace,
   recordRecruitmentCorrigendum,
@@ -199,10 +200,54 @@ export async function PATCH(
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid payload." }, { status: 400 });
     }
 
+    const prisma = getPrismaClient();
+    const before = await prisma.recruitment.findUnique({
+      where: { id: recScope.id },
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        verificationStatus: true,
+        applicationStart: true,
+        applicationEnd: true,
+        examDateText: true,
+        totalVacancies: true,
+        sources: { where: { isArchived: false }, take: 1, select: { url: true } },
+      },
+    });
+
     const updated = await updateRecruitmentOverview(recScope.id, parsed.data, {
       actorId: user.id,
       actorRole: user.role,
     });
+
+    if (before) {
+      await detectAndPublishRecruitmentChanges(
+        {
+          id: before.id,
+          title: before.title,
+          status: before.status,
+          verificationStatus: before.verificationStatus,
+          applicationStart: before.applicationStart.toISOString().slice(0, 10),
+          applicationEnd: before.applicationEnd.toISOString().slice(0, 10),
+          examDateText: before.examDateText,
+          totalVacancies: before.totalVacancies,
+          sourceUrl: before.sources[0]?.url ?? null,
+        },
+        {
+          id: updated.id,
+          title: updated.title,
+          status: updated.status,
+          verificationStatus: updated.verificationStatus,
+          applicationStart: updated.applicationStart.toISOString().slice(0, 10),
+          applicationEnd: updated.applicationEnd.toISOString().slice(0, 10),
+          examDateText: updated.examDateText,
+          totalVacancies: updated.totalVacancies,
+          sourceUrl: before.sources[0]?.url ?? null,
+        }
+      );
+    }
+
     return NextResponse.json({ recruitment: updated });
   } catch (err) {
     return handleApiError(err, "Failed to update recruitment overview.");

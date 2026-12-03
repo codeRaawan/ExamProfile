@@ -42,6 +42,7 @@ const PRIMARY_NAV = [
 ];
 
 const SECONDARY_NAV = [
+  { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/profile", label: "My Profile", icon: User },
   { href: "/settings", label: "Settings", icon: Settings },
   { href: "/admin", label: "Admin Panel", icon: ShieldCheck },
@@ -277,13 +278,22 @@ export function AppShell({
                   <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-96 clay-card p-4 z-50">
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-sm font-bold text-[#142B50]">Notifications</span>
-                      <button
-                        type="button"
-                        onClick={markAllNotificationsRead}
-                        className="text-xs font-semibold text-[#7357D9] inline-flex items-center gap-1 hover:underline cursor-pointer"
-                      >
-                        <CheckCheck className="h-3.5 w-3.5" /> Mark all read
-                      </button>
+                      <div className="flex items-center gap-3">
+                        <Link
+                          href="/notifications"
+                          onClick={() => setNotifOpen(false)}
+                          className="text-xs font-semibold text-[#142B50] hover:text-[#7357D9]"
+                        >
+                          View All →
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={markAllNotificationsRead}
+                          className="text-xs font-semibold text-[#7357D9] inline-flex items-center gap-1 hover:underline cursor-pointer"
+                        >
+                          <CheckCheck className="h-3.5 w-3.5" /> Mark all read
+                        </button>
+                      </div>
                     </div>
                     <div className="space-y-2 max-h-72 overflow-y-auto">
                       {visibleNotifications.length === 0 ? (

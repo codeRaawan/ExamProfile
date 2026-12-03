@@ -21,6 +21,7 @@ export function isSafeRedirectPath(raw: string | null | undefined): string | nul
 export const PROTECTED_CANDIDATE_PREFIXES = [
   "/dashboard",
   "/profile",
+  "/notifications",
   "/applications",
   "/documents",
   "/my-jobs",
