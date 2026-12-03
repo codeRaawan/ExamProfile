@@ -1,0 +1,9 @@
+metric,before_batch7,after_batch7,delta,notes
+Organisations / Exams / Cycles / Posts,11 / 22 / 23 / 45,11 / 22 / 23 / 45,0,Preserved
+Structured Syllabi,18,18,0,Preserved
+Historical Cutoffs (Verified / Unverified),30 / 24,30 / 24,0,Preserved
+Manual Verification Queue Items,44,44,0,100% reconciled; tested E2E in Chromium
+Open Research Backlog,62,62,0,44 manual queue + 18 NOT_PUBLISHED
+Official Sources,24,24,0,Preserved
+Playwright E2E Browser Tests Passing,0 (Blocked),6 / 6 Passed,+6,"Real Chromium 1280x800, 1440x900, 390x844, 360x800"
+Average Data Completeness / Verification Quality,88 / 88,88 / 88,0,No score inflation
