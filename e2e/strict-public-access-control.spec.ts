@@ -47,12 +47,14 @@ test.describe("Strict Public Access Control & Admin Login Isolation", () => {
     }
   });
 
-  test("clicking Browse Public Catalog redirects to /login?next=%2Fjobs and returns after login", async ({
+  test("landing page has no Browse Public Catalog link and /jobs redirects to /login?next=%2Fjobs then returns after login", async ({
     page,
   }) => {
     const creds = readDevCreds();
     await page.goto("/");
-    await page.getByRole("link", { name: /Browse Public Catalog/i }).click();
+    await expect(page.getByRole("link", { name: /Browse Public Catalog/i })).toHaveCount(0);
+
+    await page.goto("/jobs");
     await expect(page).toHaveURL(/\/login\?next=%2Fjobs/);
 
     await page.getByLabel("Email").fill(creds.DEV_CANDIDATE_EMAIL);

@@ -155,9 +155,6 @@ export function PublicLandingPage() {
                     Login
                   </ClayButton>
                 </Link>
-                <Link href="/jobs" className="text-sm font-bold text-[#7357D9] hover:underline px-2">
-                  Browse Public Catalog →
-                </Link>
               </div>
             </div>
 
