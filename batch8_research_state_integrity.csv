@@ -1,0 +1,8 @@
+check_id,category,expected_baseline,observed_postgresql_state,integrity_status,notes
+RES-01,Verified Historical UPSC CSE Cutoffs,30,30 verified (part of 54 RecruitmentCutoff rows; 0 isDemoData),PRESERVED,Zero mutations or 2026 contamination
+RES-02,Unverified Historical Cutoffs (SSC CGL/CHSL/CDS-I),24,24 HISTORICAL_ONLY_UNVERIFIED (part of 54 RecruitmentCutoff rows),PRESERVED,Not promoted to verified or current cutoff
+RES-03,Manual Research Queue Items,44,44 PENDING_MANUAL_RESEARCH (part of 62 PENDING_RESEARCH),PRESERVED,Awaiting human PDF inspection; not silently deleted
+RES-04,NOT_PUBLISHED Backlog Items,18,18 NOT_PUBLISHED (part of 62 PENDING_RESEARCH),PRESERVED,Preserved in open research backlog
+RES-05,Total Open Research Backlog,62,62 PENDING_RESEARCH (+12 VERIFIED = 74 total),PRESERVED,Exact match with Batch 7 baseline
+RES-06,FieldProvenance & History Preservation,204 / 206,204 FieldProvenance (168 VERIFIED; 35 PENDING_RESEARCH; 1 PENDING_VERIFICATION) / 206 FieldProvenanceHistory,PRESERVED,No provenance history overwritten; lastCheckedAt not misused as verification
+RES-07,Demo Cutoff Elimination,0,0 RecruitmentCutoff rows with isDemoData=true,PRESERVED,Zero demo cutoffs present

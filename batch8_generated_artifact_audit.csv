@@ -1,0 +1,11 @@
+path,category,action_taken,contains_sensitive_data,notes
+test-results/.last-run.json,Temporary Playwright output,Removed,No,Regenerated automatically by npx playwright test; now ignored via .gitignore
+test-results/smoke-Phase-A-Smoke-Test-C-99883-age-and-captures-screenshot-chromium-desktop/smoke-home.png,Screenshots and traces,Removed,No,Generated smoke-test screenshot from Batch 7; now ignored via .gitignore
+e2e/smoke.spec.ts,Required test fixtures,Preserved (Committed),No,Playwright root smoke E2E specification
+e2e/admin-manual-queue.spec.ts,Required test fixtures,Preserved (Committed),No,Playwright Admin Manual Verification Queue E2E specification
+e2e/public-profiles.spec.ts,Required test fixtures,Preserved (Committed),No,Playwright public profile and admin dashboard E2E specification
+playwright.config.ts,Required test fixtures,Preserved (Committed),No,Playwright Chromium configuration
+src/lib/auth/tokens.ts,Source code (false-positive name match),Preserved (Committed),No,Application auth token helper source file; no hardcoded secrets or cookies
+examprofile_pre_batch7.sql,Database backup,Preserved (Untracked local backup),No,Pre-Batch 7 PostgreSQL backup retained locally
+EXAMPROFILE_BATCH7_REMEDIATION_REPORT.md,Generated reports,Preserved (Committed),No,Committed Batch 7 audit deliverable
+batch7_test_results.json,Generated reports,Preserved (Committed),No,Committed Batch 7 verification results
