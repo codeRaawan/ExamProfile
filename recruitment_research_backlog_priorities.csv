@@ -1,4 +1,7 @@
 backlog_id,organisation,examination,recruitment_slug,post_id,information_category,field_identifier,reason_for_research,research_priority,current_status,suggested_official_source_location
+cmx6i9k4x000uzgfs76rvt76z,SSC,SSC GD,ssc-gd-constable-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,VERIFIED,https://ssc.gov.in
+cmx6i9k5c0011zgfs9umhx69l,UPSC,UPSC CDS,upsc-cds-i-2027,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,VERIFIED,https://upsc.gov.in
+cmx6i9k5f0013zgfs6e3yovxq,UPSC,UPSC CDS,upsc-cds-i-2027,,C_Vacancies,,Official 2026/2027 vacancy count not yet announced,P3,VERIFIED,https://upsc.gov.in
 cmx6i9k360000zgfsehvyty64,BPSC,BPSC TRE,bpsc-tre-4-teacher-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://bpsc.bih.nic.in
 cmx6i9k3a0001zgfsshpdczhz,BPSC,BPSC TRE,bpsc-tre-4-teacher-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://bpsc.bih.nic.in
 cmx6i9k3c0002zgfs1pxfecle,BPSC,BPSC CCE,bpsc-71st-cce-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://bpsc.bih.nic.in
@@ -29,16 +32,13 @@ cmx6i9k4q000qzgfsvcxassse,SBI,SBI PO,sbi-po-2026,,I_Cutoffs,,Official stage/post
 cmx6i9k4s000rzgfsuom2ysnb,SSC,SSC MTS,ssc-mts-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://ssc.gov.in
 cmx6i9k4u000szgfsrykwfb0u,SSC,SSC MTS,ssc-mts-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://ssc.gov.in
 cmx6i9k4w000tzgfsshvbb06y,SSC,SSC MTS,ssc-mts-2026,,C_Vacancies,,Official 2026/2027 vacancy count not yet announced,P3,PENDING_RESEARCH,https://ssc.gov.in
-cmx6i9k4x000uzgfs76rvt76z,SSC,SSC GD,ssc-gd-constable-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://ssc.gov.in
 cmx6i9k4z000vzgfs33gelnzz,SSC,SSC GD,ssc-gd-constable-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://ssc.gov.in
 cmx6i9k52000wzgfsmamwhvo7,SSC,SSC CHSL,ssc-chsl-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://ssc.gov.in
 cmx6i9k54000xzgfshdnrskjs,UPPSC,UPPSC PCS,uppsc-pcs-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://uppsc.up.nic.in
 cmx6i9k56000yzgfsi1g7xfvi,UPSC,UPSC CSE,upsc-cse-2027,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://upsc.gov.in
 cmx6i9k58000zzgfstqs9mrab,UPSC,UPSC CSE,upsc-cse-2027,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://upsc.gov.in
 cmx6i9k5a0010zgfsdx5cl95y,UPSC,UPSC CSE,upsc-cse-2027,,C_Vacancies,,Official 2026/2027 vacancy count not yet announced,P3,PENDING_RESEARCH,https://upsc.gov.in
-cmx6i9k5c0011zgfs9umhx69l,UPSC,UPSC CDS,upsc-cds-i-2027,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://upsc.gov.in
 cmx6i9k5e0012zgfsa5b8ffmf,UPSC,UPSC CDS,upsc-cds-i-2027,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://upsc.gov.in
-cmx6i9k5f0013zgfs6e3yovxq,UPSC,UPSC CDS,upsc-cds-i-2027,,C_Vacancies,,Official 2026/2027 vacancy count not yet announced,P3,PENDING_RESEARCH,https://upsc.gov.in
 cmx6i9k5i0014zgfsgw89izrc,UPSC,UPSC CSE,upsc-cse-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://upsc.gov.in
 cmx6i9k5k0015zgfsmg4zzbii,UPSC,UPSC EPFO,upsc-epfo-eo-ao-2026,,J_Syllabus,,Detailed official unit/topic syllabus PDF not yet structured,P3,PENDING_RESEARCH,https://upsc.gov.in
 cmx6i9k5m0016zgfsa7q3pm6c,UPSC,UPSC EPFO,upsc-epfo-eo-ao-2026,,I_Cutoffs,,Official stage/post-allocation cutoffs pending or in PDF,P3,PENDING_RESEARCH,https://upsc.gov.in

@@ -1,0 +1,17 @@
+recruitment_slug,organisation,before_syllabus_count,after_syllabus_count,official_source_url,remediation_outcome,notes
+upsc-cds-i-2027,UPSC,0,1,https://upsc.gov.in,CREATED_VERIFIED,Created v2027.1 syllabus covering Paper I English, Paper II GK, and Paper III Elementary Mathematics
+ssc-gd-constable-2026,SSC,0,1,https://ssc.gov.in,CREATED_VERIFIED,Created v2026.1 CBE syllabus covering Parts A-D (80 Q / 160 Marks / 60 Min)
+bihar-police-constable-2026,CSBC,0,0,https://csbc.bihar.gov.in,PENDING_RESEARCH,Detailed syllabus resides in official notification PDF; no PDF extraction permitted
+bpsc-tre-4-teacher-2026,BPSC,0,0,https://www.bpsc.bihar.gov.in,PENDING_RESEARCH,Detailed subject-wise syllabus inside TRE 4.0 notification PDF
+bssc-2nd-inter-level-2026,BSSC,0,0,https://bssc.bihar.gov.in,PENDING_RESEARCH,Detailed syllabus inside BSSC Advt 02/2023 PDF
+bssc-4th-cgl-2026,BSSC,0,0,https://bssc.bihar.gov.in,PENDING_RESEARCH,Detailed syllabus inside BSSC 4th CGL PDF
+ibps-clerk-xv-2026,IBPS,0,0,https://www.ibps.in,PENDING_RESEARCH,Detailed syllabus inside IBPS CRP CSA notification PDF
+kvs-prt-tgt-pgt-2026,KVS,0,0,https://kvsangathan.nic.in,NOT_PUBLISHED,2026 KVS notification not yet released
+ntpc-executive-trainee-2026,NTPC,0,0,https://careers.ntpc.co.in,NOT_PUBLISHED,2026 EET notification/GATE syllabus mapping pending
+rrb-alp-2026,RRB,0,0,https://www.rrbcdg.gov.in,PENDING_RESEARCH,Detailed CBT-1/CBT-2 syllabus inside CEN 01/2026 PDF
+rrb-je-2026,RRB,0,0,https://www.rrbcdg.gov.in,PENDING_RESEARCH,Detailed discipline syllabus inside CEN 04/2026 PDF
+sbi-junior-associate-2026,SBI,0,0,https://sbi.bank.in/web/careers/current-openings,PENDING_RESEARCH,Detailed syllabus inside SBI Clerk notification PDF
+sbi-po-2026,SBI,0,0,https://sbi.bank.in/web/careers/current-openings,PENDING_RESEARCH,Detailed syllabus inside SBI PO notification PDF
+ssc-mts-2026,SSC,0,0,https://ssc.gov.in,NOT_PUBLISHED,2026 SSC MTS notification awaited
+upsc-cse-2027,UPSC,0,0,https://upsc.gov.in,NOT_PUBLISHED,2027 UPSC CSE notification scheduled for 2027-01-13
+upsc-epfo-eo-ao-2026,UPSC,0,0,https://upsc.gov.in,PENDING_RESEARCH,Detailed syllabus inside UPSC Special Advt 52/2026 PDF

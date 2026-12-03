@@ -1,27 +1,27 @@
 {
   "auditBranch": "audit/recruitment-data-quality",
   "baseCommit": "f4110ab",
-  "auditedAt": "2026-12-03T03:43:18.568Z",
+  "auditedAt": "2026-12-03T03:49:19.476Z",
   "inventory": {
     "organizations": 11,
     "examinations": 22,
     "recruitments": 23,
     "posts": 45,
-    "syllabi": 7,
+    "syllabi": 9,
     "officialSources": 24,
     "fieldProvenance": 204,
     "researchBacklogItems": 74,
     "drpeProfileVersions": 69
   },
   "scores": {
-    "averageDataCompletenessScore": 83,
+    "averageDataCompletenessScore": 84,
     "averageDataCompletenessBand": "Needs improvement",
-    "averageVerificationQualityScore": 87,
+    "averageVerificationQualityScore": 88,
     "averageVerificationQualityBand": "Good"
   },
   "conflictsCount": 0,
-  "staleProvenanceCount": 37,
-  "openResearchBacklogCount": 74,
+  "staleProvenanceCount": 35,
+  "openResearchBacklogCount": 71,
   "sourceLinkChecks": {
     "total": 24,
     "reachableHttp2xx3xx": 13,

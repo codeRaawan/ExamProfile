@@ -1,0 +1,12 @@
+source_id,organisation,recruitment_slug,old_url,new_url,http_check_result,repair_outcome
+rec-sbi-clerk-2026-src-1,SBI,sbi-junior-associate-2026,https://sbi.co.in/web/careers,https://sbi.bank.in/web/careers/current-openings,200 OK,REPAIRED
+rec-sbi-po-2026-src-1,SBI,sbi-po-2026,https://sbi.co.in/web/careers,https://sbi.bank.in/web/careers/current-openings,200 OK,REPAIRED
+rec-bpsc-71-cce-src-1,BPSC,bpsc-71st-cce-2026,https://bpsc.bih.nic.in,https://www.bpsc.bihar.gov.in,WAF/Fetch restricted,DOMAIN_UPDATED_OFFICIAL
+rec-bpsc-tre-4-src-1,BPSC,bpsc-tre-4-teacher-2026,https://bpsc.bih.nic.in,https://www.bpsc.bihar.gov.in,WAF/Fetch restricted,DOMAIN_UPDATED_OFFICIAL
+rec-csbc-constable-2026-src-1,CSBC,bihar-police-constable-2026,https://csbc.bihar.gov.in,https://csbc.bihar.gov.in,404 on automated probe,RETAINED_OFFICIAL_PORTAL
+rec-bssc-4-cgl-src-1,BSSC,bssc-4th-cgl-2026,https://bssc.bihar.gov.in,https://bssc.bihar.gov.in,Fetch failed (WAF/TLS),RETAINED_OFFICIAL_PORTAL
+rec-bssc-inter-2026-src-1,BSSC,bssc-2nd-inter-level-2026,https://bssc.bihar.gov.in,https://bssc.bihar.gov.in,Fetch failed (WAF/TLS),RETAINED_OFFICIAL_PORTAL
+rec-rrb-alp-2026-src-1,RRB,rrb-alp-2026,https://www.rrbcdg.gov.in,https://www.rrbcdg.gov.in,Fetch failed (WAF/TLS),RETAINED_OFFICIAL_PORTAL
+rec-rrb-je-2026-src-1,RRB,rrb-je-2026,https://www.rrbcdg.gov.in,https://www.rrbcdg.gov.in,Fetch failed (WAF/TLS),RETAINED_OFFICIAL_PORTAL
+rec-rrb-ntpc-2026-src-1,RRB,rrb-ntpc-graduate-2026,https://www.rrbcdg.gov.in,https://www.rrbcdg.gov.in,Fetch failed (WAF/TLS),RETAINED_OFFICIAL_PORTAL
+rec-uppsc-pcs-2026-src-1,UPPSC,uppsc-pcs-2026,https://uppsc.up.nic.in,https://uppsc.up.nic.in,404 on automated probe,RETAINED_OFFICIAL_PORTAL

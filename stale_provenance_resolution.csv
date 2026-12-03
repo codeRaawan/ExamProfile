@@ -1,0 +1,4 @@
+category,count_before,count_after,remediation_action,notes
+VERIFIED_CURRENT (upsc-cds-i-2027 totalVacancies),0,1,VALUE_REVISED,Updated from Awaited to 451 via Notice No. 04/2027-CDS-I with FieldProvenanceHistory
+CURRENT_CHECK_REFRESHED (ssc-mts-2026 examDateText),0,1,VERIFIED_CURRENT,Re-checked ssc.gov.in on 2026-12-03; 2026 notice still awaited; freshnessStatus=CURRENT, nextReviewDate=2027-01-15
+PENDING_RESEARCH (PDF category breakups & awaited 2026/2027 cycles),35,35,PENDING_RESEARCH,Preserved honestly without guessing values from PDFs or prior cycles

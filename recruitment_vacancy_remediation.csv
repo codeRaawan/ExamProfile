@@ -1,0 +1,6 @@
+recruitment_slug,organisation,before_total_vacancies,after_total_vacancies,official_source_url,remediation_outcome,notes
+kvs-prt-tgt-pgt-2026,KVS,0,0,https://kvsangathan.nic.in,NOT_PUBLISHED,Official 2026 KVS PRT/TGT/PGT notification has not yet been released; preserved as pending publication
+ntpc-executive-trainee-2026,NTPC,0,0,https://careers.ntpc.co.in,NOT_PUBLISHED,Official 2026 EET vacancy count not yet announced on careers.ntpc.co.in; preserved as pending publication
+ssc-mts-2026,SSC,0,0,https://ssc.gov.in,NOT_PUBLISHED,2026 SSC MTS notification awaited on ssc.gov.in; preserved as pending publication without inventing numbers
+upsc-cds-i-2027,UPSC,0,451,https://upsc.gov.in,VERIFIED_UPDATED,Verified 451 total vacancies from UPSC Examination Notice No. 04/2027-CDS-I (released 2026-12-02)
+upsc-cse-2027,UPSC,0,0,https://upsc.gov.in,NOT_PUBLISHED,UPSC Annual Calendar schedules CSE 2027 notification release for 2027-01-13; preserved as pending publication
