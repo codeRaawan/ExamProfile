@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { loginAsDevCandidate } from "./helpers/auth";
 
 test.describe("Batch 12 — Complete Product End-to-End Journeys", () => {
-  test("Journey E: Public visitor browses landing page, footer info pages, job discovery, and recruitment profile tabs", async ({
+  test("Journey E: Public visitor browses landing page, footer info pages, and authenticated job discovery & profile tabs", async ({
     page,
   }) => {
     await page.goto("/");
@@ -13,9 +14,10 @@ test.describe("Batch 12 — Complete Product End-to-End Journeys", () => {
       expect(res?.status()).toBeLessThan(400);
     }
 
-    // Search & filter in Job Discovery
+    // Authenticate before accessing Job Discovery & Recruitment Detail
+    await loginAsDevCandidate(page);
     await page.goto("/jobs");
-    await page.getByPlaceholder(/Search by recruitment title/i).fill("SSC CGL");
+    await page.getByPlaceholder(/Search by recruitment title/i).first().fill("SSC CGL");
     await expect(page.getByText("SSC Combined Graduate Level").first()).toBeVisible();
 
     // Open recruitment detail & inspect official source link

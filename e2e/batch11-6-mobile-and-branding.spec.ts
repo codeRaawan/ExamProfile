@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { loginAsDevCandidate } from "./helpers/auth";
 
 const VIEWPORTS = [
   { name: "small-phone", width: 320, height: 720 },
@@ -17,7 +18,16 @@ test.describe("Batch 11.6 — Mobile Responsiveness Matrix & Official Branding",
     }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
 
-      for (const route of ["/", "/jobs", "/jobs/ssc-cgl-2026", "/login", "/register"]) {
+      for (const route of ["/", "/login", "/register"]) {
+        await page.goto(route);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth + 2
+        );
+        expect(overflow, `Horizontal overflow on ${route} at ${vp.width}x${vp.height}`).toBe(false);
+      }
+
+      await loginAsDevCandidate(page);
+      for (const route of ["/jobs", "/jobs/ssc-cgl-2026"]) {
         await page.goto(route);
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth > window.innerWidth + 2
@@ -39,6 +49,7 @@ test.describe("Batch 11.6 — Mobile Responsiveness Matrix & Official Branding",
   test("mobile recruitment profile tab selector switches tabs and mobile More drawer hides Admin Panel for candidates", async ({
     page,
   }) => {
+    await loginAsDevCandidate(page);
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/jobs/ssc-cgl-2026");
 

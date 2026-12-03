@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { loginAsDevCandidate } from "./helpers/auth";
 
 test.describe("Phase H: Public Profile & Admin Dashboard Browser Regression", () => {
   test("SSC CGL 2026 renders all 11 tabs, Cutoffs, Syllabus, and recalculates Salary Calculator at 1280x800 & 1440x900", async ({
     page,
   }) => {
+    await loginAsDevCandidate(page);
     const pageErrors: string[] = [];
     const http500s: string[] = [];
     page.on("pageerror", (err) => pageErrors.push(err.message));
@@ -47,6 +49,7 @@ test.describe("Phase H: Public Profile & Admin Dashboard Browser Regression", ()
   test("SSC GD Constable 2026 passes mobile regression at 390x844 and 360x800 with zero horizontal overflow", async ({
     page,
   }) => {
+    await loginAsDevCandidate(page);
     const pageErrors: string[] = [];
     const http500s: string[] = [];
     page.on("pageerror", (err) => pageErrors.push(err.message));

@@ -66,7 +66,7 @@ describe("Batch 11.5 — Routing Safety, Candidate Master Profile & Deterministi
     expect(isProtectedCandidatePath("/dashboard")).toBe(true);
     expect(isProtectedCandidatePath("/profile")).toBe(true);
     expect(isProtectedCandidatePath("/applications")).toBe(true);
-    expect(isProtectedCandidatePath("/jobs")).toBe(false);
+    expect(isProtectedCandidatePath("/jobs")).toBe(true);
     expect(isProtectedCandidatePath("/")).toBe(false);
   });
 

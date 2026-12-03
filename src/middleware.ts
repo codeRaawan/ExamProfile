@@ -25,6 +25,12 @@ export const config = {
   matcher: [
     "/dashboard/:path*",
     "/profile/:path*",
+    "/notifications/:path*",
+    "/jobs/:path*",
+    "/eligibility/:path*",
+    "/calendar/:path*",
+    "/syllabus/:path*",
+    "/intelligence/:path*",
     "/applications/:path*",
     "/documents/:path*",
     "/my-jobs/:path*",

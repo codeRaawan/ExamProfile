@@ -22,10 +22,10 @@ async function AdminAuthGate({ children }: { children: React.ReactNode }) {
             Sign in with an authorized administrator account to access ExamProfile Admin.
           </p>
           <Link
-            href="/login"
+            href="/admin-login"
             className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-[#7357D9] text-white text-xs font-bold"
           >
-            Sign In
+            Admin Sign In
           </Link>
         </div>
       </main>

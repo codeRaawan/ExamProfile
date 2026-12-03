@@ -54,15 +54,15 @@ test.describe("Batch 12.1 — Account Access & Personalized Notifications E2E", 
     expect(overflow).toBe(false);
   });
 
-  test("Dev Admin logs in and accesses /admin, /admin/branding, and /admin/organizations", async ({
+  test("Dev Admin logs in via /admin-login and accesses /admin, /admin/branding, and /admin/organizations", async ({
     page,
   }) => {
     const creds = readDevCreds();
-    await page.goto("/login");
-    await page.getByLabel("Email").fill(creds.DEV_ADMIN_EMAIL);
+    await page.goto("/admin-login");
+    await page.getByLabel("Admin Email").fill(creds.DEV_ADMIN_EMAIL);
     await page.getByLabel("Password").fill(creds.DEV_ADMIN_PASSWORD);
-    await page.getByRole("button", { name: /Sign In/i }).click();
-    await expect(page).toHaveURL(/\/admin/, { timeout: 15000 });
+    await page.getByRole("button", { name: /Sign In to Admin/i }).click();
+    await expect(page).toHaveURL(/\/admin(?:\/|$)/, { timeout: 15000 });
 
     await page.goto("/admin/branding");
     await expect(

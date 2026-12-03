@@ -47,14 +47,8 @@ function LoginForm() {
         setError(data.error ?? "Unable to sign in.");
         return;
       }
-      if (safeNext) {
-        router.push(safeNext);
-      } else if (data.user?.role === "ADMIN" || data.user?.role === "SUPER_ADMIN") {
-        router.push("/admin");
-      } else {
-        router.push("/dashboard");
-      }
-      router.refresh();
+      const target = safeNext && !safeNext.startsWith("/admin") ? safeNext : "/dashboard";
+      window.location.assign(target);
     } catch {
       setError("Network error while signing in.");
     } finally {

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { loginAsDevCandidate } from "./helpers/auth";
 
 const PUBLIC_RECRUITMENT_SLUGS = [
   "ssc-cgl-2026",
@@ -37,6 +38,7 @@ test.describe("Batch 10 — SEO, Security Headers & Public Recruitment Regressio
     expect(headers["x-frame-options"]).toBe("DENY");
     expect(headers["content-security-policy"]).toContain("default-src 'self'");
 
+    await loginAsDevCandidate(page);
     await page.goto("/jobs/ssc-cgl-2026");
     await expect(page).toHaveTitle(/SSC/i);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
@@ -52,6 +54,7 @@ test.describe("Batch 10 — SEO, Security Headers & Public Recruitment Regressio
   test("renders all 7 core public recruitment profiles cleanly on desktop (1280x800) and mobile (390x844)", async ({
     page,
   }) => {
+    await loginAsDevCandidate(page);
     const serverErrors: string[] = [];
     page.on("response", (res) => {
       if (res.status() >= 500) serverErrors.push(`${res.status()} ${res.url()}`);
