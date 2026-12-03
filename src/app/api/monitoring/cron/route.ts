@@ -4,7 +4,8 @@ import { getPrismaClient } from "@/lib/db/prisma";
 import { isOfficialGovernmentUrl } from "@/lib/monitoringEngine";
 
 const MAX_SOURCES_PER_RUN = 10;
-const ACTIVE_MONITOR_LOCKS = new Set<string>();
+const STALE_LOCK_MS = 5 * 60_000;
+const MAX_FETCH_ATTEMPTS = 2;
 
 function isValidCronSecret(provided: string | null, expected: string): boolean {
   if (!provided) return false;
@@ -14,9 +15,44 @@ function isValidCronSecret(provided: string | null, expected: string): boolean {
   return crypto.timingSafeEqual(a, b);
 }
 
+async function fetchWithBoundedRetry(url: string): Promise<{
+  status: "OK" | "FAILED";
+  httpStatus: number | null;
+  errorMessage: string | null;
+}> {
+  let lastHttpStatus: number | null = null;
+  let lastError: string | null = null;
+
+  for (let attempt = 1; attempt <= MAX_FETCH_ATTEMPTS; attempt++) {
+    try {
+      const response = await fetch(url, {
+        method: "GET",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          "User-Agent": "ExamProfile-OfficialPublicMonitor/1.0",
+          Accept: "text/html,application/rss+xml,application/xml,application/json",
+        },
+      });
+      lastHttpStatus = response.status;
+      if (response.ok) {
+        return { status: "OK", httpStatus: response.status, errorMessage: null };
+      }
+      lastError = `Official source returned HTTP ${response.status}`;
+      if (response.status < 500) {
+        // Do not retry 4xx client/access errors
+        break;
+      }
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : "Network timeout";
+    }
+  }
+
+  return { status: "FAILED", httpStatus: lastHttpStatus, errorMessage: lastError };
+}
+
 /**
- * Authenticated background monitoring runner for external cron/scheduler triggers.
- * Requires MONITORING_CRON_SECRET via Authorization: Bearer <secret> or x-cron-secret.
+ * Authenticated background monitoring runner with PostgreSQL atomic row locking
+ * and 5-minute stale-lock recovery for multi-instance safety.
  */
 export async function POST(req: NextRequest) {
   const expectedSecret = process.env.MONITORING_CRON_SECRET;
@@ -49,43 +85,48 @@ export async function POST(req: NextRequest) {
     httpStatus: number | null;
   }> = [];
 
+  const staleCutoff = new Date(Date.now() - STALE_LOCK_MS);
+
   for (const src of sources) {
-    if (ACTIVE_MONITOR_LOCKS.has(src.id)) {
+    // Atomic PostgreSQL row-level claim to prevent duplicate concurrent execution across instances
+    const claim = await prisma.monitoredOfficialSource.updateMany({
+      where: {
+        id: src.id,
+        OR: [
+          { lastCheckStatus: { not: "IN_PROGRESS" } },
+          { lastCheckedAt: { lt: staleCutoff } },
+          { lastCheckedAt: null },
+        ],
+      },
+      data: {
+        lastCheckStatus: "IN_PROGRESS",
+        lastCheckedAt: new Date(),
+      },
+    });
+
+    if (claim.count === 0) {
       results.push({ sourceId: src.id, status: "SKIPPED_CONCURRENT", httpStatus: null });
       continue;
     }
 
-    ACTIVE_MONITOR_LOCKS.add(src.id);
+    let status: "OK" | "FAILED" = "FAILED";
+    let httpStatus: number | null = null;
+    let errorMessage: string | null = null;
+
     try {
       const validation = isOfficialGovernmentUrl(src.url);
-      let status: "OK" | "FAILED" = "FAILED";
-      let httpStatus: number | null = null;
-      let errorMessage: string | null = null;
-
       if (!validation.valid) {
         httpStatus = 400;
         errorMessage = validation.reason ?? "Invalid official URL";
       } else {
-        try {
-          const response = await fetch(src.url, {
-            method: "GET",
-            signal: AbortSignal.timeout(8000),
-            headers: {
-              "User-Agent": "ExamProfile-OfficialPublicMonitor/1.0",
-              Accept: "text/html,application/rss+xml,application/xml,application/json",
-            },
-          });
-          httpStatus = response.status;
-          if (response.ok) {
-            status = "OK";
-          } else {
-            errorMessage = `Official source returned HTTP ${response.status}`;
-          }
-        } catch (err) {
-          errorMessage = err instanceof Error ? err.message : "Network timeout";
-        }
+        const fetched = await fetchWithBoundedRetry(src.url);
+        status = fetched.status;
+        httpStatus = fetched.httpStatus;
+        errorMessage = fetched.errorMessage;
       }
-
+    } catch (err) {
+      errorMessage = err instanceof Error ? err.message : "Unexpected monitoring error";
+    } finally {
       const checkedAt = new Date();
       await prisma.$transaction([
         prisma.sourceCheckLog.create({
@@ -109,10 +150,7 @@ export async function POST(req: NextRequest) {
           },
         }),
       ]);
-
       results.push({ sourceId: src.id, status, httpStatus });
-    } finally {
-      ACTIVE_MONITOR_LOCKS.delete(src.id);
     }
   }
 

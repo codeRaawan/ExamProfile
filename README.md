@@ -55,3 +55,7 @@ ExamProfile is an interactive full-stack prototype built with Next.js (App Route
 - **Scheduled Monitoring Trigger (Awaiting External Scheduler):** `POST /api/monitoring/cron` implements an authenticated, concurrency-locked background monitoring runner (`MONITORING_CRON_SECRET`), and requires an external scheduler/cron service in production.
 - **Document Storage:** Actual uploaded file binaries are not persisted in PostgreSQL; production requires encrypted object storage (S3/R2) with signed URLs.
 - **Pending Manual Research:** `44` PDF-bound manual verification queue items and `24` `HISTORICAL_ONLY_UNVERIFIED` historical cutoffs still require human inspection of official government PDFs.
+
+
+## Batch 11 Verification Summary
+- **Integration & Infrastructure Audit:** 51 API route files inventoried; PostgreSQL atomic row lock + 5-min stale-lock recovery verified for `POST /api/monitoring/cron`; isolated `pg_dump`/`psql` restoration verified (`examprofile_restore_test`); `31/31` Vitest (`94/94` tests) and `10/10` Playwright E2E passing.

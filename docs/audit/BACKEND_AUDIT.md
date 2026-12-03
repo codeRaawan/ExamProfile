@@ -10,3 +10,8 @@
 | 7. User Data in `localStorage` (`MEDIUM`) | Authoritative user state needed PostgreSQL backing. | Authoritative user applications, watchlists, confirmations, and profile data persist in PostgreSQL; only non-sensitive UI preferences remain in `localStorage`. | Fully implemented and tested |
 | 8. Background Monitoring (`MISSING`) | Only manual `/api/monitoring/check` existed. | Implemented `POST /api/monitoring/cron` (`MONITORING_CRON_SECRET`, concurrency locks, bounded batch, `SourceCheckLog` + `MonitoredOfficialSource` updates). | Implemented but awaiting infrastructure |
 | 9. Code Hygiene & Images (`MINOR`) | Unused `RecruitmentStatusBadge`, `_omit`, and `<img>` elements. | Removed unused imports/variables and migrated `<img>` to `next/image` (`0` img warnings). | Fully implemented and tested |
+
+
+## Batch 11 Append — Monitoring Lock & Backup Restoration Verification
+- Upgraded `POST /api/monitoring/cron` to use an atomic PostgreSQL row-level lock (`MonitoredOfficialSource.updateMany`) with 5-minute stale-lock recovery and bounded retry (`src/test/batch11MonitoringAndIntegration.test.ts`).
+- Verified backup restoration (`examprofile_pre_batch11.sql`, `2,944,134` bytes) into isolated `examprofile_restore_test` (`exit 0`, all 13 core table counts verified).

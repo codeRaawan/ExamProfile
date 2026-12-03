@@ -14,3 +14,10 @@
 - Production PostgreSQL (`?sslmode=require`), HTTPS/TLS termination, `AUTH_SECRET` (>= 32 chars), `MONITORING_CRON_SECRET` (>= 16 chars), and external cron trigger.
 - Distributed `RateLimitProvider` adapter (e.g., Redis) if deploying multi-replica instances.
 - Human PDF verification for `44` manual research queue items and `24` unverified historical cutoffs.
+
+
+## Batch 11 Append — Infrastructure Classification
+- **PostgreSQL:** `READY`
+- **Backup & Recovery:** `VERIFIED` (isolated `examprofile_restore_test` restoration passed)
+- **Monitoring Runner:** `READY` (atomic DB lock + stale recovery verified)
+- **Redis / Cron Scheduler / Production Secrets:** `BLOCKED` (awaiting hosting infrastructure provisioning)

@@ -1,0 +1,31 @@
+route,methods,auth,authorization,models_accessed,validation,ownership_or_scope,rate_limit,status
+/api/auth/register,POST,Public,Candidate creation,User; UserProfile; EmailVerificationToken,Zod,Unique email,checkRateLimit (10/15m),VERIFIED
+/api/auth/login,POST,Public,Password verify,User; UserSession; AuditLog,Zod,Active account,checkRateLimit (15/15m),VERIFIED
+/api/auth/logout,POST,Session cookie,Revoke session,UserSession,Session lookup,Own session,N/A,VERIFIED
+/api/auth/me,GET,Session cookie,Authenticated user,User; UserSession,Session cookie,Own user,N/A,VERIFIED
+/api/auth/verify-email,GET/POST,Public / Session,Token verify / resend,EmailVerificationToken; User,Zod + SHA-256 hash,Own user,checkRateLimit (3/15m),VERIFIED
+/api/auth/forgot-password,POST,Public,Reset token issue,User; PasswordResetToken,Zod,Email lookup (non-enumerating),checkRateLimit (8/15m),VERIFIED
+/api/auth/reset-password,POST,Public,Token reset,PasswordResetToken; User; UserSession,Zod,SHA-256 token hash,checkRateLimit (10/15m),VERIFIED
+/api/profile,GET/PATCH,requireAuthenticatedUser,Authenticated user,UserProfile,Zod,Own userId,N/A,VERIFIED
+/api/settings/account,GET/PATCH/DELETE,requireAuthenticatedUser,Authenticated user,User; AccountDeletionRequest,Zod,Own userId,N/A,VERIFIED
+/api/settings/sessions,GET/DELETE,requireAuthenticatedUser,Authenticated user,UserSession,Session ID,Own userId,N/A,VERIFIED
+/api/v1/me/applications,GET/POST,requireApiUser (Cookie/Bearer),Authenticated user,UserApplication; UserProfile; Recruitment,Zod,userId === auth.userId,withRateLimit (120/30 per m),VERIFIED
+/api/v1/me/watchlist,GET/POST/DELETE,requireApiUser (Cookie/Bearer),Authenticated user,Bookmark; UserProfile,Zod,userId === auth.userId,withRateLimit (120/30 per m),VERIFIED
+/api/v1/me/confirmations,GET/POST,requireApiUser (Cookie/Bearer),Authenticated user,StudentConfirmationResponse; UserApplication,Zod,userId === auth.userId,withRateLimit (120/30 per m),VERIFIED
+/api/v1/me/eligibility,GET,requireApiUser (Cookie/Bearer),Authenticated user,UserProfile; Recruitment,Query,userId === auth.userId,withRateLimit,VERIFIED
+/api/v1/me/notifications,GET,requireApiUser (Cookie/Bearer),Authenticated user,UserNotification,Query,userId === auth.userId,withRateLimit,VERIFIED
+/api/v1/organizations,GET,Public,Public read,Organization,Query,Public non-archived,withRateLimit,VERIFIED
+/api/v1/examinations,GET,Public,Public read,Examination,Query,Public non-archived,withRateLimit,VERIFIED
+/api/v1/recruitments; /api/v1/recruitments/upcoming; /api/v1/recruitments/[id]; /posts; /vacancies,GET,Public,Public read,Recruitment; RecruitmentPost; RecruitmentVacancy,Query,Public read,withRateLimit,VERIFIED
+/api/v1/posts/[id]/cutoffs; /eligibility; /salary,GET,Public,Public read,PostCutoff; PostEligibilityRule; PostSalary,Query,Public read,withRateLimit,VERIFIED
+/api/v1/syllabi,GET,Public,Public read,Syllabus; SyllabusSubject; SyllabusTopic,Query,Public read,withRateLimit,VERIFIED
+/api/organisations; /api/organisations/[slug]; /api/examinations; /api/examinations/[slug]; /api/drpe/profiles/[slug],GET,Public,Public read,Organization; Examination; RecruitmentProfileConfiguration,Slug validation,Published only for DRPE,N/A,VERIFIED
+/api/monitoring/check,POST,requireAdmin,ADMIN/SUPER_ADMIN,URL check,isOfficialGovernmentUrl,Admin only,N/A,VERIFIED
+/api/monitoring/cron,POST,MONITORING_CRON_SECRET,Cron secret (timingSafeEqual),MonitoredOfficialSource; SourceCheckLog,Secret >=16 chars + URL check,Atomic DB row lock + 5m stale recovery,Bounded batch (10),VERIFIED
+/api/admin/organisations; /[id]; /archive; /reactivate,GET/POST/PATCH,requireAdmin,ORGANISATION_READ / MANAGE,Zod,Org-scoped RBAC,N/A,VERIFIED
+/api/admin/examinations; /[id]; /archive; /reactivate,GET/POST/PATCH,requireAdmin,EXAMINATION_READ / MANAGE,Zod,Org/Exam-scoped RBAC,N/A,VERIFIED
+/api/admin/recruitments; /[id],GET/POST/PATCH/DELETE,requireAdmin,RECRUITMENT_MANAGE,Zod,Org/Exam-scoped RBAC,N/A,VERIFIED
+/api/admin/drpe/profiles/[recruitmentId]; /import; /overview; /settings,GET/PUT/POST,requireAdmin / requireSuperAdmin,RECRUITMENT_MANAGE / VERIFICATION_APPROVE / PUBLISH_RECRUITMENT,Zod + validateDrpeDocument,Org/Exam-scoped RBAC,N/A,VERIFIED
+/api/admin/manual-queue,GET/POST,requireAdmin,RECRUITMENT_READ/MANAGE / VERIFICATION_APPROVE,Zod,Org/Exam-scoped RBAC,N/A,VERIFIED
+/api/admin/sources; /api/admin/monitoring,GET/POST,requireAdmin,canManageOrganisation / Admin,Zod,Org-scoped / Admin,N/A,VERIFIED
+/api/admin/users,GET/PATCH,requireSuperAdmin,SUPER_ADMIN only,Zod,Global Super Admin,N/A,VERIFIED
