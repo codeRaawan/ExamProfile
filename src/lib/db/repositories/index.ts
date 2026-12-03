@@ -6,3 +6,4 @@ export * from "./drpeProfiles";
 export * from "./publicData";
 export * from "./sourceProvenance";
 export * from "./recruitmentEditor";
+export * from "./manualVerificationQueue";

@@ -1,0 +1,25 @@
+source_id,organisation,recruitment_slug,official_domain,url,accessibility_result,http_status,last_checked_date,authoritative,page_type,recommended_url
+rec-bpsc-71-cce-src-1,BPSC,bpsc-71st-cce-2026,www.bpsc.bihar.gov.in,https://www.bpsc.bihar.gov.in,WAF_TIMEOUT_OR_404,N/A,2026-12-03,YES,Official Organisation Homepage,https://www.bpsc.bihar.gov.in
+rec-bpsc-tre-4-src-1,BPSC,bpsc-tre-4-teacher-2026,www.bpsc.bihar.gov.in,https://www.bpsc.bihar.gov.in,WAF_TIMEOUT_OR_404,N/A,2026-12-03,YES,Official Organisation Homepage,https://www.bpsc.bihar.gov.in
+rec-bssc-4-cgl-src-1,BSSC,bssc-4th-cgl-2026,bssc.bihar.gov.in,https://bssc.bihar.gov.in,WAF_TIMEOUT_OR_404,N/A,2026-12-03,YES,Official Organisation Homepage,https://bssc.bihar.gov.in
+rec-bssc-inter-2026-src-1,BSSC,bssc-2nd-inter-level-2026,bssc.bihar.gov.in,https://bssc.bihar.gov.in,WAF_TIMEOUT_OR_404,N/A,2026-12-03,YES,Official Organisation Homepage,https://bssc.bihar.gov.in
+rec-csbc-constable-2026-src-1,CSBC,bihar-police-constable-2026,csbc.bihar.gov.in,https://csbc.bihar.gov.in,WAF_TIMEOUT_OR_404,404,2026-12-03,YES,Official Organisation Homepage,https://csbc.bihar.gov.in
+rec-ibps-clerk-2026-src-1,IBPS,ibps-clerk-xv-2026,www.ibps.in,https://www.ibps.in,REACHABLE,200,2026-12-03,YES,Official Organisation Homepage,https://www.ibps.in
+rec-ibps-po-2026-src-1,IBPS,ibps-po-xv-2026,www.ibps.in,https://www.ibps.in,REACHABLE,200,2026-12-03,YES,Official Organisation Homepage,https://www.ibps.in
+rec-kvs-teaching-2026-src-1,KVS,kvs-prt-tgt-pgt-2026,kvsangathan.nic.in,https://kvsangathan.nic.in,REACHABLE,200,2026-12-03,YES,Official Organisation Homepage,https://kvsangathan.nic.in
+rec-ntpc-et-2026-src-1,NTPC,ntpc-executive-trainee-2026,careers.ntpc.co.in,https://careers.ntpc.co.in,REACHABLE,200,2026-12-03,YES,Recruitment/Careers Page,https://careers.ntpc.co.in
+rec-rrb-alp-2026-src-1,RRB,rrb-alp-2026,www.rrbcdg.gov.in,https://www.rrbcdg.gov.in,WAF_TIMEOUT_OR_404,N/A,2026-12-03,YES,Official Organisation Homepage,https://www.rrbcdg.gov.in
+rec-rrb-je-2026-src-1,RRB,rrb-je-2026,www.rrbcdg.gov.in,https://www.rrbcdg.gov.in,WAF_TIMEOUT_OR_404,N/A,2026-12-03,YES,Official Organisation Homepage,https://www.rrbcdg.gov.in
+rec-rrb-ntpc-2026-src-1,RRB,rrb-ntpc-graduate-2026,www.rrbcdg.gov.in,https://www.rrbcdg.gov.in,WAF_TIMEOUT_OR_404,N/A,2026-12-03,YES,Official Organisation Homepage,https://www.rrbcdg.gov.in
+rec-sbi-clerk-2026-src-1,SBI,sbi-junior-associate-2026,sbi.bank.in,https://sbi.bank.in/web/careers/current-openings,WAF_TIMEOUT_OR_404,404,2026-12-03,YES,Recruitment/Careers Page,https://sbi.bank.in/web/careers/current-openings
+rec-sbi-po-2026-src-1,SBI,sbi-po-2026,sbi.bank.in,https://sbi.bank.in/web/careers/current-openings,WAF_TIMEOUT_OR_404,404,2026-12-03,YES,Recruitment/Careers Page,https://sbi.bank.in/web/careers/current-openings
+rec-ssc-cgl-2026-src-1,SSC,ssc-cgl-2026,ssc.gov.in,https://ssc.gov.in,REACHABLE,200,2026-12-03,YES,Official Organisation Homepage,https://ssc.gov.in
+rec-ssc-cgl-2026-src-2,SSC,ssc-cgl-2026,ssc.gov.in,https://ssc.gov.in,REACHABLE,200,2026-12-03,YES,Official Organisation Homepage,https://ssc.gov.in
+rec-ssc-chsl-2026-src-1,SSC,ssc-chsl-2026,ssc.gov.in,https://ssc.gov.in,REACHABLE,200,2026-12-03,YES,Official Organisation Homepage,https://ssc.gov.in
+rec-ssc-gd-2026-src-1,SSC,ssc-gd-constable-2026,ssc.gov.in,https://ssc.gov.in,REACHABLE,200,2026-12-03,YES,Official Organisation Homepage,https://ssc.gov.in
+rec-ssc-mts-2026-src-1,SSC,ssc-mts-2026,ssc.gov.in,https://ssc.gov.in,REACHABLE,200,2026-12-03,YES,Official Organisation Homepage,https://ssc.gov.in
+rec-uppsc-pcs-2026-src-1,UPPSC,uppsc-pcs-2026,uppsc.up.nic.in,https://uppsc.up.nic.in,WAF_TIMEOUT_OR_404,404,2026-12-03,YES,Official Organisation Homepage,https://uppsc.up.nic.in
+rec-upsc-cds-1-2027-src-1,UPSC,upsc-cds-i-2027,upsc.gov.in,https://upsc.gov.in,REACHABLE,200,2026-12-03,YES,Official Organisation Homepage,https://upsc.gov.in
+rec-upsc-cse-2026-src-1,UPSC,upsc-cse-2026,upsc.gov.in,https://upsc.gov.in,REACHABLE,200,2026-12-03,YES,Official Organisation Homepage,https://upsc.gov.in
+rec-upsc-cse-2027-src-1,UPSC,upsc-cse-2027,upsc.gov.in,https://upsc.gov.in,REACHABLE,200,2026-12-03,YES,Official Organisation Homepage,https://upsc.gov.in
+rec-upsc-epfo-2026-src-1,UPSC,upsc-epfo-eo-ao-2026,upsc.gov.in,https://upsc.gov.in,REACHABLE,200,2026-12-03,YES,Official Organisation Homepage,https://upsc.gov.in

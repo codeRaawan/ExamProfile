@@ -1,0 +1,13 @@
+metric,before_batch4,after_batch4,delta,notes
+Organisations,11,11,0,Preserved
+Examinations,22,22,0,Preserved
+Recruitment Cycles,23,23,0,All 23 PUBLISHED
+Recruitment Posts,45,45,0,100% 1:1 PostSalary/PostVacancy/PostEligibilityRule
+Structured Syllabi,18,18,0,Preserved
+Historical Cutoff Records,54,54,0,All 54 validated (100% non-demo historical_only)
+Official Sources,24,24,0,13 reachable HTTP 200; 11 WAF/timeout/404 preserved
+Field Provenance Records,204,204,0,35 stale re-verified as PENDING_MANUAL_RESEARCH / PENDING_RESEARCH
+Open Research Backlog Items,62,62,0,44 routed to Manual Verification Queue; 18 NOT_PUBLISHED
+Conflicting Records,0,0,0,Zero conflicts
+Average Data Completeness Score,88 (Good),88 (Good),0,No artificial score inflation
+Average Verification Quality Score,88 (Good),88 (Good),0,No unverified facts marked VERIFIED

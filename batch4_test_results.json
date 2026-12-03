@@ -1,0 +1,32 @@
+{
+  "branch": "remediation/batch-4-cutoff-validation-backlog",
+  "baseCommit": "8a4a75b",
+  "backupFile": "examprofile_pre_batch4.sql (1,366,813 bytes)",
+  "checks": {
+    "prismaValidate": { "command": "npx prisma validate", "exitCode": 0 },
+    "typecheck": { "command": "npx tsc --noEmit", "exitCode": 0, "errors": 0 },
+    "lint": { "command": "npm run lint", "exitCode": 0, "errors": 0, "warnings": 6 },
+    "vitestSequential": {
+      "command": "npx vitest run --fileParallelism=false",
+      "exitCode": 0,
+      "testFilesTotal": 23,
+      "testFilesPassed": 23,
+      "testsTotal": 74,
+      "testsPassed": 74,
+      "durationSeconds": 58.25
+    },
+    "build": {
+      "command": "npm run build",
+      "exitCode": 0,
+      "nextjsVersion": "16.4.6",
+      "staticPagesGenerated": 90
+    },
+    "browser": {
+      "desktopRoutes": ["/admin/verification-queue", "/jobs/ssc-cgl-2026"],
+      "mobileRoutes": ["/jobs/ssc-gd-constable-2026"],
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "http500Responses": 0
+    }
+  }
+}

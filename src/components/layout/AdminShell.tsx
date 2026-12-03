@@ -13,6 +13,7 @@ const ADMIN_TABS = [
   { href: "/admin/organizations", label: "Organisations" },
   { href: "/admin/exams", label: "Examinations" },
   { href: "/admin/recruitments", label: "Recruitment Management" },
+  { href: "/admin/verification-queue", label: "Verification Queue" },
   { href: "/admin/studio", label: "Recruitment Studio" },
   { href: "/admin/studio/import", label: "JSON Import Manager" },
   { href: "/admin/monitoring", label: "Monitoring & Notifications" },
